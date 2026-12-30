@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "groups": [
+    {
+      "id": "illit",
+      "displayName": "ILLIT",
+      "koreanName": "아일릿",
+      "keywords": [
+        "illit",
+        "아일릿",
+        "アイリット"
+      ],
+      "songKeywords": [
+        "magnetic",
+        "cherish (my love)",
+        "lucky girl syndrome",
+        "tick-tack",
+        "midnight fiction",
+        "iykyk",
+        "do the dance"
+      ],
+      "galleries": {
+        "hd": "galleries/illit_r50.json",
+        "lite": "galleries/illit_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "YUNAH",
+          "koreanName": "윤아",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "MINJU",
+          "koreanName": "민주",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "MOKA",
+          "koreanName": "모카",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "WONHEE",
+          "koreanName": "원희",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "IROHA",
+          "koreanName": "이로하",
+          "birthYear": 2008,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "tuide",
+      "displayName": "TUIDE",
+      "koreanName": "튜이드",
+      "keywords": [
+        "tuide",
+        "튜이드",
+        "トゥイド"
+      ],
+      "songKeywords": [
+        "sun kiss",
+        "tune & play"
+      ],
+      "galleries": {
+        "hd": "galleries/tuide_r50.json",
+        "lite": "galleries/tuide_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SEOHEE",
+          "koreanName": "서희",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "SEOYEON",
+          "koreanName": "서연",
+          "birthYear": 2008,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "ELENA",
+          "koreanName": "엘레나",
+          "birthYear": 2008,
+          "nationality": "US",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JIA",
+          "koreanName": "지아",
+          "birthYear": 2008,
+          "nationality": "KR/US",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "SAKI",
+          "koreanName": "사키",
+          "birthYear": 2010,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "SEAH",
+          "koreanName": "세아",
+          "birthYear": 2011,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "YI HANI",
+          "koreanName": "이하니",
+          "birthYear": 2011,
+          "nationality": "KR/UK",
+          "color": "#FB7185"
+        }
+      ]
+    },
+    {
+      "id": "ive",
+      "displayName": "IVE",
+      "koreanName": "아이브",
+      "keywords": [
+        "ive",
+        "아이브",
+        "アイヴ"
+      ],
+      "songKeywords": [
+        "love dive",
+        "after like",
+        "i am",
+        "baddie",
+        "heya",
+        "accendio",
+        "rebel heart",
+        "attitude",
+        "kitsch",
+        "eleven"
+      ],
+      "galleries": {
+        "hd": "galleries/ive_r50.json",
+        "lite": "galleries/ive_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "YUJIN",
+          "koreanName": "유진",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "GAEUL",
+          "koreanName": "가을",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "REI",
+          "koreanName": "레이",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "WONYOUNG",
+          "koreanName": "원영",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "LIZ",
+          "koreanName": "리즈",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "LEESEO",
+          "koreanName": "이서",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#F5B041"
+        }
+      ]
+    }
+  ]
+}

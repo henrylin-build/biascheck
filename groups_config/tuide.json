@@ -1,0 +1,60 @@
+{
+  "id": "tuide",
+  "displayName": "TUIDE",
+  "koreanName": "튜이드",
+  "keywords": ["tuide", "튜이드", "トゥイド"],
+  "songKeywords": ["sun kiss", "tune & play"],
+  "fancamSearchSongs": ["SUN KISS", ""],
+  "members": [
+    {
+      "stageName": "SEOHEE",
+      "koreanName": "서희",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "SEOYEON",
+      "koreanName": "서연",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "ELENA",
+      "koreanName": "엘레나",
+      "birthYear": 2008,
+      "nationality": "US",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JIA",
+      "koreanName": "지아",
+      "birthYear": 2008,
+      "nationality": "KR/US",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "SAKI",
+      "koreanName": "사키",
+      "birthYear": 2010,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "SEAH",
+      "koreanName": "세아",
+      "birthYear": 2011,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "YI HANI",
+      "koreanName": "이하니",
+      "searchAliases": ["이하늬", "HANI", "YIHANI"],
+      "birthYear": 2011,
+      "nationality": "KR/UK",
+      "color": "#FB7185"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>BiasCheck</title>
+    <link rel="stylesheet" href="/src/popup/popup.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <img src="icons/icon48.png" alt="BiasCheck" class="logo" />
+          <div>
+            <h1>BiasCheck</h1>
+            <p class="subtitle">YouTube Pause-to-ID • 100% On-Device</p>
+          </div>
+        </div>
+        <span class="badge">MVP</span>
+      </header>
+
+      <section class="page-status" id="pageStatus">Checking active tab...</section>
+
+      <button id="identifyBtn" class="primary-btn">
+        Pause &amp; Identify Frame <kbd>Alt+I</kbd>
+      </button>
+
+      <div class="controls">
+        <label class="field">
+          <span>Target Group</span>
+          <select id="groupSelect">
+            <option value="auto">Auto-detect from YouTube title</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Model Quality</span>
+          <select id="modelTierSelect">
+            <option value="hd">HD — det_10g + r50 INT8 (46MB, Best Accuracy)</option>
+            <option value="lite">Lite — det_500m + mbf (15MB, Ultra Fast)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Execution Engine</span>
+          <select id="providerSelect">
+            <option value="auto">Auto (WebGPU → WASM fallback)</option>
+            <option value="webgpu">Force WebGPU</option>
+            <option value="wasm">Force WASM (CPU / Low-End Sim)</option>
+          </select>
+        </label>
+
+        <label class="toggle-row">
+          <div>
+            <div class="toggle-title">Allow Duplicate Members</div>
+            <div class="toggle-desc">Enable for split-screen Reaction videos</div>
+          </div>
+          <input type="checkbox" id="allowDupCheck" />
+        </label>
+      </div>
+
+      <section class="telemetry" id="telemetryBox">
+        <div class="telemetry-title">Last Inference Telemetry</div>
+        <div class="telemetry-body" id="telemetryBody">No scans yet — open an ILLIT video on YouTube and press Alt+I.</div>
+      </section>
+    </div>
+    <script type="module" src="/src/popup/popup.ts"></script>
+  </body>
+</html>

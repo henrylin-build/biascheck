@@ -1,0 +1,143 @@
+export type ModelTier = 'hd' | 'lite';
+export type ExecutionProviderMode = 'auto' | 'webgpu' | 'wasm';
+export type ConfidenceTier = 'high' | 'medium' | 'unknown';
+
+export interface MemberMeta {
+  stageName: string;
+  koreanName: string;
+  birthYear: number;
+  nationality: string;
+  color: string;
+}
+
+export interface GroupConfig {
+  id: string;
+  displayName: string;
+  koreanName: string;
+  keywords: string[];
+  songKeywords?: string[];
+  galleries: {
+    hd: string;
+    lite: string;
+  };
+  members: MemberMeta[];
+}
+
+export interface GroupsRegistry {
+  version: number;
+  groups: GroupConfig[];
+}
+
+export interface GalleryJson {
+  groupId: string;
+  dim: number;
+  members: Record<string, number[]>;
+}
+
+export interface ExtensionSettings {
+  selectedGroupId: string; // 'auto' or specific group id e.g. 'illit'
+  modelTier: ModelTier;
+  providerMode: ExecutionProviderMode;
+  allowDuplicates: boolean; // Useful for split-screen Reaction videos
+  threshold: number; // Default 0.30
+  highThreshold: number; // Default 0.40
+  biases: Record<string, string[]>; // groupId -> favorite member stageNames
+}
+
+export const DEFAULT_SETTINGS: ExtensionSettings = {
+  selectedGroupId: 'auto',
+  modelTier: 'hd',
+  providerMode: 'auto',
+  allowDuplicates: false,
+  threshold: 0.30,
+  highThreshold: 0.40,
+  biases: {},
+};
+
+export interface CandidateScore {
+  member: string;
+  score: number;
+}
+
+export interface IdentifiedFace {
+  /** Normalized [0..1] bbox coordinates relative to video frame width/height */
+  nx1: number;
+  ny1: number;
+  nx2: number;
+  ny2: number;
+  detScore: number;
+  facePx: number;
+  member: string | null;
+  score: number;
+  confidence: ConfidenceTier;
+  topCandidates: CandidateScore[];
+}
+
+export interface InferenceTelemetry {
+  provider: 'webgpu' | 'wasm';
+  modelTier: ModelTier;
+  groupId: string;
+  detMs: number;
+  recMs: number;
+  totalMs: number;
+  loadMs: number;
+  faceCount: number;
+  captureMethod: 'video-canvas' | 'visible-tab';
+  timestamp: number;
+}
+
+export interface IdentifyResponse {
+  ok: boolean;
+  error?: string;
+  faces: IdentifiedFace[];
+  telemetry?: InferenceTelemetry;
+}
+
+export interface CropRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// Chrome Runtime Messages
+export type RuntimeMessage =
+  | {
+      type: 'IDENTIFY_FRAME';
+      imageDataUrl: string;
+      videoWidth: number;
+      videoHeight: number;
+      groupId: string;
+      captureMethod: 'video-canvas' | 'visible-tab';
+      cropRect?: CropRect;
+    }
+  | {
+      type: 'CAPTURE_TAB_AND_IDENTIFY';
+      groupId: string;
+      cropRect: CropRect;
+      videoWidth: number;
+      videoHeight: number;
+    }
+  | {
+      type: 'OFFSCREEN_IDENTIFY';
+      imageDataUrl: string;
+      videoWidth: number;
+      videoHeight: number;
+      groupId: string;
+      settings: ExtensionSettings;
+      captureMethod: 'video-canvas' | 'visible-tab';
+      cropRect?: CropRect;
+    }
+  | {
+      type: 'OFFSCREEN_IDLE_UNLOAD';
+    }
+  | {
+      type: 'TRIGGER_IDENTIFY_FROM_POPUP';
+    }
+  | {
+      type: 'GET_ACTIVE_PAGE_INFO';
+    }
+  | {
+      type: 'SETTINGS_UPDATED';
+      settings: ExtensionSettings;
+    };
