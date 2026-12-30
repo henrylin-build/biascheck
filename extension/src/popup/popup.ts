@@ -15,6 +15,7 @@ const groupSelect = document.getElementById('groupSelect') as HTMLSelectElement;
 const modelTierSelect = document.getElementById('modelTierSelect') as HTMLSelectElement;
 const providerSelect = document.getElementById('providerSelect') as HTMLSelectElement;
 const allowDupCheck = document.getElementById('allowDupCheck') as HTMLInputElement;
+const showUnknownCheck = document.getElementById('showUnknownCheck') as HTMLInputElement;
 const telemetryBodyEl = document.getElementById('telemetryBody')!;
 
 async function loadSettings(): Promise<ExtensionSettings> {
@@ -56,6 +57,7 @@ async function init() {
   modelTierSelect.value = settings.modelTier;
   providerSelect.value = settings.providerMode;
   allowDupCheck.checked = settings.allowDuplicates;
+  showUnknownCheck.checked = settings.showUnknown;
 
   // 3. Load last telemetry from session storage
   const sess = await chrome.storage.session.get('lastTelemetry');
@@ -96,6 +98,9 @@ async function init() {
   );
   allowDupCheck.addEventListener('change', () =>
     saveSettings({ allowDuplicates: allowDupCheck.checked })
+  );
+  showUnknownCheck.addEventListener('change', () =>
+    saveSettings({ showUnknown: showUnknownCheck.checked })
   );
 
   identifyBtn.addEventListener('click', async () => {

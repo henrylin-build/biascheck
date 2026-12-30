@@ -1,8 +1,8 @@
 # BiasCheck — 開發進度與實驗紀錄 (PROGRESS)
 
-> **目前階段：** Phase 1.8 — 上架前清理打包完成 ＋ 21 / 51 隊建庫上線（頭 20 女團 ＋ ALLDAY PROJECT 全部完成）
+> **目前階段：** Phase 1.8 — 獨立 Web Worker 防死鎖重構完成 ＋ 27 / 51 隊建庫上線（26 隊女團 ＋ ALLDAY PROJECT）
 > **最後更新：** 2026-12-30
-> **目前支援團體（21 隊）：** `ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`
+> **目前支援團體（27 隊）：** `ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`、`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`
 
 ---
 
@@ -12,16 +12,16 @@
 | --- | --- | --- | --- |
 | **Phase 0** | 演算法跨時期準確率驗證（ILLIT） | ✅ 完成 | 零洩漏跨時期測試（150 單人幀 + 24 多人幀）；`det_10g + w600k_r50` + 自清庫 `centroid` 可辨臉準確率達 **~93–94%** |
 | **Phase 0.5** | 模型量化與普通電腦效能評估 | ✅ 完成 | QDQ INT8 體積縮減 **78%**（167.8 MB → **36.3 MB Gzip**），準確率無損且可直接共用 FP32 向量庫 |
-| **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web/webgpu`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
-| **Phase 1.5** | 全自動多團建庫 CLI ＋ CWS 上架打包清理 | ✅ 完成 | `scripts/add_group.py`（720p 加速＋解析度自適應人臉門檻）；UI 洗掉工程黑話；`npm run package` 零外部 CDN 審計＋根目錄 ZIP（**57.83 MB**） |
-| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | 🚧 進行中 (21/51) | **Batch 1–3 完成（21 隊全過健檢＋目視審核圖確認零抓錯）**；Batch 4（6 女團）設定檔已就緒 |
+| **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
+| **Phase 1.5** | CWS 上架清理 ＋ 獨立 Worker 防死鎖重構 | ✅ 完成 | 推論搬進獨立 `inference-worker.js`（標準 JSEP ＋ 循序載入，根治 Asyncify 死鎖與 Popup 凍結）；YouTube 隱藏播放器防呆與黑畫面降級；預設隱藏 `Unknown` 伴舞框；`npm run package` 零 CDN 審計通過（**57.82 MB** ZIP） |
+| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | 🚧 進行中 (27/51) | **Batch 1–4 完成（27 隊全過健檢＋目視審核圖確認零抓錯）**；剩餘女團（`QWER`、`RESCENE`、`SAY MY NAME`）與頂流男團前 5 隊設定檔已就緒 |
 | **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | ⬜ 待開始 | Chrome Web Store 上架、2–4 FPS 綜藝名牌模式、Screen Time 鏡頭秒數統計腳本 |
 
 ---
 
 ## 2. 51 隊建庫進度追蹤
 
-### 已完成上線（21 / 51 隊 — 全數通過健檢與人工縮圖審核）
+### 已完成上線（27 / 51 隊 — 全數通過健檢與人工縮圖審核）
 
 | 批次 | 團體 | 人數 | 最高成員間相似度 | 單模型向量大小 |
 | --- | --- | --- | --- | --- |
@@ -46,12 +46,17 @@
 | | `Red Velvet` | 5 | `0.309` | 23.5 KB |
 | | `STAYC` | 6 | `0.487` | 28.3 KB |
 | | `izna` | 6 | `0.376` | 28.2 KB |
+| **Batch 4** | `XG` | 7 | `0.531` | 32.9 KB |
+| | `FIFTY FIFTY` | 5 | `0.331` | 23.6 KB |
+| | `fromis_9` | 5 | `0.361` | 23.5 KB |
+| | `Kep1er` | 6 | `0.430` | 28.3 KB |
+| | `UNIS` | 8 | `0.419` | 37.7 KB |
+| | `NiziU` | 9 | `0.486` | 42.4 KB |
 
-### 待建庫清單（30 隊）
-- **Batch 4（加碼女團 6 隊 — `groups_config/*.json` 已就緒）**：`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`
-- **Batch 5（加碼女團 4 隊）**：`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人特輯）
-- **Batch 6–8（男團 Top 20）**：
-  - 頂流 5 隊：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`
+### 待建庫清單（24 隊）
+- **Batch 5（剩餘女團 4 隊 — 前 3 隊 `groups_config/*.json` 已就緒）**：`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人特輯）
+- **Batch 6（男團頂流 5 隊 — `groups_config/*.json` 已就緒）**：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`
+- **Batch 7–8（男團其餘 15 隊）**：
   - 五代大勢 8 隊：`ZEROBASEONE`、`RIIZE`、`BOYNEXTDOOR`、`TWS`、`NCT WISH`、`CORTIS`、`KickFlip`、`&TEAM`
   - 三／四代與分隊 7 隊：`ATEEZ`、`TREASURE`、`THE BOYZ`、`P1Harmony`、`NCT DREAM`、`NCT 127`、`EXO`
 
@@ -69,21 +74,21 @@
 | `sc_mbf` (FP32 Lite) | 15.4 MB | 14.3 MB | 149/150 | 85.9% | — | +0.133 | 20 ms / 36 ms |
 
 ### Chrome Web Store 離線打包狀態（`npm --prefix extension run package`）
-- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**57.83 MB**，67 個檔案，含本地 ORT WASM/MJS + HD & Lite 雙模型 + 21 團雙向量庫）
-- **自動審計項目**：`manifest.json` 位於壓縮檔根目錄、權限最小化（`activeTab`、`offscreen`、`storage`＋`https://www.youtube.com/*`）、全目錄零外部 CDN URL、零 `.DS_Store`/`.map`、Vitest 6/6 PASS。
+- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**57.82 MB**，80 個檔案，含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + 27 團雙向量庫）
+- **實機驗收**：已在真實 YouTube TUIDE 遠景多人舞台（含戴帽伴舞）驗證，6/6 可見成員精準框出，兩名伴舞完美擋在門檻外未搶佔空缺團員名額。
 
 ---
 
 ## 4. 關鍵架構決策與修正紀錄（Decision Log）
 
-| 項目 | 原始提案 | 實測證據 / 發現 | 最終定案 |
+| 項目 | 原始提案 / 問題 | 實測證據 / 發現 | 最終定案 |
 | --- | --- | --- | --- |
-| 影格擷取方式 | 全面使用 `captureVisibleTab()` | 會截進控制列／字幕、受視窗解析度限制且按鈕無 `activeTab` 權限 | 優先 `<video>` 直接 `drawImage` 取原畫質；僅 DRM 錯誤時降級 `captureVisibleTab` |
+| 影格擷取方式 | 全面使用 `captureVisibleTab()` | 截進 UI 控制列且 YouTube SPA 首頁預覽會藏著隱藏 `.html5-video-player` | 優先鎖定可見 `#movie_player`／Shorts 直接 `drawImage(<video>)`；黑畫面或 DRM 自動降級 `captureVisibleTab` |
 | 成員向量策略 | 多原型（3–5 群或 25 條向量） | 跨時期實測多原型放大負樣本誤判，單一自清庫質心全面勝出 | **自清庫單一質心（`centroid`）**，單團 18–42 KB |
-| v1 發布策略 | 外置 CDN 下載模型 | CWS ZIP 上限 2 GB，全內建雙模型僅 ~58 MB，可主打 100% 離線零外部請求 | v1 採 **全離線 ZIP**，同時於 `modelLoader.ts` 保留 `Cache API` 外置介面 |
-| ORT 審核合規 | 預設載入路徑易殘留 jsDelivr CDN | MV3 嚴禁 Remotely Hosted Code（`.wasm`/`.mjs`） | 鎖死本地 `ort/` 路徑＋`proxy = false`＋`package.mjs` 全文掃描零 CDN |
-| 建庫加速 | 1080p 單線循序下載 | YouTube 限速＋1080p 體積大，6 隊需 18 分鐘 | 改 **720p ＋ 雙線並行下載 ＋ 解析度自適應人臉門檻**，6 隊縮至 ~7 分鐘 |
-| 對外 UI 文案 | 選單印 `det_10g + r50 INT8` 等縮寫 | 一般粉絲看不懂模型型號與推論遙測 | 對外僅留 `HD (Best Accuracy)` / `Lite (Ultra Fast)`，引擎與耗時收入 `Advanced` 折疊區 |
+| v1 發布策略 | 外置 CDN 下載模型 | CWS ZIP 上限 2 GB，全內建雙模型僅 ~58 MB，可主打 100% 離線 | v1 採 **全離線 ZIP**，同時於 `inference.worker.ts` 保留 `Cache API` 外置介面 |
+| ORT 死鎖與凍結 | `onnxruntime-web/webgpu` (`asyncify`) + `Promise.all` 跑在 Offscreen 主執行緒 | Asyncify 並發初始化死鎖導致 `Scanning...` 永久卡住且 Popup 無法開啟 | **獨立 `inference-worker.js`（標準 JSEP ＋ 嚴格循序載入）**；Auto 模式下 INT8 HD 走 WASM SIMD、FP32 Lite 優先 WebGPU；加 20s 超時保護 |
+| 伴舞未知標籤 | 預設顯示灰色 `Unknown` 框 | 伴舞多的舞台上灰框略顯干擾 | **預設隱藏 `Unknown` 框**（可於 Popup `Advanced` 手動開啟） |
+| 建庫加速 | 1080p 單線循序下載 | 6 隊需 18 分鐘 | **720p ＋ 雙線並行下載 ＋ 解析度自適應人臉門檻**，6 隊縮至 ~7 分鐘 |
 
 ---
 
@@ -91,8 +96,8 @@
 
 ```bash
 # 1. 批次新增團體（先建立 groups_config/<id>.json）
-.venv/bin/python scripts/add_group.py --fetch groups_config/xg.json groups_config/fifty_fifty.json
-.venv/bin/python scripts/add_group.py --build groups_config/xg.json groups_config/fifty_fifty.json
+.venv/bin/python scripts/add_group.py --fetch groups_config/qwer.json groups_config/rescene.json
+.venv/bin/python scripts/add_group.py --build groups_config/qwer.json groups_config/rescene.json
 # 目視檢查 data_groups/<id>/review_<id>.jpg 確認無抓錯人，再清理暫存影片：
 rm -rf data_groups/*/videos
 

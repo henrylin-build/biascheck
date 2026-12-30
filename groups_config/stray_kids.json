@@ -1,0 +1,18 @@
+{
+  "id": "stray_kids",
+  "displayName": "Stray Kids",
+  "koreanName": "스트레이 키즈",
+  "keywords": ["stray kids", "straykids", "skz", "스트레이 키즈", "스트레이키즈", "스키즈"],
+  "songKeywords": ["chk chk boom", "walkin on water", "lalalala", "s-class", "maniac", "god's menu", "back door", "ceremony"],
+  "fancamSearchSongs": ["Chk Chk Boom", "Walkin On Water"],
+  "members": [
+    { "stageName": "BANG CHAN", "koreanName": "방찬", "searchAliases": ["BANGCHAN"], "birthYear": 1997, "nationality": "AU/KR", "color": "#4F8EF7" },
+    { "stageName": "LEE KNOW", "koreanName": "리노", "searchAliases": ["LEEKNOW"], "birthYear": 1998, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "CHANGBIN", "koreanName": "창빈", "birthYear": 1999, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "HYUNJIN", "koreanName": "현진", "birthYear": 2000, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "HAN", "koreanName": "한", "searchAliases": ["한지성"], "birthYear": 2000, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "FELIX", "koreanName": "필릭스", "birthYear": 2000, "nationality": "AU/KR", "color": "#5BC0EB" },
+    { "stageName": "SEUNGMIN", "koreanName": "승민", "birthYear": 2000, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "I.N", "koreanName": "아이엔", "searchAliases": ["IN"], "birthYear": 2001, "nationality": "KR", "color": "#38BDF8" }
+  ]
+}

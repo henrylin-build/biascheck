@@ -14,6 +14,7 @@ const ALLOWED_URL_PATTERNS = [
   /^https:\/\/www\.youtube\.com\/\*?$/,
   /^https?:\/\/www\.w3\.org\//,
   /^https:\/\/web\.dev\/cross-origin-isolation-guide\/$/,
+  /^https?:\/\/www\.apache\.org\/licenses\//,
 ];
 
 function walkFiles(dir, out = []) {
@@ -56,10 +57,11 @@ function auditDist() {
     failures.push(`External URL found in extension_pages CSP: ${csp}`);
   }
 
-  // 2. Verify local ORT WASM runtime exists
+  // 2. Verify local ORT JSEP WASM runtime & dedicated worker exist
   for (const f of [
-    'ort/ort-wasm-simd-threaded.asyncify.wasm',
-    'ort/ort-wasm-simd-threaded.asyncify.mjs',
+    'inference-worker.js',
+    'ort/ort-wasm-simd-threaded.jsep.wasm',
+    'ort/ort-wasm-simd-threaded.jsep.mjs',
   ]) {
     if (!existsSync(resolve(dist, f))) {
       failures.push(`Missing local ORT runtime file: ${f}`);

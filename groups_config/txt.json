@@ -1,0 +1,15 @@
+{
+  "id": "txt",
+  "displayName": "TXT",
+  "koreanName": "투모로우바이투게더",
+  "keywords": ["tomorrow x together", "txt", "투모로우바이투게더", "투바투"],
+  "songKeywords": ["over the moon", "deja vu", "chasing that feeling", "sugar rush ride", "love language", "beautiful strangers", "0x1=lovesong"],
+  "fancamSearchSongs": ["Over The Moon", "Deja Vu"],
+  "members": [
+    { "stageName": "SOOBIN", "koreanName": "수빈", "birthYear": 2000, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "YEONJUN", "koreanName": "연준", "birthYear": 1999, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "BEOMGYU", "koreanName": "범규", "birthYear": 2001, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "TAEHYUN", "koreanName": "태현", "birthYear": 2002, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "HUENINGKAI", "koreanName": "휴닝카이", "searchAliases": ["HUENING KAI"], "birthYear": 2002, "nationality": "US/KR", "color": "#5BC0EB" }
+  ]
+}

@@ -49,12 +49,33 @@ async function saveBiasToggle(groupId: string, stageName: string): Promise<boole
 }
 
 function getVideoAndPlayer(): { video: HTMLVideoElement; player: HTMLElement } | null {
-  const player = document.querySelector<HTMLElement>('.html5-video-player');
-  const video =
-    player?.querySelector<HTMLVideoElement>('video.html5-main-video') ??
-    document.querySelector<HTMLVideoElement>('video');
-  if (!player || !video || video.videoWidth === 0 || video.videoHeight === 0) return null;
-  return { video, player };
+  const candidates: HTMLElement[] = [];
+  const mainPlayer = document.querySelector<HTMLElement>('#movie_player.html5-video-player');
+  if (mainPlayer) candidates.push(mainPlayer);
+  const activeShort = document.querySelector<HTMLElement>(
+    'ytd-reel-video-renderer[is-active] .html5-video-player'
+  );
+  if (activeShort) candidates.push(activeShort);
+  for (const el of document.querySelectorAll<HTMLElement>('.html5-video-player')) {
+    if (!candidates.includes(el)) candidates.push(el);
+  }
+
+  let best: { video: HTMLVideoElement; player: HTMLElement; area: number } | null = null;
+  for (const player of candidates) {
+    const rect = player.getBoundingClientRect();
+    const area = rect.width * rect.height;
+    if (rect.width < 120 || rect.height < 80) continue;
+    const video =
+      player.querySelector<HTMLVideoElement>('video.html5-main-video') ??
+      player.querySelector<HTMLVideoElement>('video');
+    if (!video || video.videoWidth === 0 || video.videoHeight === 0 || video.readyState < 2) {
+      continue;
+    }
+    if (!best || area > best.area) {
+      best = { video, player, area };
+    }
+  }
+  return best ? { video: best.video, player: best.player } : null;
 }
 
 function getYouTubeTitleAndChannel(): { title: string; channel: string } {
@@ -122,9 +143,24 @@ function captureVideoFrameDataUrl(video: HTMLVideoElement): {
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('Canvas 2D unavailable');
   ctx.drawImage(video, 0, 0, w, h);
+
+  // Detect blank/black hardware-decoded or DRM frames and trigger visibleTab fallback
+  const sample = ctx.getImageData(0, 0, w, h).data;
+  let nonBlack = 0;
+  const step = Math.max(4, Math.floor((w * h) / 64)) * 4;
+  for (let i = 0; i < sample.length; i += step) {
+    if (sample[i] + sample[i + 1] + sample[i + 2] > 12) {
+      nonBlack++;
+      break;
+    }
+  }
+  if (nonBlack === 0) {
+    throw new Error('Captured video frame is blank');
+  }
+
   // Throws SecurityError if tainted (DRM content) -> caught by caller for visibleTab fallback
   const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
   return { dataUrl, width: w, height: h };
@@ -213,6 +249,8 @@ async function renderFacesOverlay(
   root.className = 'bc-overlay-root';
 
   for (const face of faces) {
+    if (face.member === null && !settings.showUnknown) continue;
+
     const x1 = box.left + face.nx1 * box.width;
     const y1 = box.top + face.ny1 * box.height;
     const w = (face.nx2 - face.nx1) * box.width;
@@ -372,19 +410,40 @@ async function triggerIdentify(overrideGroupId?: string) {
 
     showToast(player, `Scanning (${group.displayName})...`, 'loading');
 
+    const sendWithTimeout = (msg: RuntimeMessage, timeoutMs = 20000): Promise<IdentifyResponse> =>
+      new Promise((resolve, reject) => {
+        const timer = window.setTimeout(
+          () => reject(new Error('Inference timed out (20s) — try reloading extension')),
+          timeoutMs
+        );
+        chrome.runtime
+          .sendMessage(msg)
+          .then((res) => {
+            clearTimeout(timer);
+            resolve(res as IdentifyResponse);
+          })
+          .catch((err) => {
+            clearTimeout(timer);
+            reject(err);
+          });
+      });
+
     let response: IdentifyResponse;
     try {
       const frame = captureVideoFrameDataUrl(video);
-      response = (await chrome.runtime.sendMessage({
+      response = await sendWithTimeout({
         type: 'IDENTIFY_FRAME',
         imageDataUrl: frame.dataUrl,
         videoWidth: frame.width,
         videoHeight: frame.height,
         groupId: group.id,
         captureMethod: 'video-canvas',
-      } satisfies RuntimeMessage)) as IdentifyResponse;
-    } catch {
-      // Fallback to chrome.tabs.captureVisibleTab if <video> is DRM-tainted
+      });
+    } catch (captureErr) {
+      if (captureErr instanceof Error && captureErr.message.includes('timed out')) {
+        throw captureErr;
+      }
+      // Fallback to chrome.tabs.captureVisibleTab if <video> is DRM-tainted or blank
       const box = computeRenderedVideoBox(video, player);
       const dpr = window.devicePixelRatio || 1;
       const cropRect: CropRect = {
@@ -393,13 +452,13 @@ async function triggerIdentify(overrideGroupId?: string) {
         width: box.width * dpr,
         height: box.height * dpr,
       };
-      response = (await chrome.runtime.sendMessage({
+      response = await sendWithTimeout({
         type: 'CAPTURE_TAB_AND_IDENTIFY',
         groupId: group.id,
         cropRect,
         videoWidth: Math.round(cropRect.width),
         videoHeight: Math.round(cropRect.height),
-      } satisfies RuntimeMessage)) as IdentifyResponse;
+      });
     }
 
     if (!response?.ok) {
@@ -420,12 +479,11 @@ async function triggerIdentify(overrideGroupId?: string) {
     const modeTag = t ? (t.modelTier === 'hd' ? 'HD' : 'Lite') : '';
     const memberWord = identifiedCount === 1 ? 'member' : 'members';
     const prefix = reg.groups.length > 1 ? '' : `${group.displayName} • `;
-    showToast(
-      player,
-      `${prefix}${identifiedCount} ${memberWord} found${modeTag ? ` • ${modeTag}` : ''}`,
-      'info',
-      switcher
-    );
+    const summaryText =
+      identifiedCount === 0
+        ? `${prefix}No ${group.displayName} members matched (${response.faces.length} other)`
+        : `${prefix}${identifiedCount} ${memberWord} found${modeTag ? ` • ${modeTag}` : ''}`;
+    showToast(player, summaryText, 'info', switcher);
   } catch (err) {
     showToast(
       player,

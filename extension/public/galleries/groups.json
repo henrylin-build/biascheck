@@ -1363,6 +1363,435 @@
           "color": "#5BC0EB"
         }
       ]
+    },
+    {
+      "id": "xg",
+      "displayName": "XG",
+      "koreanName": "엑스지",
+      "keywords": [
+        "xg",
+        "엑스지",
+        "エックスジー"
+      ],
+      "songKeywords": [
+        "woke up",
+        "iykyk",
+        "something ain't right",
+        "howling",
+        "shooting star",
+        "left right",
+        "grl gvng",
+        "tgf",
+        "gala"
+      ],
+      "galleries": {
+        "hd": "galleries/xg_r50.json",
+        "lite": "galleries/xg_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "JURIN",
+          "koreanName": "주린",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "CHISA",
+          "koreanName": "치사",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "HINATA",
+          "koreanName": "히나타",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "HARVEY",
+          "koreanName": "하비",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JURIA",
+          "koreanName": "쥬리아",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "MAYA",
+          "koreanName": "마야",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "COCONA",
+          "koreanName": "코코나",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#FB7185"
+        }
+      ]
+    },
+    {
+      "id": "fifty_fifty",
+      "displayName": "FIFTY FIFTY",
+      "koreanName": "피프티피프티",
+      "keywords": [
+        "fifty fifty",
+        "fiftyfifty",
+        "피프티피프티",
+        "フィフティフィフティ"
+      ],
+      "songKeywords": [
+        "sos",
+        "gravity",
+        "pookie",
+        "starry night",
+        "cupid",
+        "midnight special"
+      ],
+      "galleries": {
+        "hd": "galleries/fifty_fifty_r50.json",
+        "lite": "galleries/fifty_fifty_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "KEENA",
+          "koreanName": "키나",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "CHANELLE",
+          "koreanName": "문샤넬",
+          "birthYear": 2003,
+          "nationality": "US/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "YEWON",
+          "koreanName": "예원",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "HANA",
+          "koreanName": "하나",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "ATHENA",
+          "koreanName": "아테나",
+          "birthYear": 2007,
+          "nationality": "SE/KR",
+          "color": "#A78BFA"
+        }
+      ]
+    },
+    {
+      "id": "fromis_9",
+      "displayName": "fromis_9",
+      "koreanName": "프로미스나인",
+      "keywords": [
+        "fromis_9",
+        "fromis9",
+        "fromis 9",
+        "프로미스나인",
+        "프미나"
+      ],
+      "songKeywords": [
+        "supersonic",
+        "like you better",
+        "dm",
+        "stay this way",
+        "we go",
+        "menow"
+      ],
+      "galleries": {
+        "hd": "galleries/fromis_9_r50.json",
+        "lite": "galleries/fromis_9_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "HAYOUNG",
+          "koreanName": "송하영",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "JIWON",
+          "koreanName": "박지원",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "CHAEYOUNG",
+          "koreanName": "이채영",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "NAGYUNG",
+          "koreanName": "이나경",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "JIHEON",
+          "koreanName": "백지헌",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#F5B041"
+        }
+      ]
+    },
+    {
+      "id": "kep1er",
+      "displayName": "Kep1er",
+      "koreanName": "케플러",
+      "keywords": [
+        "kep1er",
+        "kepler",
+        "케플러",
+        "ケプラー"
+      ],
+      "songKeywords": [
+        "tipi-tap",
+        "shooting star",
+        "bubble gum",
+        "wa da da",
+        "galileo",
+        "giddy"
+      ],
+      "galleries": {
+        "hd": "galleries/kep1er_r50.json",
+        "lite": "galleries/kep1er_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "YUJIN",
+          "koreanName": "최유진",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "XIAOTING",
+          "koreanName": "샤오팅",
+          "birthYear": 1999,
+          "nationality": "CN",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "CHAEHYUN",
+          "koreanName": "김채현",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "DAYEON",
+          "koreanName": "김다연",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "HIKARU",
+          "koreanName": "히카루",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "BAHIYYIH",
+          "koreanName": "휴닝바히에",
+          "birthYear": 2004,
+          "nationality": "KR/US",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "unis",
+      "displayName": "UNIS",
+      "koreanName": "유니스",
+      "keywords": [
+        "unis",
+        "유니스",
+        "ユニス"
+      ],
+      "songKeywords": [
+        "superwoman",
+        "curious",
+        "swicy",
+        "너만 몰라"
+      ],
+      "galleries": {
+        "hd": "galleries/unis_r50.json",
+        "lite": "galleries/unis_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "HYEONJU",
+          "koreanName": "진현주",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "NANA",
+          "koreanName": "나나",
+          "birthYear": 2007,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "GEHLEE",
+          "koreanName": "젤리",
+          "birthYear": 2007,
+          "nationality": "PH",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "KOTOKO",
+          "koreanName": "코토코",
+          "birthYear": 2007,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "YUNHA",
+          "koreanName": "방윤하",
+          "birthYear": 2009,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "ELISIA",
+          "koreanName": "엘리시아",
+          "birthYear": 2009,
+          "nationality": "PH",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "YOONA",
+          "koreanName": "오윤아",
+          "birthYear": 2009,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "SEOWON",
+          "koreanName": "임서원",
+          "birthYear": 2011,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        }
+      ]
+    },
+    {
+      "id": "niziu",
+      "displayName": "NiziU",
+      "koreanName": "니쥬",
+      "keywords": [
+        "niziu",
+        "니쥬",
+        "ニジュー"
+      ],
+      "songKeywords": [
+        "heartris",
+        "love line",
+        "rise up",
+        "make you happy",
+        "step and a step",
+        "chopstick"
+      ],
+      "galleries": {
+        "hd": "galleries/niziu_r50.json",
+        "lite": "galleries/niziu_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "MAKO",
+          "koreanName": "마코",
+          "birthYear": 2001,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "RIO",
+          "koreanName": "리오",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "MAYA",
+          "koreanName": "마야",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "RIKU",
+          "koreanName": "리쿠",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#FBBF24"
+        },
+        {
+          "stageName": "AYAKA",
+          "koreanName": "아야카",
+          "birthYear": 2003,
+          "nationality": "JP",
+          "color": "#E2E8F0"
+        },
+        {
+          "stageName": "MAYUKA",
+          "koreanName": "마유카",
+          "birthYear": 2003,
+          "nationality": "JP",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "RIMA",
+          "koreanName": "리마",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "MIIHI",
+          "koreanName": "미이히",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "NINA",
+          "koreanName": "니나",
+          "birthYear": 2005,
+          "nationality": "JP/US",
+          "color": "#4F8EF7"
+        }
+      ]
     }
   ]
 }

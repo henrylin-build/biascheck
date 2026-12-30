@@ -1,0 +1,17 @@
+{
+  "id": "bts",
+  "displayName": "BTS",
+  "koreanName": "방탄소년단",
+  "keywords": ["bts", "방탄소년단", "bangtan"],
+  "songKeywords": ["yet to come", "butter", "dynamite", "permission to dance", "boy with luv", "fake love", "dna", "run bts"],
+  "fancamSearchSongs": ["Yet To Come", "Boy With Luv"],
+  "members": [
+    { "stageName": "RM", "koreanName": "알엠", "searchAliases": ["남준", "KIM NAMJOON"], "birthYear": 1994, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "JIN", "koreanName": "진", "birthYear": 1992, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "SUGA", "koreanName": "슈가", "birthYear": 1993, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "J-HOPE", "koreanName": "제이홉", "searchAliases": ["JHOPE"], "birthYear": 1994, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "JIMIN", "koreanName": "지민", "birthYear": 1995, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "V", "koreanName": "뷔", "searchAliases": ["태형", "TAEHYUNG"], "birthYear": 1995, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "JUNGKOOK", "koreanName": "정국", "searchAliases": ["JUNG KOOK"], "birthYear": 1997, "nationality": "KR", "color": "#5BC0EB" }
+  ]
+}

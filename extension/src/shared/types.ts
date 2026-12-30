@@ -39,6 +39,7 @@ export interface ExtensionSettings {
   modelTier: ModelTier;
   providerMode: ExecutionProviderMode;
   allowDuplicates: boolean; // Useful for split-screen Reaction videos
+  showUnknown: boolean; // Default false: hide backup dancers / unmatched faces
   threshold: number; // Default 0.30
   highThreshold: number; // Default 0.40
   biases: Record<string, string[]>; // groupId -> favorite member stageNames
@@ -49,6 +50,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   modelTier: 'hd',
   providerMode: 'auto',
   allowDuplicates: false,
+  showUnknown: false,
   threshold: 0.30,
   highThreshold: 0.40,
   biases: {},

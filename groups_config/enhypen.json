@@ -1,0 +1,17 @@
+{
+  "id": "enhypen",
+  "displayName": "ENHYPEN",
+  "koreanName": "엔하이픈",
+  "keywords": ["enhypen", "엔하이픈", "エンハイプン"],
+  "songKeywords": ["xo", "no doubt", "brought the heat back", "sweet venom", "bite me", "bad desire", "drunk-dazed", "fever"],
+  "fancamSearchSongs": ["XO", "No Doubt"],
+  "members": [
+    { "stageName": "JUNGWON", "koreanName": "정원", "birthYear": 2004, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "HEESEUNG", "koreanName": "희승", "birthYear": 2001, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "JAY", "koreanName": "제이", "birthYear": 2002, "nationality": "US/KR", "color": "#F5B041" },
+    { "stageName": "JAKE", "koreanName": "제이크", "birthYear": 2002, "nationality": "AU/KR", "color": "#2ECC71" },
+    { "stageName": "SUNGHOON", "koreanName": "성훈", "birthYear": 2002, "nationality": "KR", "color": "#5BC0EB" },
+    { "stageName": "SUNOO", "koreanName": "선우", "birthYear": 2003, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "NI-KI", "koreanName": "니키", "searchAliases": ["NIKI"], "birthYear": 2005, "nationality": "JP", "color": "#A78BFA" }
+  ]
+}

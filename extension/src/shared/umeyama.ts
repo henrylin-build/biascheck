@@ -85,11 +85,12 @@ export function umeyamaSimilarityMatrix(
 /**
  * Warp a face region from `source` into an aligned 112x112 ImageData using
  * hardware-accelerated Canvas 2D setTransform (exact match to cv2.warpAffine).
+ * Works on both HTMLCanvasElement and OffscreenCanvas (inside Web Workers).
  */
 export function alignFaceToImageData(
   source: HTMLCanvasElement | OffscreenCanvas | ImageBitmap,
   kps: readonly Point2D[],
-  outCanvas: HTMLCanvasElement,
+  outCanvas: HTMLCanvasElement | OffscreenCanvas,
   size = 112
 ): ImageData {
   const dst: Point2D[] =
@@ -100,7 +101,10 @@ export function alignFaceToImageData(
 
   outCanvas.width = size;
   outCanvas.height = size;
-  const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+  const ctx = outCanvas.getContext('2d', { willReadFrequently: true }) as
+    | CanvasRenderingContext2D
+    | OffscreenCanvasRenderingContext2D
+    | null;
   if (!ctx) throw new Error('Failed to get 2D context for face alignment');
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);

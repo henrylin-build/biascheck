@@ -1,0 +1,23 @@
+{
+  "id": "seventeen",
+  "displayName": "SEVENTEEN",
+  "koreanName": "세븐틴",
+  "keywords": ["seventeen", "svt", "세븐틴", "セブンティーン"],
+  "songKeywords": ["love money fame", "maestro", "god of music", "super", "손오공", "thunder", "hot", "very nice"],
+  "fancamSearchSongs": ["MAESTRO", "LOVE MONEY FAME"],
+  "members": [
+    { "stageName": "S.COUPS", "koreanName": "에스쿱스", "searchAliases": ["SCOUPS"], "birthYear": 1995, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "JEONGHAN", "koreanName": "정한", "birthYear": 1995, "nationality": "KR", "color": "#E2E8F0" },
+    { "stageName": "JOSHUA", "koreanName": "조슈아", "birthYear": 1995, "nationality": "US/KR", "color": "#5BC0EB" },
+    { "stageName": "JUN", "koreanName": "준", "birthYear": 1996, "nationality": "CN", "color": "#A78BFA" },
+    { "stageName": "HOSHI", "koreanName": "호시", "birthYear": 1996, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "WONWOO", "koreanName": "원우", "birthYear": 1996, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "WOOZI", "koreanName": "우지", "birthYear": 1996, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "THE 8", "koreanName": "디에잇", "searchAliases": ["THE8", "명호"], "birthYear": 1997, "nationality": "CN", "color": "#2ECC71" },
+    { "stageName": "MINGYU", "koreanName": "민규", "birthYear": 1997, "nationality": "KR", "color": "#38BDF8" },
+    { "stageName": "DK", "koreanName": "도겸", "searchAliases": ["DOKYEOM"], "birthYear": 1997, "nationality": "KR", "color": "#FBBF24" },
+    { "stageName": "SEUNGKWAN", "koreanName": "승관", "birthYear": 1998, "nationality": "KR", "color": "#F472B6" },
+    { "stageName": "VERNON", "koreanName": "버논", "birthYear": 1998, "nationality": "US/KR", "color": "#818CF8" },
+    { "stageName": "DINO", "koreanName": "디노", "birthYear": 1999, "nationality": "KR", "color": "#34D399" }
+  ]
+}

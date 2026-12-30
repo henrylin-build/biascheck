@@ -33,13 +33,13 @@ async function runBuild() {
     },
   });
 
-  // 2. Copy only the required onnxruntime-web WASM/JSEP runtime binaries into dist/ort/
+  // 2. Copy only the required onnxruntime-web JSEP WASM/MJS runtime binaries into dist/ort/
   const ortSrc = resolve(root, 'node_modules/onnxruntime-web/dist');
   const ortDst = resolve(dist, 'ort');
   mkdirSync(ortDst, { recursive: true });
   const keepOrtFiles = new Set([
-    'ort-wasm-simd-threaded.asyncify.wasm',
-    'ort-wasm-simd-threaded.asyncify.mjs',
+    'ort-wasm-simd-threaded.jsep.wasm',
+    'ort-wasm-simd-threaded.jsep.mjs',
   ]);
   for (const file of readdirSync(ortSrc)) {
     if (keepOrtFiles.has(file)) {
@@ -92,7 +92,32 @@ async function runBuild() {
     },
   });
 
-  // 5. Build Extension HTML Pages (Offscreen inference engine + Popup UI)
+  // 4b. Build Dedicated Inference Web Worker (ESM, no base64 WASM inlining!)
+  await build({
+    configFile: false,
+    root,
+    publicDir: false,
+    build: {
+      outDir: dist,
+      emptyOutDir: false,
+      sourcemap: false,
+      minify: 'esbuild',
+      assetsInlineLimit: 0,
+      rollupOptions: {
+        input: {
+          'inference-worker': resolve(root, 'src/offscreen/inference.worker.ts'),
+        },
+        output: {
+          format: 'es',
+          entryFileNames: '[name].js',
+          chunkFileNames: 'assets/[name]-[hash].js',
+          assetFileNames: 'assets/[name].[ext]',
+        },
+      },
+    },
+  });
+
+  // 5. Build Extension HTML Pages (Offscreen host + Popup UI)
   await build({
     configFile: false,
     root,
@@ -117,25 +142,26 @@ async function runBuild() {
     },
   });
 
-  // Remove duplicate Vite-emitted wasm asset (offscreen loads cleanly from dist/ort/)
-  const assetsDir = resolve(dist, 'assets');
-  if (existsSync(assetsDir)) {
-    for (const file of readdirSync(assetsDir)) {
-      if (file.endsWith('.wasm')) {
-        rmSync(resolve(assetsDir, file), { force: true });
+  // Remove duplicate Vite-emitted wasm assets (worker loads cleanly from dist/ort/)
+  for (const dir of [dist, resolve(dist, 'assets')]) {
+    if (existsSync(dir)) {
+      for (const file of readdirSync(dir)) {
+        if (file.endsWith('.wasm')) {
+          rmSync(resolve(dir, file), { force: true });
+        }
       }
     }
   }
 
   // Strip any dead external CDN fallback URLs embedded in onnxruntime-web's bundle
-  // so Chrome Web Store's static remote-code scanner sees zero CDN links.
-  const offscreenJs = resolve(assetsDir, 'offscreen.js');
-  if (existsSync(offscreenJs)) {
-    const raw = readFileSync(offscreenJs, 'utf-8');
-    const cleaned = raw.replace(/https?:\/\/cdn\.jsdelivr\.net\/[^"'`\s)]+/g, 'ort/');
-    if (cleaned !== raw) {
-      writeFileSync(offscreenJs, cleaned, 'utf-8');
-      console.log('Stripped dead jsdelivr fallback URL from dist/assets/offscreen.js');
+  for (const jsFile of [resolve(dist, 'inference-worker.js'), resolve(dist, 'assets/offscreen.js')]) {
+    if (existsSync(jsFile)) {
+      const raw = readFileSync(jsFile, 'utf-8');
+      const cleaned = raw.replace(/https?:\/\/cdn\.jsdelivr\.net\/[^"'`\s)]+/g, 'ort/');
+      if (cleaned !== raw) {
+        writeFileSync(jsFile, cleaned, 'utf-8');
+        console.log('Stripped dead jsdelivr fallback URL from', jsFile);
+      }
     }
   }
 

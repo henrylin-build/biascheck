@@ -1,0 +1,14 @@
+{
+  "id": "qwer",
+  "displayName": "QWER",
+  "koreanName": "큐더블유이알",
+  "keywords": ["qwer", "큐더블유이알"],
+  "songKeywords": ["t.b.h", "고민중독", "my name is malguem", "내 이름 맑음", "discord", "dear", "눈물참기"],
+  "fancamSearchSongs": ["고민중독", "내 이름 맑음"],
+  "members": [
+    { "stageName": "CHODAN", "koreanName": "쵸단", "birthYear": 1998, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "MAGENTA", "koreanName": "마젠타", "birthYear": 1997, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "HINA", "koreanName": "히나", "birthYear": 2001, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "SIYEON", "koreanName": "시연", "birthYear": 2000, "nationality": "KR", "color": "#2ECC71" }
+  ]
+}
