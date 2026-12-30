@@ -1,0 +1,15 @@
+{
+  "id": "red_velvet",
+  "displayName": "Red Velvet",
+  "koreanName": "레드벨벳",
+  "keywords": ["red velvet", "redvelvet", "레드벨벳", "레벨"],
+  "songKeywords": ["cosmic", "chill kill", "feel my rhythm", "psycho", "bad boy", "red flavor", "queendom"],
+  "fancamSearchSongs": ["Cosmic", "Chill Kill"],
+  "members": [
+    { "stageName": "IRENE", "koreanName": "아이린", "birthYear": 1991, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "SEULGI", "koreanName": "슬기", "birthYear": 1994, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "WENDY", "koreanName": "웬디", "birthYear": 1994, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "JOY", "koreanName": "조이", "birthYear": 1996, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "YERI", "koreanName": "예리", "birthYear": 1999, "nationality": "KR", "color": "#A78BFA" }
+  ]
+}

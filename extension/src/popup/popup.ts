@@ -9,6 +9,7 @@ import {
 } from '../shared/types';
 
 const pageStatusEl = document.getElementById('pageStatus')!;
+const groupCountBadge = document.getElementById('groupCountBadge')!;
 const identifyBtn = document.getElementById('identifyBtn') as HTMLButtonElement;
 const groupSelect = document.getElementById('groupSelect') as HTMLSelectElement;
 const modelTierSelect = document.getElementById('modelTierSelect') as HTMLSelectElement;
@@ -29,10 +30,11 @@ async function saveSettings(partial: Partial<ExtensionSettings>) {
 
 function renderTelemetry(t?: InferenceTelemetry) {
   if (!t) return;
+  const modeLabel = t.modelTier === 'hd' ? 'HD' : 'Lite';
+  const engineLabel = t.provider === 'webgpu' ? 'GPU' : 'CPU';
   telemetryBodyEl.innerHTML = [
-    `Provider: <b>${t.provider.toUpperCase()}</b> | Tier: <b>${t.modelTier.toUpperCase()}</b>`,
-    `Det: ${t.detMs}ms | Rec: ${t.recMs}ms | Total: <b>${t.totalMs}ms</b>`,
-    `Faces: ${t.faceCount} | Capture: ${t.captureMethod}`,
+    `Mode: <b>${modeLabel}</b> (${engineLabel}) • ${t.totalMs}ms`,
+    `Faces: ${t.faceCount} • Det ${t.detMs}ms / ID ${t.recMs}ms`,
   ].join('<br>');
 }
 
@@ -40,6 +42,7 @@ async function init() {
   // 1. Populate group registry dropdown
   const regResp = await fetch(chrome.runtime.getURL('galleries/groups.json'));
   const registry = (await regResp.json()) as GroupsRegistry;
+  groupCountBadge.textContent = `${registry.groups.length} ${registry.groups.length === 1 ? 'Group' : 'Groups'}`;
   for (const g of registry.groups) {
     const opt = document.createElement('option');
     opt.value = g.id;

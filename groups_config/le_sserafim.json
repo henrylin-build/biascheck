@@ -1,0 +1,58 @@
+{
+  "id": "le_sserafim",
+  "displayName": "LE SSERAFIM",
+  "koreanName": "르세라핌",
+  "keywords": ["le sserafim", "lesserafim", "르세라핌", "ルセラフィム"],
+  "songKeywords": [
+    "crazy",
+    "easy",
+    "smart",
+    "perfect night",
+    "unforgiven",
+    "antifragile",
+    "fearless",
+    "eve psyche",
+    "hot"
+  ],
+  "fancamSearchSongs": ["CRAZY", "EASY"],
+  "members": [
+    {
+      "stageName": "SAKURA",
+      "koreanName": "사쿠라",
+      "birthYear": 1998,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "CHAEWON",
+      "koreanName": "채원",
+      "searchAliases": ["김채원", "KIM CHAEWON"],
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "YUNJIN",
+      "koreanName": "윤진",
+      "searchAliases": ["허윤진", "HUH YUNJIN"],
+      "birthYear": 2001,
+      "nationality": "KR/US",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "KAZUHA",
+      "koreanName": "카즈하",
+      "birthYear": 2003,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "EUNCHAE",
+      "koreanName": "은채",
+      "searchAliases": ["홍은채", "HONG EUNCHAE"],
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#F5B041"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "kiss_of_life",
+  "displayName": "KISS OF LIFE",
+  "koreanName": "키스오브라이프",
+  "keywords": ["kiss of life", "kissoflife", "키스오브라이프", "키오프", "kiof"],
+  "songKeywords": ["sticky", "midas touch", "igloo", "get loud", "shhh", "nobody knows", "bad news", "lips hips kiss"],
+  "fancamSearchSongs": ["Sticky", "Igloo"],
+  "members": [
+    { "stageName": "JULIE", "koreanName": "쥴리", "birthYear": 2000, "nationality": "US/KR", "color": "#EC6CB9" },
+    { "stageName": "NATTY", "koreanName": "나띠", "birthYear": 2002, "nationality": "TH", "color": "#F5B041" },
+    { "stageName": "BELLE", "koreanName": "벨", "birthYear": 2004, "nationality": "KR/US", "color": "#A78BFA" },
+    { "stageName": "HANEUL", "koreanName": "하늘", "birthYear": 2005, "nationality": "KR", "color": "#5BC0EB" }
+  ]
+}

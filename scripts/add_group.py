@@ -153,7 +153,7 @@ def discover_member_videos(
 ) -> List[dict]:
     group_en = cfg["displayName"]
     group_kr = cfg["koreanName"]
-    group_names = [group_en, group_kr]
+    group_names = list(dict.fromkeys([group_en, group_kr] + cfg.get("keywords", [])))
 
     m_names = [member["stageName"], member["koreanName"]] + member.get("searchAliases", [])
     other_names: List[str] = []
@@ -237,10 +237,10 @@ def fetch_group_videos(cfg: dict, videos_per_member: int = 2):
         for c in chosen:
             urls_to_download.append(f"https://www.youtube.com/watch?v={c['id']}")
 
-    sources_path.write_text(json.dumps(sources, indent=2, ensure_ascii=False), encoding="utf-8")
-
     if not urls_to_download:
         raise RuntimeError(f"No fancam videos discovered for {cfg['displayName']} (check network/queries)")
+
+    sources_path.write_text(json.dumps(sources, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Download all missing videos in one fast yt-dlp batch
     urls_file = gdir / "urls.txt"
@@ -251,7 +251,7 @@ def fetch_group_videos(cfg: dict, videos_per_member: int = 2):
         "-a",
         str(urls_file),
         "-f",
-        "bv*[height<=1080][ext=mp4]/bv*[height<=1080]/b[height<=1080]",
+        "bv*[height<=720][ext=mp4]/bv*[height<=720]/b[height<=720]",
         "-o",
         str(vdir / "%(id)s.%(ext)s"),
         "--no-overwrites",
@@ -325,14 +325,17 @@ def build_group_galleries(cfg: dict, per_video_target: int = 16):
             vpath = matches[0]
             cands = []
             for ts, frame in iter_sampled_frames(vpath, interval_sec=1.6, margin_sec=8.0):
-                faces = det_hd.detect(frame, score_thresh=0.55, min_face_size=55)
+                min_dim = min(frame.shape[:2])
+                min_px = max(28, int(min_dim * 0.055))
+                faces = det_hd.detect(frame, score_thresh=0.50, min_face_size=min_px)
                 main = primary_solo_face(faces, frame.shape[1])
                 if main is None:
                     continue
                 aligned = align_face(frame, main.kps, 112)
                 sharp = estimate_sharpness(aligned)
                 frontal = estimate_frontal_score(main.kps)
-                if sharp < 30.0 or frontal < 0.35 or min(main.width, main.height) < 60:
+                sharp_min = 18.0 if min(main.width, main.height) < 60 else 28.0
+                if sharp < sharp_min or frontal < 0.32 or min(main.width, main.height) < min_px:
                     continue
                 cands.append((ts, aligned, sharp, frontal))
 
@@ -517,19 +520,27 @@ def build_group_galleries(cfg: dict, per_video_target: int = 16):
 
 def main():
     parser = argparse.ArgumentParser(description="BiasCheck automated K-Pop group gallery builder")
-    parser.add_argument("config", type=Path, help="Path to group config JSON (e.g. groups_config/ive.json)")
+    parser.add_argument(
+        "configs",
+        type=Path,
+        nargs="+",
+        help="Path(s) to group config JSON (e.g. groups_config/aespa.json ...)",
+    )
     parser.add_argument("--fetch", action="store_true", help="Discover and download solo fancams via yt-dlp")
     parser.add_argument("--build", action="store_true", help="Extract faces, clean centroids, and export gallery JSONs")
     parser.add_argument("--videos-per-member", type=int, default=2, help="Solo fancams per member (default: 2)")
     args = parser.parse_args()
 
-    cfg = json.loads(args.config.read_text(encoding="utf-8"))
     if not args.fetch and not args.build:
         parser.error("Specify --fetch, --build, or both.")
-    if args.fetch:
-        fetch_group_videos(cfg, videos_per_member=args.videos_per_member)
-    if args.build:
-        build_group_galleries(cfg)
+
+    for cfg_path in args.configs:
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        print(f"\n{'='*70}\n>>> GROUP: {cfg['displayName']} ({cfg['id']})\n{'='*70}")
+        if args.fetch:
+            fetch_group_videos(cfg, videos_per_member=args.videos_per_member)
+        if args.build:
+            build_group_galleries(cfg)
 
 
 if __name__ == "__main__":

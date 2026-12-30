@@ -1,0 +1,15 @@
+{
+  "id": "fromis_9",
+  "displayName": "fromis_9",
+  "koreanName": "프로미스나인",
+  "keywords": ["fromis_9", "fromis9", "fromis 9", "프로미스나인", "프미나"],
+  "songKeywords": ["supersonic", "like you better", "dm", "stay this way", "we go", "menow"],
+  "fancamSearchSongs": ["Supersonic", "LIKE YOU BETTER"],
+  "members": [
+    { "stageName": "HAYOUNG", "koreanName": "송하영", "searchAliases": ["하영"], "birthYear": 1997, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "JIWON", "koreanName": "박지원", "searchAliases": ["지원"], "birthYear": 1998, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "CHAEYOUNG", "koreanName": "이채영", "searchAliases": ["채영"], "birthYear": 2000, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "NAGYUNG", "koreanName": "이나경", "searchAliases": ["나경"], "birthYear": 2000, "nationality": "KR", "color": "#5BC0EB" },
+    { "stageName": "JIHEON", "koreanName": "백지헌", "searchAliases": ["지헌"], "birthYear": 2003, "nationality": "KR", "color": "#F5B041" }
+  ]
+}

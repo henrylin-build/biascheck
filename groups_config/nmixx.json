@@ -1,0 +1,61 @@
+{
+  "id": "nmixx",
+  "displayName": "NMIXX",
+  "koreanName": "엔믹스",
+  "keywords": ["nmixx", "엔믹스", "エンミックス"],
+  "songKeywords": [
+    "see that",
+    "별별별",
+    "know about me",
+    "love me like this",
+    "dash",
+    "dice",
+    "sonar",
+    "roller coaster"
+  ],
+  "fancamSearchSongs": ["별별별", "DASH"],
+  "members": [
+    {
+      "stageName": "LILY",
+      "koreanName": "릴리",
+      "birthYear": 2002,
+      "nationality": "AU/KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "HAEWON",
+      "koreanName": "해원",
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "SULLYOON",
+      "koreanName": "설윤",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "BAE",
+      "koreanName": "배이",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JIWOO",
+      "koreanName": "지우",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "KYUJIN",
+      "koreanName": "규진",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    }
+  ]
+}

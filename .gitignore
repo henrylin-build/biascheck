@@ -7,5 +7,6 @@ phase0/data/
 phase0/outputs/
 extension/node_modules/
 extension/dist/
+extension/release/
 extension/public/models/
 data_groups/

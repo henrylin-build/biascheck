@@ -1,0 +1,16 @@
+{
+  "id": "katseye",
+  "displayName": "KATSEYE",
+  "koreanName": "캣츠아이",
+  "keywords": ["katseye", "캣츠아이", "キャッツアイ"],
+  "songKeywords": ["touch", "debut", "gnarly", "gabriela", "my way"],
+  "fancamSearchSongs": ["Touch", "Gnarly"],
+  "members": [
+    { "stageName": "MANON", "koreanName": "마농", "birthYear": 2002, "nationality": "CH", "color": "#A78BFA" },
+    { "stageName": "SOPHIA", "koreanName": "소피아", "birthYear": 2002, "nationality": "PH", "color": "#4F8EF7" },
+    { "stageName": "DANIELA", "koreanName": "다니엘라", "birthYear": 2004, "nationality": "US", "color": "#F5B041" },
+    { "stageName": "LARA", "koreanName": "라라", "birthYear": 2005, "nationality": "US", "color": "#EC6CB9" },
+    { "stageName": "MEGAN", "koreanName": "메간", "birthYear": 2006, "nationality": "US", "color": "#2ECC71" },
+    { "stageName": "YOONCHAE", "koreanName": "윤채", "birthYear": 2007, "nationality": "KR", "color": "#5BC0EB" }
+  ]
+}

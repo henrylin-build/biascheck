@@ -1,0 +1,14 @@
+{
+  "id": "blackpink",
+  "displayName": "BLACKPINK",
+  "koreanName": "블랙핑크",
+  "keywords": ["blackpink", "black pink", "블랙핑크", "블핑", "ブラックピンク"],
+  "songKeywords": ["pink venom", "shut down", "how you like that", "kill this love", "ddu-du ddu-du", "lovesick girls", "jump"],
+  "fancamSearchSongs": ["Shut Down", "Pink Venom"],
+  "members": [
+    { "stageName": "JISOO", "koreanName": "지수", "birthYear": 1995, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "JENNIE", "koreanName": "제니", "birthYear": 1996, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "ROSE", "koreanName": "로제", "searchAliases": ["ROSÉ"], "birthYear": 1997, "nationality": "NZ/KR", "color": "#F5B041" },
+    { "stageName": "LISA", "koreanName": "리사", "birthYear": 1997, "nationality": "TH", "color": "#5BC0EB" }
+  ]
+}

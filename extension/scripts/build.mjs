@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
@@ -6,13 +6,32 @@ import { build } from 'vite';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, '..');
 const dist = resolve(root, 'dist');
+const isSlimBuild = process.argv.includes('--slim');
+
+function stripDsStore(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = resolve(dir, entry.name);
+    if (entry.name === '.DS_Store') {
+      rmSync(p, { force: true });
+    } else if (entry.isDirectory()) {
+      stripDsStore(p);
+    }
+  }
+}
 
 async function runBuild() {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
 
-  // 1. Copy static public assets (manifest, icons, galleries, models)
-  cpSync(resolve(root, 'public'), dist, { recursive: true });
+  // 1. Copy static public assets (manifest, icons, galleries, and models unless --slim)
+  cpSync(resolve(root, 'public'), dist, {
+    recursive: true,
+    filter: (src) => {
+      if (src.endsWith('.DS_Store')) return false;
+      if (isSlimBuild && src.includes(`${resolve(root, 'public/models')}`)) return false;
+      return true;
+    },
+  });
 
   // 2. Copy only the required onnxruntime-web WASM/JSEP runtime binaries into dist/ort/
   const ortSrc = resolve(root, 'node_modules/onnxruntime-web/dist');
@@ -108,7 +127,20 @@ async function runBuild() {
     }
   }
 
-  console.log('\nBiasCheck MV3 extension built cleanly ->', dist);
+  // Strip any dead external CDN fallback URLs embedded in onnxruntime-web's bundle
+  // so Chrome Web Store's static remote-code scanner sees zero CDN links.
+  const offscreenJs = resolve(assetsDir, 'offscreen.js');
+  if (existsSync(offscreenJs)) {
+    const raw = readFileSync(offscreenJs, 'utf-8');
+    const cleaned = raw.replace(/https?:\/\/cdn\.jsdelivr\.net\/[^"'`\s)]+/g, 'ort/');
+    if (cleaned !== raw) {
+      writeFileSync(offscreenJs, cleaned, 'utf-8');
+      console.log('Stripped dead jsdelivr fallback URL from dist/assets/offscreen.js');
+    }
+  }
+
+  stripDsStore(dist);
+  console.log(`\nBiasCheck MV3 extension built cleanly (${isSlimBuild ? 'slim' : 'full-offline'}) ->`, dist);
 }
 
 runBuild().catch((err) => {

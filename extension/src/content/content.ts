@@ -417,13 +417,12 @@ async function triggerIdentify(overrideGroupId?: string) {
 
     const t = response.telemetry;
     const identifiedCount = response.faces.filter((f) => f.member !== null).length;
-    const speedNote = t
-      ? `${t.totalMs}ms (${t.provider.toUpperCase()} · ${t.modelTier.toUpperCase()}${t.loadMs > 0 ? ` · init ${t.loadMs}ms` : ''})`
-      : '';
+    const modeTag = t ? (t.modelTier === 'hd' ? 'HD' : 'Lite') : '';
+    const memberWord = identifiedCount === 1 ? 'member' : 'members';
     const prefix = reg.groups.length > 1 ? '' : `${group.displayName} • `;
     showToast(
       player,
-      `${prefix}${identifiedCount}/${response.faces.length} matched • ${speedNote}`,
+      `${prefix}${identifiedCount} ${memberWord} found${modeTag ? ` • ${modeTag}` : ''}`,
       'info',
       switcher
     );

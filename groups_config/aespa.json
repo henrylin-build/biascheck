@@ -1,0 +1,49 @@
+{
+  "id": "aespa",
+  "displayName": "aespa",
+  "koreanName": "에스파",
+  "keywords": ["aespa", "에스파", "エスパ"],
+  "songKeywords": [
+    "supernova",
+    "whiplash",
+    "armageddon",
+    "drama",
+    "spicy",
+    "next level",
+    "savage",
+    "black mamba",
+    "dirty work",
+    "rich man"
+  ],
+  "fancamSearchSongs": ["Whiplash", "Supernova"],
+  "members": [
+    {
+      "stageName": "KARINA",
+      "koreanName": "카리나",
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "GISELLE",
+      "koreanName": "지젤",
+      "birthYear": 2000,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "WINTER",
+      "koreanName": "윈터",
+      "birthYear": 2001,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "NINGNING",
+      "koreanName": "닝닝",
+      "birthYear": 2002,
+      "nationality": "CN",
+      "color": "#EC6CB9"
+    }
+  ]
+}

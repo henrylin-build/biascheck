@@ -13,6 +13,7 @@ import type {
   RuntimeMessage,
 } from '../shared/types';
 import { alignFaceToImageData } from '../shared/umeyama';
+import { loadModelBuffer } from './modelLoader';
 
 const IDLE_UNLOAD_MS = 3 * 60 * 1000; // Auto-release models after 3 min idle -> 0 MB RAM
 
@@ -27,8 +28,13 @@ const MODEL_FILES: Record<ModelTier, { det: string; rec: string }> = {
   },
 };
 
-// Configure ORT WASM asset directory explicitly for MV3 extension sandbox
-ort.env.wasm.wasmPaths = chrome.runtime.getURL('ort/');
+// Strictly pin ORT WASM runtime to local extension files (zero external CDN requests)
+const localOrtDir = chrome.runtime.getURL('ort/');
+ort.env.wasm.wasmPaths = {
+  mjs: `${localOrtDir}ort-wasm-simd-threaded.asyncify.mjs`,
+  wasm: `${localOrtDir}ort-wasm-simd-threaded.asyncify.wasm`,
+};
+ort.env.wasm.proxy = false;
 ort.env.wasm.numThreads = self.crossOriginIsolated
   ? Math.min(4, navigator.hardwareConcurrency || 2)
   : 1;
@@ -79,14 +85,15 @@ async function releaseEngine() {
 }
 
 async function createSessionWithFallback(
-  modelUrl: string,
+  relPath: string,
   providerMode: ExecutionProviderMode
 ): Promise<{ session: ort.InferenceSession; provider: 'webgpu' | 'wasm' }> {
+  const { buffer } = await loadModelBuffer(relPath);
   const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
 
   if (providerMode === 'webgpu' || (providerMode === 'auto' && hasWebGpu)) {
     try {
-      const session = await ort.InferenceSession.create(modelUrl, {
+      const session = await ort.InferenceSession.create(buffer, {
         executionProviders: ['webgpu'],
         graphOptimizationLevel: 'all',
       });
@@ -98,7 +105,7 @@ async function createSessionWithFallback(
     }
   }
 
-  const session = await ort.InferenceSession.create(modelUrl, {
+  const session = await ort.InferenceSession.create(buffer, {
     executionProviders: ['wasm'],
     graphOptimizationLevel: 'all',
   });
@@ -124,13 +131,11 @@ async function ensureEngine(
   await releaseEngine();
 
   const files = MODEL_FILES[tier];
-  const detUrl = chrome.runtime.getURL(files.det);
-  const recUrl = chrome.runtime.getURL(files.rec);
 
   engineLoading = (async () => {
     const [detRes, recRes] = await Promise.all([
-      createSessionWithFallback(detUrl, providerMode),
-      createSessionWithFallback(recUrl, providerMode),
+      createSessionWithFallback(files.det, providerMode),
+      createSessionWithFallback(files.rec, providerMode),
     ]);
     const loaded: LoadedEngine = {
       tier,

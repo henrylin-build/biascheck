@@ -1,0 +1,51 @@
+{
+  "id": "allday_project",
+  "displayName": "ALLDAY PROJECT",
+  "koreanName": "올데이 프로젝트",
+  "keywords": ["allday project", "올데이 프로젝트", "올데이프로젝트"],
+  "songKeywords": [
+    "famous",
+    "wicked",
+    "one more time",
+    "look at me",
+    "up all night"
+  ],
+  "fancamSearchSongs": ["FAMOUS", "WICKED"],
+  "members": [
+    {
+      "stageName": "ANNIE",
+      "koreanName": "애니",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "TARZZAN",
+      "koreanName": "타잔",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "BAILEY",
+      "koreanName": "베일리",
+      "birthYear": 2004,
+      "nationality": "US/KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "WOOCHAN",
+      "koreanName": "우찬",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "YOUNGSEO",
+      "koreanName": "영서",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#F5B041"
+    }
+  ]
+}

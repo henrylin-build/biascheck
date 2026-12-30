@@ -1,0 +1,55 @@
+{
+  "id": "newjeans",
+  "displayName": "NewJeans",
+  "koreanName": "뉴진스",
+  "keywords": ["newjeans", "new jeans", "뉴진스", "njz", "ニュージーンズ"],
+  "songKeywords": [
+    "super shy",
+    "how sweet",
+    "bubble gum",
+    "supernatural",
+    "ditto",
+    "hype boy",
+    "attention",
+    "eta",
+    "omg"
+  ],
+  "fancamSearchSongs": ["How Sweet", "Super Shy"],
+  "members": [
+    {
+      "stageName": "MINJI",
+      "koreanName": "민지",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "HANNI",
+      "koreanName": "하니",
+      "birthYear": 2004,
+      "nationality": "AU/VN",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "DANIELLE",
+      "koreanName": "다니엘",
+      "birthYear": 2005,
+      "nationality": "KR/AU",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "HAERIN",
+      "koreanName": "해린",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "HYEIN",
+      "koreanName": "혜인",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    }
+  ]
+}

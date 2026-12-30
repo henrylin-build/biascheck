@@ -1,0 +1,15 @@
+{
+  "id": "itzy",
+  "displayName": "ITZY",
+  "koreanName": "있지",
+  "keywords": ["itzy", "있지", "イッチ"],
+  "songKeywords": ["gold", "imaginary friend", "untouchable", "born to be", "cake", "wannabe", "loco", "dalla dalla", "girls will be girls"],
+  "fancamSearchSongs": ["GOLD", "UNTOUCHABLE"],
+  "members": [
+    { "stageName": "YEJI", "koreanName": "예지", "birthYear": 2000, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "LIA", "koreanName": "리아", "birthYear": 2000, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "RYUJIN", "koreanName": "류진", "birthYear": 2001, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "CHAERYEONG", "koreanName": "채령", "birthYear": 2001, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "YUNA", "koreanName": "유나", "birthYear": 2003, "nationality": "KR", "color": "#EC6CB9" }
+  ]
+}
