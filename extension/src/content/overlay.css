@@ -22,7 +22,7 @@
 .bc-overlay-root {
   position: absolute;
   inset: 0;
-  z-index: 50;
+  z-index: 62;
   pointer-events: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
@@ -43,7 +43,8 @@
 }
 
 .bc-face-box:has(.bc-pill:hover),
-.bc-face-box:has(.bc-pill:focus-within) {
+.bc-face-box:has(.bc-pill:focus-within),
+.bc-face-box:has(.bc-pill.bc-card-pinned) {
   z-index: 100;
 }
 
@@ -146,7 +147,7 @@
   visibility: hidden;
   transition: opacity 0.14s ease, visibility 0.14s ease;
   z-index: 60;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 /* Invisible hover bridge between .bc-pill and .bc-card */
@@ -182,9 +183,11 @@
 }
 
 .bc-pill:hover .bc-card,
-.bc-pill:focus-within .bc-card {
+.bc-pill:focus-within .bc-card,
+.bc-pill.bc-card-pinned .bc-card {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
 }
 
 .bc-card-header {
@@ -244,7 +247,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  z-index: 45;
+  z-index: 61;
   display: inline-flex;
   align-items: center;
   gap: 10px;

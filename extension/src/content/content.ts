@@ -29,6 +29,9 @@ let injectThrottleTimer: number | null = null;
 let boundVideo: HTMLVideoElement | null = null;
 let boundVideoClearHandler: (() => void) | null = null;
 let overlayResizeObserver: ResizeObserver | null = null;
+let observedPlayerEl: HTMLElement | null = null;
+let observedVideoEl: HTMLVideoElement | null = null;
+let observedSizeKey = '';
 
 let settingsWriteQueue: Promise<void> = Promise.resolve();
 
@@ -317,17 +320,41 @@ function captureVideoFrameDataUrl(video: HTMLVideoElement): {
   return { dataUrl, width: w, height: h };
 }
 
+function computeObservedSizeKey(video: HTMLVideoElement, player: HTMLElement): string {
+  const pr = player.getBoundingClientRect();
+  const vr = video.getBoundingClientRect();
+  return `${Math.round(pr.width)}x${Math.round(pr.height)}|${Math.round(vr.width)}x${Math.round(vr.height)}`;
+}
+
 function stopOverlayResizeObserver() {
   if (overlayResizeObserver) {
     overlayResizeObserver.disconnect();
     overlayResizeObserver = null;
   }
+  observedPlayerEl = null;
+  observedVideoEl = null;
+  observedSizeKey = '';
 }
 
 function startOverlayResizeObserver(video: HTMLVideoElement, player: HTMLElement) {
-  stopOverlayResizeObserver();
   if (typeof ResizeObserver === 'undefined') return;
+  const currentKey = computeObservedSizeKey(video, player);
+  if (
+    overlayResizeObserver &&
+    observedPlayerEl === player &&
+    observedVideoEl === video
+  ) {
+    observedSizeKey = currentKey;
+    return;
+  }
+  stopOverlayResizeObserver();
+  observedPlayerEl = player;
+  observedVideoEl = video;
+  observedSizeKey = currentKey;
   overlayResizeObserver = new ResizeObserver(() => {
+    const nextKey = computeObservedSizeKey(video, player);
+    if (nextKey === observedSizeKey) return;
+    observedSizeKey = nextKey;
     repositionOverlay();
   });
   overlayResizeObserver.observe(player);
@@ -544,6 +571,16 @@ async function renderFacesOverlay(
     pill.tabIndex = 0;
     pill.setAttribute('role', 'button');
     stopPlayerEventPropagation(pill);
+    pill.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement | null)?.closest('.bc-card')) return;
+      const willPin = !pill.classList.contains('bc-card-pinned');
+      document
+        .querySelectorAll<HTMLElement>(`#${OVERLAY_ID} .bc-pill.bc-card-pinned`)
+        .forEach((other) => other.classList.remove('bc-card-pinned'));
+      if (willPin) {
+        pill.classList.add('bc-card-pinned');
+      }
+    });
 
     const labelText =
       face.member === null
