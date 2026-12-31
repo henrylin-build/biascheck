@@ -96,9 +96,27 @@ export function decodeScrfdOutputs(
   scale: number,
   scoreThresh = 0.42,
   nmsThresh = 0.4,
-  minFaceSize = 24
+  minFaceSize = 24,
+  imgWidth?: number,
+  imgHeight?: number
 ): DetectedFace[] {
   const fmc = STRIDES.length;
+  if (outputs.length !== fmc * 3) {
+    throw new Error(`Expected ${fmc * 3} SCRFD output tensors, got ${outputs.length}`);
+  }
+  if (
+    !Number.isFinite(scale) ||
+    scale <= 0 ||
+    inputWidth <= 0 ||
+    inputHeight <= 0 ||
+    inputWidth % 32 !== 0 ||
+    inputHeight % 32 !== 0
+  ) {
+    throw new Error(
+      `Invalid SCRFD input geometry: ${inputWidth}x${inputHeight}, scale=${scale}`
+    );
+  }
+
   const rawFaces: DetectedFace[] = [];
 
   for (let idx = 0; idx < fmc; idx++) {
@@ -108,10 +126,21 @@ export function decodeScrfdOutputs(
     const kpss = outputs[idx + fmc * 2];
     const centers = getAnchorCenters(inputHeight / stride, inputWidth / stride, stride);
 
+    const expectedAnchors = centers.length / 2;
+    if (
+      scores.length !== expectedAnchors ||
+      bboxes.length !== expectedAnchors * 4 ||
+      kpss.length !== expectedAnchors * 10
+    ) {
+      throw new Error(
+        `SCRFD stride ${stride} tensor shape mismatch: expected ${expectedAnchors} anchors, got scores=${scores.length}, bboxes=${bboxes.length}, kpss=${kpss.length}`
+      );
+    }
+
     const n = scores.length;
     for (let i = 0; i < n; i++) {
       const score = scores[i];
-      if (score < scoreThresh) continue;
+      if (!Number.isFinite(score) || score < scoreThresh) continue;
 
       const cx = centers[i * 2];
       const cy = centers[i * 2 + 1];
@@ -139,9 +168,23 @@ export function decodeScrfdOutputs(
     }
   }
 
-  return nms(rawFaces, nmsThresh).filter((f) => {
-    const w = f.bbox[2] - f.bbox[0];
-    const h = f.bbox[3] - f.bbox[1];
-    return Math.min(w, h) >= minFaceSize;
-  });
+  const maxW = imgWidth !== undefined ? imgWidth : Infinity;
+  const maxH = imgHeight !== undefined ? imgHeight : Infinity;
+
+  return nms(rawFaces, nmsThresh)
+    .map((f): DetectedFace => {
+      const cx1 = Math.max(0, Math.min(maxW, f.bbox[0]));
+      const cy1 = Math.max(0, Math.min(maxH, f.bbox[1]));
+      const cx2 = Math.max(cx1, Math.min(maxW, f.bbox[2]));
+      const cy2 = Math.max(cy1, Math.min(maxH, f.bbox[3]));
+      return {
+        ...f,
+        bbox: [cx1, cy1, cx2, cy2],
+      };
+    })
+    .filter((f) => {
+      const w = f.bbox[2] - f.bbox[0];
+      const h = f.bbox[3] - f.bbox[1];
+      return Math.min(w, h) >= minFaceSize;
+    });
 }

@@ -16,12 +16,14 @@
             <p class="subtitle">Pause-to-ID on YouTube • 100% Private</p>
           </div>
         </div>
-        <span class="badge" id="groupCountBadge">3 Groups</span>
+        <span class="badge" id="groupCountBadge">…</span>
       </header>
 
-      <section class="page-status" id="pageStatus">Checking active tab...</section>
+      <section class="page-status" id="pageStatus" role="status" aria-live="polite">
+        Checking active tab...
+      </section>
 
-      <button id="identifyBtn" class="primary-btn">
+      <button id="identifyBtn" type="button" class="primary-btn" disabled>
         Pause &amp; Identify <kbd>Alt+I</kbd>
       </button>
 

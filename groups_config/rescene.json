@@ -2,14 +2,56 @@
   "id": "rescene",
   "displayName": "RESCENE",
   "koreanName": "리센느",
-  "keywords": ["rescene", "리센느", "リセンヌ"],
-  "songKeywords": ["love attack", "glow up", "uhuh", "pinball", "deja vu"],
-  "fancamSearchSongs": ["LOVE ATTACK", "Glow Up"],
+  "keywords": [
+    "rescene",
+    "리센느",
+    "リセンヌ"
+  ],
+  "songKeywords": [
+    "love attack",
+    "glow up",
+    "uhuh",
+    "pinball"
+  ],
+  "fancamSearchSongs": [
+    "LOVE ATTACK",
+    "Glow Up"
+  ],
   "members": [
-    { "stageName": "WONI", "koreanName": "원이", "birthYear": 2004, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "LIV", "koreanName": "리브", "birthYear": 2006, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "MINAMI", "koreanName": "미나미", "birthYear": 2006, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "MAY", "koreanName": "메이", "birthYear": 2008, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "ZENA", "koreanName": "제나", "birthYear": 2008, "nationality": "KR", "color": "#F5B041" }
+    {
+      "stageName": "WONI",
+      "koreanName": "원이",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "LIV",
+      "koreanName": "리브",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "MINAMI",
+      "koreanName": "미나미",
+      "birthYear": 2006,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "MAY",
+      "koreanName": "메이",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "ZENA",
+      "koreanName": "제나",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#F5B041"
+    }
   ]
 }

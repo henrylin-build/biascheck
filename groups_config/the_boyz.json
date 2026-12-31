@@ -2,18 +2,91 @@
   "id": "the_boyz",
   "displayName": "THE BOYZ",
   "koreanName": "더보이즈",
-  "keywords": ["the boyz", "theboyz", "tbz", "더보이즈"],
-  "songKeywords": ["trigger", "watch it", "nectar", "roar", "maverick", "thrill ride", "the stealer", "vvvv"],
-  "fancamSearchSongs": ["TRIGGER", "WATCH IT"],
+  "keywords": [
+    "the boyz",
+    "theboyz",
+    "tbz",
+    "더보이즈"
+  ],
+  "songKeywords": [
+    "watch it",
+    "nectar",
+    "maverick",
+    "thrill ride",
+    "the stealer",
+    "vvvv"
+  ],
+  "fancamSearchSongs": [
+    "TRIGGER",
+    "WATCH IT"
+  ],
   "members": [
-    { "stageName": "SANGYEON", "koreanName": "상연", "birthYear": 1996, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "JACOB", "koreanName": "제이콥", "birthYear": 1997, "nationality": "CA/KR", "color": "#F5B041" },
-    { "stageName": "YOUNGHOON", "koreanName": "영훈", "birthYear": 1997, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "HYUNJAE", "koreanName": "현재", "birthYear": 1997, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "JUYEON", "koreanName": "주연", "birthYear": 1998, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "KEVIN", "koreanName": "케빈", "birthYear": 1998, "nationality": "CA/KR", "color": "#2ECC71" },
-    { "stageName": "Q", "koreanName": "큐", "searchAliases": ["지창민", "CHANGMIN"], "birthYear": 1998, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "SUNWOO", "koreanName": "선우", "birthYear": 2000, "nationality": "KR", "color": "#38BDF8" },
-    { "stageName": "ERIC", "koreanName": "에릭", "birthYear": 2000, "nationality": "US/KR", "color": "#34D399" }
+    {
+      "stageName": "SANGYEON",
+      "koreanName": "상연",
+      "birthYear": 1996,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "JACOB",
+      "koreanName": "제이콥",
+      "birthYear": 1997,
+      "nationality": "KR/CA",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "YOUNGHOON",
+      "koreanName": "영훈",
+      "birthYear": 1997,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "HYUNJAE",
+      "koreanName": "현재",
+      "birthYear": 1997,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "JUYEON",
+      "koreanName": "주연",
+      "birthYear": 1998,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "KEVIN",
+      "koreanName": "케빈",
+      "birthYear": 1998,
+      "nationality": "KR/CA",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "Q",
+      "koreanName": "큐",
+      "searchAliases": [
+        "지창민",
+        "CHANGMIN"
+      ],
+      "birthYear": 1998,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "SUNWOO",
+      "koreanName": "선우",
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "ERIC",
+      "koreanName": "에릭",
+      "birthYear": 2000,
+      "nationality": "KR/US",
+      "color": "#34D399"
+    }
   ]
 }

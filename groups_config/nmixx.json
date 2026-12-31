@@ -2,24 +2,29 @@
   "id": "nmixx",
   "displayName": "NMIXX",
   "koreanName": "엔믹스",
-  "keywords": ["nmixx", "엔믹스", "エンミックス"],
+  "keywords": [
+    "nmixx",
+    "엔믹스",
+    "エンミックス"
+  ],
   "songKeywords": [
     "see that",
     "별별별",
     "know about me",
     "love me like this",
-    "dash",
-    "dice",
     "sonar",
     "roller coaster"
   ],
-  "fancamSearchSongs": ["별별별", "DASH"],
+  "fancamSearchSongs": [
+    "별별별",
+    "DASH"
+  ],
   "members": [
     {
       "stageName": "LILY",
       "koreanName": "릴리",
       "birthYear": 2002,
-      "nationality": "AU/KR",
+      "nationality": "KR/AU",
       "color": "#F5B041"
     },
     {

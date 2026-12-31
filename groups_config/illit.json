@@ -1,0 +1,59 @@
+{
+  "id": "illit",
+  "displayName": "ILLIT",
+  "koreanName": "아일릿",
+  "keywords": [
+    "illit",
+    "아일릿",
+    "アイリット"
+  ],
+  "songKeywords": [
+    "magnetic",
+    "cherish (my love)",
+    "lucky girl syndrome",
+    "tick-tack",
+    "midnight fiction",
+    "do the dance"
+  ],
+  "fancamSearchSongs": [
+    "Magnetic",
+    "Cherish (My Love)"
+  ],
+  "members": [
+    {
+      "stageName": "YUNAH",
+      "koreanName": "윤아",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "MINJU",
+      "koreanName": "민주",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "MOKA",
+      "koreanName": "모카",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "WONHEE",
+      "koreanName": "원희",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "IROHA",
+      "koreanName": "이로하",
+      "birthYear": 2008,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    }
+  ]
+}

@@ -60,16 +60,21 @@ Dedicated Inference Worker (inference.worker.ts — onnxruntime-web JSEP)
 - **Python** `>= 3.11` (for gallery building / model quantization) + `yt-dlp` & `ffmpeg`
 
 ### 1. Prepare Local ONNX Models (Gitignored)
-Pretrained ONNX model binaries are excluded from Git (`extension/public/models/`). To populate them locally from InsightFace `buffalo_l` & `buffalo_sc` and quantize the HD models to Opset-13 QDQ INT8:
+Pretrained ONNX model binaries are excluded from Git (`extension/public/models/` and `phase0/models/`). To populate them locally:
 
-```bash
-python3 -m venv .venv
-.venv/bin/pip install onnxruntime onnx onnxconverter-common opencv-python-headless numpy scipy pillow
-
-# Download/quantize models and export into extension/public/models/
-.venv/bin/python phase0/quantize_and_bench.py
-.venv/bin/python phase0/export_extension_assets.py
-```
+1. Create a Python virtual environment and install dependencies:
+   ```bash
+   python3 -m venv .venv
+   .venv/bin/pip install insightface onnxruntime onnx onnxconverter-common opencv-python-headless numpy scipy pillow
+   ```
+2. Obtain the InsightFace **`buffalo_l`** (`det_10g.onnx`, `w600k_r50.onnx`) and **`buffalo_sc`** (`det_500m.onnx`, `w600k_mbf.onnx`) pretrained ONNX packs from [InsightFace releases](https://github.com/deepinsight/insightface/releases) (or via `insightface.app.FaceAnalysis`) and place them in:
+   - `phase0/models/buffalo_l/det_10g.onnx` & `w600k_r50.onnx`
+   - `phase0/models/buffalo_sc/det_500m.onnx` & `w600k_mbf.onnx`
+3. Quantize `buffalo_l` to Opset-13 QDQ INT8 (using calibration frames under `phase0/data/`) and copy the four final `.onnx` files (`det_500m.onnx`, `w600k_mbf.onnx`, `det_10g_int8_qdq.onnx`, `w600k_r50_int8_qdq.onnx`) into `extension/public/models/`:
+   ```bash
+   .venv/bin/python phase0/quantize_and_bench.py
+   .venv/bin/python phase0/export_extension_assets.py
+   ```
 
 ### 2. Typecheck, Test & Build Extension
 ```bash
@@ -113,12 +118,16 @@ BiasCheck includes a fully automated two-stage gallery builder (`scripts/add_gro
 biascheck/
 ├── extension/                 # Chrome MV3 extension (TypeScript + Vite + onnxruntime-web)
 │   ├── public/galleries/      # 51 group dual-model centroids + groups.json registry
-│   ├── scripts/               # build.mjs & package.mjs (CWS zero-CDN audit + ZIP packager)
+│   ├── public/icons/          # Anti-aliased PNG icons (16, 32, 48, 128px)
+│   ├── public/THIRD_PARTY_NOTICES.txt # Bundled OSS & model weight notices
+│   ├── scripts/               # build.mjs & package.mjs (CWS zero-CDN & eval audit + ZIP packager)
 │   ├── src/                   # background/, content/, offscreen/ (worker), popup/, shared/
-│   └── tests/parity.test.ts   # Vitest numeric parity suite vs Python Phase 0 reference
+│   └── tests/                 # Vitest numeric parity suite + committed fixtures
 ├── groups_config/             # Declarative member metadata & fancam search configs (51 groups)
 ├── scripts/add_group.py       # Automated yt-dlp fancam discovery, self-cleaning & review sheet CLI
 ├── phase0/                    # Cross-era ILLIT benchmark & Opset-13 QDQ INT8 quantization scripts
+├── LICENSE                    # MIT License (code only; excludes InsightFace non-commercial weights)
+├── PRIVACY.md                 # Chrome Web Store Privacy Policy (100% local, zero data collection)
 ├── PRD.md                     # Product Requirements Document (v0.3)
 └── PROGRESS.md                # Single source of truth: Decision Log, benchmarks & roster metrics
 ```
@@ -129,10 +138,12 @@ biascheck/
 
 - **[PRD.md](PRD.md)** — Product vision, user flow, architecture, and roadmap.
 - **[PROGRESS.md](PROGRESS.md)** — Authoritative Decision Log, Phase 0/0.5 accuracy & latency benchmarks, and 51-group gallery audit table.
+- **[PRIVACY.md](PRIVACY.md)** — Chrome Web Store Privacy Policy detailing local-only transient frame processing and zero data collection.
+- **[LICENSE](LICENSE)** & **[THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt)** — Source code MIT license and third-party / pretrained model attributions.
 
 ---
 
 ## Privacy & Model Attribution
 
-- **Zero Data Collection**: BiasCheck requests only `activeTab`, `offscreen`, `storage`, and `https://www.youtube.com/*`. No frames, browsing history, or telemetry leave your device.
-- **Model License Notice**: The bundled ONNX weights (`det_10g`, `w600k_r50`, `det_500m`, `w600k_mbf`) are derived from [InsightFace](https://github.com/deepinsight/insightface) pretrained models, which are licensed for **non-commercial research and personal use only**. Commercial monetization requires replacing these weights with commercially licensed or custom-trained face models.
+- **Zero Data Collection**: BiasCheck targets Chrome 116+ (`minimum_chrome_version: "116"`) and requests only `activeTab`, `offscreen`, `storage`, and `https://www.youtube.com/*`. No frames, biometrics, browsing history, or telemetry leave your device. See [PRIVACY.md](PRIVACY.md).
+- **License & Model Notice**: BiasCheck's source code is released under the [MIT License](LICENSE). The bundled ONNX weights (`det_10g`, `w600k_r50`, `det_500m`, `w600k_mbf`) are derived from [InsightFace](https://github.com/deepinsight/insightface) / WebFace600K pretrained models, which are explicitly excluded from the MIT License and restricted to **non-commercial research and personal use only**. Commercial monetization requires replacing these weights with commercially licensed or custom-trained face models. See [extension/public/THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt).

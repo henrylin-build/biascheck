@@ -59,11 +59,11 @@ K-Pop 團體（特別是四、五代男女團）高度統一的妝造（臥蠶�
   - **Lite (Ultra Fast)**：`det_500m` + `w600k_mbf`（~15.4 MB，低配純 WASM 筆電極速備援）。
   - **Reaction Video Mode**：允許同畫面重複配對同一成員（支援雙分割畫面 Reaction 影片）。
   - **Advanced 折疊選單**：Acceleration（Auto / WebGPU / WASM）、Show Unmatched Faces（預設關閉）、最近一次推論耗時與引擎遙測顯示。
-- [x] **v1 全離線 Chrome Web Store 打包策略（已定案）**：Chrome Web Store ZIP 上限為 2 GB，v1 明確採 **100% 離線全內建 ZIP**（內建本地 ORT JSEP WASM/MJS ＋ HD/Lite 雙模型 ＋ 51 團雙向量庫，總體積僅 **58.47 MB**），`npm run package` 靜態稽核確保零外部 CDN 連結，徹底避開 CWS「Remotely Hosted Code」自動退件地雷，並可直接主打「100% 離線、零資料上傳」。
+- [x] **v1 全離線 Chrome Web Store 打包策略（已定案）**：Chrome Web Store ZIP 上限為 2 GB，v1 明確採 **100% 離線全內建 ZIP**（內建本地 ORT JSEP WASM/MJS ＋ HD/Lite 雙模型 ＋ 51 團雙向量庫 ＋ `icon{16,32,48,128}.png` ＋ `THIRD_PARTY_NOTICES.txt`，總體積僅 **58.48 MB**、125 個實質檔案），`npm run package` 靜態稽核確保零外部 CDN 連結、零自研腳本 `eval()`/`new Function()` 與 `minimum_chrome_version: "116"`，徹底避開 CWS「Remotely Hosted Code」自動退件地雷，並可直接主打「100% 離線、零資料上傳」。
 - [x] **51 隊主力團庫建置與自動化管線**：`scripts/add_group.py`（720p 雙線並行抓取 ＋ 解析度自適應人臉門檻 ＋ 短名/子字串詞邊界防誤擋）已完成第一版全數 **51 隊（30 女團 ＋ 1 混聲 `ALLDAY PROJECT` ＋ 20 男團，共 350 名偶像，含 24 人 `tripleS`）** 建庫並逐一通過人工縮圖審核零抓錯。
 
 ### Phase 2（商店上架、留存升級與未來選配 — 規劃中）
-- [ ] **Chrome Web Store v1 正式上架**：使用已通過零 CDN 稽核的全離線 ZIP（58.47 MB）送審上架，準備商店截圖、宣傳文與隱私權政策頁。
+- [ ] **Chrome Web Store v1 正式上架**：使用已通過零 CDN 與 `eval`/`new Function` 稽核的全離線 ZIP（58.48 MB，125 個實質檔案）送審上架（[PRIVACY.md](PRIVACY.md)、[LICENSE](LICENSE) 與 `THIRD_PARTY_NOTICES.txt` 已就緒，待補齊商店截圖與宣傳圖）。
 - [ ] **新團／回歸擴充與跨團合作舞台合併**：持續新增 51 隊以外的新出道／回歸團；標題同時命中兩團時動態合併兩團質心做單次閉集比對。
 - [ ] **低頻 Live 名牌模式（Beta，2–4 FPS）**：專為團體訪談／綜藝設計，採「輕量追蹤＋每秒辨識＋多幀投票＋超時自動熔斷降頻」，確保 8GB 普通筆電絕不卡死。
 - [ ] **社群內容引流引擎（Screen Time 統計）**：離線 CLI 批次跑新歌 MV / 打歌舞台的精準鏡頭秒數分配圖，用於 Threads / X / Reels 自然導流。
@@ -108,7 +108,8 @@ YouTube 頁面 (Content Script, IIFE)
   - 記憶體控制：HD INT8 運作峰值控制在 `~150–250 MB`，閒置 3 分鐘自動釋放回 `0 MB`。
   - 嚴格不做 30fps 全程即時推論，避免拖垮一般筆電與造成畫面掉幀。
 - **隱私與權限最小化**：
-  - 僅申請 `activeTab`、`offscreen`、`storage` 與 `https://www.youtube.com/*`（不申請 `<all_urls>`）。
-  - 所有影像均在用戶本機處理，不回傳伺服器；雲端／套件僅儲存不可逆的 512 維數學向量，不儲存也不分發任何藝人版權照片。
+  - 鎖定 Chrome 116+（`minimum_chrome_version: "116"`），僅申請 `activeTab`（`captureVisibleTab` 降級截圖必需）、`offscreen`、`storage` 與 `https://www.youtube.com/*`（不申請 `<all_urls>`），`web_accessible_resources` 僅開放 `galleries/groups.json`。
+  - 所有影像均在用戶本機暫態處理，不回傳伺服器、不收集任何用戶生物特徵；套件僅儲存不可逆的 512 維公開藝人數學質心向量，不儲存也不分發任何藝人版權照片（詳見 [PRIVACY.md](PRIVACY.md)）。
 - **法務與開源授權提醒**：
-  - 目前使用之 InsightFace 官方預訓練權重（`det_10g` / `w600k_r50` / `w600k_mbf`）標註為 **Non-Commercial（非商業用途）**。免費開源／個人工具／驗證階段無虞；若未來啟動商業收費模式，須替換為可商用授權之開源人臉權重或自訓模型。
+  - 專案原始碼採 MIT 授權（見 [LICENSE](LICENSE)）；隨包提供 [THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt) 完整標示 `onnxruntime-web`（MIT）與預訓練權重條款。
+  - 目前使用之 InsightFace / WebFace600K 官方預訓練權重（`det_10g` / `w600k_r50` / `det_500m` / `w600k_mbf`）標註為 **Non-Commercial（非商業用途）**，明確排除於 MIT 授權之外。免費開源／個人工具／驗證階段無虞；若未來啟動商業收費模式，須替換為可商用授權之開源人臉權重或自訓模型。

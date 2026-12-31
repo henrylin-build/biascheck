@@ -2,20 +2,24 @@
   "id": "aespa",
   "displayName": "aespa",
   "koreanName": "에스파",
-  "keywords": ["aespa", "에스파", "エスパ"],
+  "keywords": [
+    "aespa",
+    "에스파",
+    "エスパ"
+  ],
   "songKeywords": [
     "supernova",
     "whiplash",
     "armageddon",
-    "drama",
-    "spicy",
     "next level",
-    "savage",
     "black mamba",
     "dirty work",
     "rich man"
   ],
-  "fancamSearchSongs": ["Whiplash", "Supernova"],
+  "fancamSearchSongs": [
+    "Whiplash",
+    "Supernova"
+  ],
   "members": [
     {
       "stageName": "KARINA",

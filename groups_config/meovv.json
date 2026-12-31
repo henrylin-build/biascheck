@@ -2,14 +2,54 @@
   "id": "meovv",
   "displayName": "MEOVV",
   "koreanName": "미야오",
-  "keywords": ["meovv", "미야오", "ミヤオ"],
-  "songKeywords": ["meow", "body", "toxic", "hands up", "drop top"],
-  "fancamSearchSongs": ["HANDS UP", "BODY"],
+  "keywords": [
+    "meovv",
+    "미야오",
+    "ミヤオ"
+  ],
+  "songKeywords": [
+    "meow",
+    "drop top"
+  ],
+  "fancamSearchSongs": [
+    "HANDS UP",
+    "BODY"
+  ],
   "members": [
-    { "stageName": "SOOIN", "koreanName": "수인", "birthYear": 2005, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "GAWON", "koreanName": "가원", "birthYear": 2005, "nationality": "KR/US", "color": "#A78BFA" },
-    { "stageName": "ANNA", "koreanName": "안나", "birthYear": 2005, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "NARIN", "koreanName": "나린", "birthYear": 2007, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "ELLA", "koreanName": "엘라", "birthYear": 2008, "nationality": "US/KR", "color": "#F5B041" }
+    {
+      "stageName": "SOOIN",
+      "koreanName": "수인",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "GAWON",
+      "koreanName": "가원",
+      "birthYear": 2005,
+      "nationality": "KR/US",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "ANNA",
+      "koreanName": "안나",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "NARIN",
+      "koreanName": "나린",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "ELLA",
+      "koreanName": "엘라",
+      "birthYear": 2008,
+      "nationality": "KR/US",
+      "color": "#F5B041"
+    }
   ]
 }

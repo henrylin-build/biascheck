@@ -16,7 +16,6 @@
         "lucky girl syndrome",
         "tick-tack",
         "midnight fiction",
-        "iykyk",
         "do the dance"
       ],
       "galleries": {
@@ -125,7 +124,7 @@
           "stageName": "YI HANI",
           "koreanName": "이하니",
           "birthYear": 2011,
-          "nationality": "KR/UK",
+          "nationality": "KR/GB",
           "color": "#FB7185"
         }
       ]
@@ -142,14 +141,10 @@
       "songKeywords": [
         "love dive",
         "after like",
-        "i am",
-        "baddie",
         "heya",
         "accendio",
         "rebel heart",
-        "attitude",
-        "kitsch",
-        "eleven"
+        "kitsch"
       ],
       "galleries": {
         "hd": "galleries/ive_r50.json",
@@ -210,9 +205,6 @@
         "올데이프로젝트"
       ],
       "songKeywords": [
-        "famous",
-        "wicked",
-        "one more time",
         "look at me",
         "up all night"
       ],
@@ -239,7 +231,7 @@
           "stageName": "BAILEY",
           "koreanName": "베일리",
           "birthYear": 2004,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#A78BFA"
         },
         {
@@ -271,10 +263,7 @@
         "supernova",
         "whiplash",
         "armageddon",
-        "drama",
-        "spicy",
         "next level",
-        "savage",
         "black mamba",
         "dirty work",
         "rich man"
@@ -325,15 +314,10 @@
         "ルセラフィム"
       ],
       "songKeywords": [
-        "crazy",
-        "easy",
-        "smart",
         "perfect night",
         "unforgiven",
         "antifragile",
-        "fearless",
-        "eve psyche",
-        "hot"
+        "eve psyche"
       ],
       "galleries": {
         "hd": "galleries/le_sserafim_r50.json",
@@ -391,13 +375,9 @@
       "songKeywords": [
         "super shy",
         "how sweet",
-        "bubble gum",
         "supernatural",
         "ditto",
-        "hype boy",
-        "attention",
-        "eta",
-        "omg"
+        "hype boy"
       ],
       "galleries": {
         "hd": "galleries/newjeans_r50.json",
@@ -455,8 +435,6 @@
         "별별별",
         "know about me",
         "love me like this",
-        "dash",
-        "dice",
         "sonar",
         "roller coaster"
       ],
@@ -469,7 +447,7 @@
           "stageName": "LILY",
           "koreanName": "릴리",
           "birthYear": 2002,
-          "nationality": "AU/KR",
+          "nationality": "KR/AU",
           "color": "#F5B041"
         },
         {
@@ -518,8 +496,7 @@
         "gidle",
         "i-dle",
         "(여자)아이들",
-        "여자아이들",
-        "아이들"
+        "여자아이들"
       ],
       "songKeywords": [
         "super lady",
@@ -584,13 +561,10 @@
         "ベビーモンスター"
       ],
       "songKeywords": [
-        "drip",
         "sheesh",
         "batter up",
-        "forever",
         "clik clak",
         "stuck in the middle",
-        "hot sauce",
         "we go up"
       ],
       "galleries": {
@@ -660,10 +634,7 @@
         "하투하"
       ],
       "songKeywords": [
-        "the chase",
-        "butterflies",
-        "style",
-        "focus"
+        "the chase"
       ],
       "galleries": {
         "hd": "galleries/hearts2hearts_r50.json",
@@ -739,9 +710,6 @@
       ],
       "songKeywords": [
         "meow",
-        "body",
-        "toxic",
-        "hands up",
         "drop top"
       ],
       "galleries": {
@@ -781,7 +749,7 @@
           "stageName": "ELLA",
           "koreanName": "엘라",
           "birthYear": 2008,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#F5B041"
         }
       ]
@@ -854,11 +822,9 @@
         "kiof"
       ],
       "songKeywords": [
-        "sticky",
         "midas touch",
         "igloo",
         "get loud",
-        "shhh",
         "nobody knows",
         "bad news",
         "lips hips kiss"
@@ -872,7 +838,7 @@
           "stageName": "JULIE",
           "koreanName": "쥴리",
           "birthYear": 2000,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#EC6CB9"
         },
         {
@@ -908,8 +874,6 @@
         "キャッツアイ"
       ],
       "songKeywords": [
-        "touch",
-        "debut",
         "gnarly",
         "gabriela",
         "my way"
@@ -973,12 +937,10 @@
         "トゥワイス"
       ],
       "songKeywords": [
-        "strategy",
         "one spark",
         "set me free",
         "talk that talk",
         "the feels",
-        "fancy",
         "feel special",
         "what is love",
         "this is for"
@@ -1070,8 +1032,7 @@
         "how you like that",
         "kill this love",
         "ddu-du ddu-du",
-        "lovesick girls",
-        "jump"
+        "lovesick girls"
       ],
       "galleries": {
         "hd": "galleries/blackpink_r50.json",
@@ -1096,7 +1057,7 @@
           "stageName": "ROSE",
           "koreanName": "로제",
           "birthYear": 1997,
-          "nationality": "NZ/KR",
+          "nationality": "KR/NZ",
           "color": "#F5B041"
         },
         {
@@ -1114,15 +1075,12 @@
       "koreanName": "있지",
       "keywords": [
         "itzy",
-        "있지",
         "イッチ"
       ],
       "songKeywords": [
-        "gold",
         "imaginary friend",
         "untouchable",
         "born to be",
-        "cake",
         "wannabe",
         "loco",
         "dalla dalla",
@@ -1177,11 +1135,9 @@
       "keywords": [
         "red velvet",
         "redvelvet",
-        "레드벨벳",
-        "레벨"
+        "레드벨벳"
       ],
       "songKeywords": [
-        "cosmic",
         "chill kill",
         "feel my rhythm",
         "psycho",
@@ -1242,11 +1198,8 @@
       ],
       "songKeywords": [
         "cheeky icy thang",
-        "gpt",
         "bebe",
-        "bubble",
         "teddy bear",
-        "asap",
         "run2u",
         "stereotype"
       ],
@@ -1309,10 +1262,7 @@
         "イズナ"
       ],
       "songKeywords": [
-        "sign",
-        "beep",
         "timebomb",
-        "izna",
         "mamma mia"
       ],
       "galleries": {
@@ -1375,14 +1325,11 @@
       ],
       "songKeywords": [
         "woke up",
-        "iykyk",
         "something ain't right",
         "howling",
-        "shooting star",
         "left right",
         "grl gvng",
-        "tgf",
-        "gala"
+        "tgif"
       ],
       "galleries": {
         "hd": "galleries/xg_r50.json",
@@ -1451,8 +1398,6 @@
         "フィフティフィフティ"
       ],
       "songKeywords": [
-        "sos",
-        "gravity",
         "pookie",
         "starry night",
         "cupid",
@@ -1474,7 +1419,7 @@
           "stageName": "CHANELLE",
           "koreanName": "문샤넬",
           "birthYear": 2003,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#4F8EF7"
         },
         {
@@ -1495,7 +1440,7 @@
           "stageName": "ATHENA",
           "koreanName": "아테나",
           "birthYear": 2007,
-          "nationality": "SE/KR",
+          "nationality": "KR/SE",
           "color": "#A78BFA"
         }
       ]
@@ -1514,9 +1459,7 @@
       "songKeywords": [
         "supersonic",
         "like you better",
-        "dm",
         "stay this way",
-        "we go",
         "menow"
       ],
       "galleries": {
@@ -1573,8 +1516,6 @@
       ],
       "songKeywords": [
         "tipi-tap",
-        "shooting star",
-        "bubble gum",
         "wa da da",
         "galileo",
         "giddy"
@@ -1639,7 +1580,6 @@
       ],
       "songKeywords": [
         "superwoman",
-        "curious",
         "swicy",
         "너만 몰라"
       ],
@@ -1812,8 +1752,7 @@
         "s-class",
         "maniac",
         "god's menu",
-        "back door",
-        "ceremony"
+        "back door"
       ],
       "galleries": {
         "hd": "galleries/stray_kids_r50.json",
@@ -1824,7 +1763,7 @@
           "stageName": "BANG CHAN",
           "koreanName": "방찬",
           "birthYear": 1997,
-          "nationality": "AU/KR",
+          "nationality": "KR/AU",
           "color": "#4F8EF7"
         },
         {
@@ -1859,7 +1798,7 @@
           "stageName": "FELIX",
           "koreanName": "필릭스",
           "birthYear": 2000,
-          "nationality": "AU/KR",
+          "nationality": "KR/AU",
           "color": "#5BC0EB"
         },
         {
@@ -1888,14 +1827,12 @@
         "エンハイプン"
       ],
       "songKeywords": [
-        "xo",
         "no doubt",
         "brought the heat back",
         "sweet venom",
         "bite me",
         "bad desire",
-        "drunk-dazed",
-        "fever"
+        "drunk-dazed"
       ],
       "galleries": {
         "hd": "galleries/enhypen_r50.json",
@@ -1920,14 +1857,14 @@
           "stageName": "JAY",
           "koreanName": "제이",
           "birthYear": 2002,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#F5B041"
         },
         {
           "stageName": "JAKE",
           "koreanName": "제이크",
           "birthYear": 2002,
-          "nationality": "AU/KR",
+          "nationality": "KR/AU",
           "color": "#2ECC71"
         },
         {
@@ -1965,7 +1902,6 @@
       ],
       "songKeywords": [
         "over the moon",
-        "deja vu",
         "chasing that feeling",
         "sugar rush ride",
         "love language",
@@ -2009,7 +1945,7 @@
           "stageName": "HUENINGKAI",
           "koreanName": "휴닝카이",
           "birthYear": 2002,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#5BC0EB"
         }
       ]
@@ -2025,12 +1961,10 @@
       ],
       "songKeywords": [
         "yet to come",
-        "butter",
         "dynamite",
         "permission to dance",
         "boy with luv",
         "fake love",
-        "dna",
         "run bts"
       ],
       "galleries": {
@@ -2171,8 +2105,7 @@
         "첫 만남은 계획대로 되지 않아",
         "if i'm s",
         "내가 s면 넌 나의 n이 되어줘",
-        "last festival",
-        "countdown"
+        "last festival"
       ],
       "galleries": {
         "hd": "galleries/tws_r50.json",
@@ -2236,9 +2169,7 @@
       "songKeywords": [
         "good so bad",
         "in bloom",
-        "crush",
         "feel the pop",
-        "blue",
         "doctor doctor",
         "yura yura",
         "iconik"
@@ -2273,7 +2204,7 @@
           "stageName": "SEOK MATTHEW",
           "koreanName": "석매튜",
           "birthYear": 2002,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#F5B041"
         },
         {
@@ -2324,10 +2255,8 @@
       ],
       "songKeywords": [
         "boom boom bass",
-        "impossible",
         "get a guitar",
         "love 119",
-        "siren",
         "talk saxy",
         "fly up",
         "bag bad back"
@@ -2376,7 +2305,7 @@
           "stageName": "ANTON",
           "koreanName": "앤톤",
           "birthYear": 2004,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#5BC0EB"
         }
       ]
@@ -2395,10 +2324,7 @@
         "love money fame",
         "maestro",
         "god of music",
-        "super",
         "손오공",
-        "thunder",
-        "hot",
         "very nice"
       ],
       "galleries": {
@@ -2424,7 +2350,7 @@
           "stageName": "JOSHUA",
           "koreanName": "조슈아",
           "birthYear": 1995,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#5BC0EB"
         },
         {
@@ -2487,7 +2413,7 @@
           "stageName": "VERNON",
           "koreanName": "버논",
           "birthYear": 1998,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#818CF8"
         },
         {
@@ -2510,13 +2436,9 @@
         "엔시티위시"
       ],
       "songKeywords": [
-        "steady",
         "songbird",
-        "wish",
         "dunk shot",
-        "poppop",
-        "hands up",
-        "color"
+        "poppop"
       ],
       "galleries": {
         "hd": "galleries/nct_wish_r50.json",
@@ -2578,10 +2500,9 @@
       ],
       "songKeywords": [
         "what you want",
-        "fashion",
-        "joyride",
-        "redred",
-        "color outside the lines"
+        "color outside the lines",
+        "go!",
+        "joyride"
       ],
       "galleries": {
         "hd": "galleries/cortis_r50.json",
@@ -2592,7 +2513,7 @@
           "stageName": "MARTIN",
           "koreanName": "마틴",
           "birthYear": 2008,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#4F8EF7"
         },
         {
@@ -2637,9 +2558,6 @@
       "songKeywords": [
         "mama said",
         "umm great",
-        "warriors",
-        "freeze",
-        "twenty",
         "kick off the wall"
       ],
       "galleries": {
@@ -2709,7 +2627,6 @@
         "エンティーム"
       ],
       "songKeywords": [
-        "firework",
         "war cry",
         "samidare",
         "aoarashi",
@@ -2798,7 +2715,6 @@
         "アチズ"
       ],
       "songKeywords": [
-        "work",
         "ice on my teeth",
         "crazy form",
         "bouncy",
@@ -2881,10 +2797,8 @@
         "더보이즈"
       ],
       "songKeywords": [
-        "trigger",
         "watch it",
         "nectar",
-        "roar",
         "maverick",
         "thrill ride",
         "the stealer",
@@ -2906,7 +2820,7 @@
           "stageName": "JACOB",
           "koreanName": "제이콥",
           "birthYear": 1997,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#F5B041"
         },
         {
@@ -2934,7 +2848,7 @@
           "stageName": "KEVIN",
           "koreanName": "케빈",
           "birthYear": 1998,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#2ECC71"
         },
         {
@@ -2955,7 +2869,7 @@
           "stageName": "ERIC",
           "koreanName": "에릭",
           "birthYear": 2000,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#34D399"
         }
       ]
@@ -2973,10 +2887,8 @@
         "sad song",
         "killin' it",
         "back down",
-        "jump",
         "duh!",
-        "do it like this",
-        "scared"
+        "do it like this"
       ],
       "galleries": {
         "hd": "galleries/p1harmony_r50.json",
@@ -2987,7 +2899,7 @@
           "stageName": "KEEHO",
           "koreanName": "기호",
           "birthYear": 2001,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#4F8EF7"
         },
         {
@@ -3040,11 +2952,8 @@
         "king kong",
         "bona bona",
         "jikjin",
-        "hello",
         "darari",
-        "last night",
-        "yellow",
-        "if i"
+        "last night"
       ],
       "galleries": {
         "hd": "galleries/treasure_r50.json",
@@ -3137,9 +3046,7 @@
         "smoothie",
         "istj",
         "when i'm with you",
-        "candy",
         "glitch mode",
-        "hot sauce",
         "hello future",
         "bttf"
       ],
@@ -3152,7 +3059,7 @@
           "stageName": "MARK",
           "koreanName": "마크",
           "birthYear": 1999,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#4F8EF7"
         },
         {
@@ -3210,12 +3117,10 @@
         "엔시티127"
       ],
       "songKeywords": [
-        "walk",
         "삐그덕",
         "fact check",
         "2 baddies",
         "질주",
-        "sticker",
         "kick it",
         "영웅"
       ],
@@ -3228,7 +3133,7 @@
           "stageName": "JOHNNY",
           "koreanName": "쟈니",
           "birthYear": 1995,
-          "nationality": "US/KR",
+          "nationality": "KR/US",
           "color": "#4F8EF7"
         },
         {
@@ -3270,7 +3175,7 @@
           "stageName": "MARK",
           "koreanName": "마크",
           "birthYear": 1999,
-          "nationality": "CA/KR",
+          "nationality": "KR/CA",
           "color": "#F5B041"
         },
         {
@@ -3294,8 +3199,6 @@
       "songKeywords": [
         "cream soda",
         "love shot",
-        "tempo",
-        "monster",
         "growl",
         "으르렁",
         "ko ko bop",
@@ -3384,8 +3287,6 @@
         "고민중독",
         "my name is malguem",
         "내 이름 맑음",
-        "discord",
-        "dear",
         "눈물참기"
       ],
       "galleries": {
@@ -3436,8 +3337,7 @@
         "love attack",
         "glow up",
         "uhuh",
-        "pinball",
-        "deja vu"
+        "pinball"
       ],
       "galleries": {
         "hd": "galleries/rescene_r50.json",
@@ -3493,9 +3393,7 @@
       ],
       "songKeywords": [
         "waveway",
-        "shalala",
-        "ily",
-        "ufo"
+        "shalala"
       ],
       "galleries": {
         "hd": "galleries/say_my_name_r50.json",
@@ -3573,8 +3471,6 @@
         "girls never die",
         "are you alive",
         "깨어",
-        "generation",
-        "rising",
         "girls' capitalism",
         "hit the floor",
         "assemble24",

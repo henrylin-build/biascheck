@@ -40,10 +40,25 @@ export function umeyamaSimilarityMatrix(
   let dx = 0;
   let dy = 0;
   for (let i = 0; i < n; i++) {
-    sx += src[i][0];
-    sy += src[i][1];
-    dx += dst[i][0];
-    dy += dst[i][1];
+    const px = src[i][0];
+    const py = src[i][1];
+    const qx = dst[i][0];
+    const qy = dst[i][1];
+    if (
+      !Number.isFinite(px) ||
+      !Number.isFinite(py) ||
+      !Number.isFinite(qx) ||
+      !Number.isFinite(qy)
+    ) {
+      return [
+        [1, 0, 0],
+        [0, 1, 0],
+      ];
+    }
+    sx += px;
+    sy += py;
+    dx += qx;
+    dy += qy;
   }
   const srcMeanX = sx / n;
   const srcMeanY = sy / n;
@@ -63,7 +78,7 @@ export function umeyamaSimilarityMatrix(
     numB += ux * vy - uy * vx;
   }
 
-  if (varSrc < 1e-12) {
+  if (!Number.isFinite(varSrc) || varSrc / n < 1e-12) {
     return [
       [1, 0, 0],
       [0, 1, 0],
@@ -73,8 +88,21 @@ export function umeyamaSimilarityMatrix(
   // Optimal orientation-preserving 2D similarity: [[a, -b], [b, a]]
   const a = numA / varSrc;
   const b = numB / varSrc;
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a * a + b * b < 1e-12) {
+    return [
+      [1, 0, 0],
+      [0, 1, 0],
+    ];
+  }
+
   const tx = dstMeanX - (a * srcMeanX - b * srcMeanY);
   const ty = dstMeanY - (b * srcMeanX + a * srcMeanY);
+  if (!Number.isFinite(tx) || !Number.isFinite(ty)) {
+    return [
+      [1, 0, 0],
+      [0, 1, 0],
+    ];
+  }
 
   return [
     [a, -b, tx],
@@ -99,8 +127,8 @@ export function alignFaceToImageData(
       : ARCFACE_DST_112.map(([x, y]) => [(x * size) / 112, (y * size) / 112]);
   const M = umeyamaSimilarityMatrix(kps, dst);
 
-  outCanvas.width = size;
-  outCanvas.height = size;
+  if (outCanvas.width !== size) outCanvas.width = size;
+  if (outCanvas.height !== size) outCanvas.height = size;
   const ctx = outCanvas.getContext('2d', { willReadFrequently: true }) as
     | CanvasRenderingContext2D
     | OffscreenCanvasRenderingContext2D

@@ -2,16 +2,73 @@
   "id": "nct_dream",
   "displayName": "NCT DREAM",
   "koreanName": "엔시티 드림",
-  "keywords": ["nct dream", "nctdream", "엔시티 드림", "엔시티드림"],
-  "songKeywords": ["smoothie", "istj", "when i'm with you", "candy", "glitch mode", "hot sauce", "hello future", "bttf"],
-  "fancamSearchSongs": ["Smoothie", "ISTJ"],
+  "keywords": [
+    "nct dream",
+    "nctdream",
+    "엔시티 드림",
+    "엔시티드림"
+  ],
+  "songKeywords": [
+    "smoothie",
+    "istj",
+    "when i'm with you",
+    "glitch mode",
+    "hello future",
+    "bttf"
+  ],
+  "fancamSearchSongs": [
+    "Smoothie",
+    "ISTJ"
+  ],
   "members": [
-    { "stageName": "MARK", "koreanName": "마크", "birthYear": 1999, "nationality": "CA/KR", "color": "#4F8EF7" },
-    { "stageName": "RENJUN", "koreanName": "런쥔", "birthYear": 2000, "nationality": "CN", "color": "#F5B041" },
-    { "stageName": "JENO", "koreanName": "제노", "birthYear": 2000, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "HAECHAN", "koreanName": "해찬", "birthYear": 2000, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "JAEMIN", "koreanName": "재민", "birthYear": 2000, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "CHENLE", "koreanName": "천러", "birthYear": 2001, "nationality": "CN", "color": "#2ECC71" },
-    { "stageName": "JISUNG", "koreanName": "지성", "birthYear": 2002, "nationality": "KR", "color": "#A78BFA" }
+    {
+      "stageName": "MARK",
+      "koreanName": "마크",
+      "birthYear": 1999,
+      "nationality": "KR/CA",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "RENJUN",
+      "koreanName": "런쥔",
+      "birthYear": 2000,
+      "nationality": "CN",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "JENO",
+      "koreanName": "제노",
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "HAECHAN",
+      "koreanName": "해찬",
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "JAEMIN",
+      "koreanName": "재민",
+      "birthYear": 2000,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "CHENLE",
+      "koreanName": "천러",
+      "birthYear": 2001,
+      "nationality": "CN",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "JISUNG",
+      "koreanName": "지성",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    }
   ]
 }

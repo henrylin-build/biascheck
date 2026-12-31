@@ -138,8 +138,4 @@ export type RuntimeMessage =
     }
   | {
       type: 'GET_ACTIVE_PAGE_INFO';
-    }
-  | {
-      type: 'SETTINGS_UPDATED';
-      settings: ExtensionSettings;
     };

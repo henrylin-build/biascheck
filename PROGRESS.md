@@ -16,7 +16,7 @@
 | **Phase 0.5** | 模型量化與普通電腦效能評估 | ✅ 完成 | QDQ INT8 體積縮減 **78%**（167.8 MB → **36.3 MB Gzip**），準確率無損且可直接共用 FP32 向量庫 |
 | **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
 | **Phase 1.5** | CWS 上架清理 ＋ 獨立 Worker 防死鎖重構 | ✅ 完成 | 推論搬進獨立 `inference-worker.js`（標準 JSEP ＋ 循序載入，根治 Asyncify 死鎖與 Popup 凍結）；YouTube 隱藏播放器防呆與黑畫面降級；預設隱藏 `Unknown` 伴舞框；`npm run package` 零 CDN 審計通過（**57.82 MB** ZIP） |
-| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；離線 CWS ZIP 總計僅 **58.47 MB** |
+| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；離線 CWS ZIP 總計僅 **58.48 MB**（125 個實質檔案） |
 | **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | ⬜ 待開始 | Chrome Web Store 上架、2–4 FPS 綜藝名牌模式、Screen Time 鏡頭秒數統計腳本 |
 
 ---
@@ -95,7 +95,8 @@
 | `sc_mbf` (FP32 Lite) | 15.4 MB | 14.3 MB | 149/150 | 85.9% | — | +0.133 | 20 ms / 36 ms |
 
 ### Chrome Web Store 離線打包狀態（`npm --prefix extension run package`）
-- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**58.47 MB**，128 個檔案，含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + **51 團 350 人雙向量庫**）
+- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**58.48 MB**，**125 個實質檔案**（已過濾目錄項），含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + **51 團 350 人雙向量庫** + `icon{16,32,48,128}.png` + `THIRD_PARTY_NOTICES.txt`；已刪除過期 `extension/dist.zip`）
+- **合規與安全稽核**：`manifest.json` 設定 `minimum_chrome_version: "116"`、保留 `activeTab`（`captureVisibleTab` 必需）、收斂 `web_accessible_resources` 僅開放 `galleries/groups.json`；`build.mjs` 掃描全部 `.js`/`.mjs` 清除 jsdelivr 殘留；`package.mjs` 驗證零外部 CDN、零自研腳本 `eval()`/`new Function()`（並註記 `onnxruntime-web` JSEP Emscripten embind 字串供 CWS 審查備註）、`icon32.png` 與 `THIRD_PARTY_NOTICES.txt`；根目錄補齊 `PRIVACY.md` 與 `LICENSE`（明列排除 InsightFace 非商用權重）。
 - **實機驗收**：已在真實 YouTube TUIDE 遠景多人舞台（含戴帽伴舞）驗證，6/6 可見成員精準框出，兩名伴舞完美擋在門檻外未搶佔空缺團員名額。
 
 ---
@@ -110,6 +111,7 @@
 | ORT 死鎖與凍結 | `onnxruntime-web/webgpu` (`asyncify`) + `Promise.all` 跑在 Offscreen 主執行緒 | Asyncify 並發初始化死鎖導致 `Scanning...` 永久卡住且 Popup 無法開啟 | **獨立 `inference-worker.js`（標準 JSEP ＋ 嚴格循序載入）**；Auto 模式下 INT8 HD 走 WASM SIMD、FP32 Lite 優先 WebGPU；加 20s 超時保護 |
 | 伴舞未知標籤 | 預設顯示灰色 `Unknown` 框 | 伴舞多的舞台上灰框略顯干擾 | **預設隱藏 `Unknown` 框**（可於 Popup `Advanced` 手動開啟） |
 | 建庫加速 | 1080p 單線循序下載 | 6 隊需 18 分鐘 | **720p ＋ 雙線並行下載 ＋ 解析度自適應人臉門檻**，6 隊縮至 ~7 分鐘 |
+| CWS 合規與打包加固 | 缺少 `PRIVACY.md` / `LICENSE` / `THIRD_PARTY_NOTICES.txt`、`icon32.png`、`minimum_chrome_version`；128px 圖示鋸齒；`package.mjs` 檔數含目錄項且未掃描 `eval`/`new Function`；`parity.test.ts` 讀 gitignored 檔 | 上架前全面稽核揭露多項 CWS 退件與可重現性風險；且確認 Chromium `captureVisibleTab` 仍需保留 `activeTab` | 補齊 `PRIVACY.md`、`LICENSE`、`THIRD_PARTY_NOTICES.txt`；8x 超採樣重製 `icon{16,32,48,128}.png`（128px 含 16px 透明留白）；設定 `minimum_chrome_version: "116"` 並保留 `activeTab`、移除未使用 WAR `icons/*.png`；加固 `build.mjs`（全 `.js`/`.mjs` 清 CDN）與 `package.mjs`（實質檔數、`eval`/`new Function` 稽核）；刪除過期 `extension/dist.zip`；`parity.test.ts` 改讀入庫夾具 |
 
 ---
 

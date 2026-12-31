@@ -10,6 +10,10 @@ const releaseDir = resolve(root, 'release');
 
 const ALLOWED_PERMISSIONS = new Set(['activeTab', 'offscreen', 'storage']);
 const ALLOWED_HOSTS = new Set(['https://www.youtube.com/*']);
+const KNOWN_ORT_GLUE_FILES = new Set([
+  'inference-worker.js',
+  'ort/ort-wasm-simd-threaded.jsep.mjs',
+]);
 const ALLOWED_URL_PATTERNS = [
   /^https:\/\/www\.youtube\.com\/\*?$/,
   /^https?:\/\/www\.w3\.org\//,
@@ -39,6 +43,32 @@ function auditDist() {
 
   if (manifest.manifest_version !== 3) {
     failures.push(`manifest_version must be 3 (got ${manifest.manifest_version})`);
+  }
+
+  const minChromeVersion = Number.parseInt(String(manifest.minimum_chrome_version ?? ''), 10);
+  if (!manifest.minimum_chrome_version || Number.isNaN(minChromeVersion) || minChromeVersion < 116) {
+    failures.push(
+      `manifest.minimum_chrome_version must be >= 116 (got ${manifest.minimum_chrome_version ?? 'missing'})`
+    );
+  }
+
+  if (manifest.icons?.['32'] !== 'icons/icon32.png') {
+    failures.push('manifest.icons["32"] must point to icons/icon32.png');
+  }
+  if (manifest.action?.default_icon?.['32'] !== 'icons/icon32.png') {
+    failures.push('manifest.action.default_icon["32"] must point to icons/icon32.png');
+  }
+
+  for (const requiredAsset of [
+    'icons/icon16.png',
+    'icons/icon32.png',
+    'icons/icon48.png',
+    'icons/icon128.png',
+    'THIRD_PARTY_NOTICES.txt',
+  ]) {
+    if (!existsSync(resolve(dist, requiredAsset))) {
+      failures.push(`Missing required CWS asset in dist/: ${requiredAsset}`);
+    }
   }
 
   for (const perm of manifest.permissions ?? []) {
@@ -92,10 +122,14 @@ function auditDist() {
     }
   }
 
-  // 5. Scan ALL text assets in dist/ for external URLs & junk files
+  // 5. Scan ALL text assets in dist/ for external URLs, junk files, and eval / new Function
   const allFiles = walkFiles(dist);
   const urlRegex = /https?:\/\/[^\s"'`<>)}\]]+/g;
+  const evalRegex = /\beval\s*\(/g;
+  const newFunctionRegex = /\bnew\s+Function\s*\(/g;
   const externalHits = [];
+  const dynamicCodeHits = [];
+  const ortEmbindNotes = [];
 
   for (const file of allFiles) {
     const rel = relative(dist, file);
@@ -112,10 +146,31 @@ function auditDist() {
         externalHits.push(`${rel} -> ${url}`);
       }
     }
+
+    if (/\.(js|mjs)$/.test(rel)) {
+      const evalCount = (text.match(evalRegex) ?? []).length;
+      const newFnCount = (text.match(newFunctionRegex) ?? []).length;
+      if (evalCount > 0) {
+        dynamicCodeHits.push(`${rel} contains eval( (${evalCount}x)`);
+      }
+      if (newFnCount > 0) {
+        if (KNOWN_ORT_GLUE_FILES.has(rel)) {
+          ortEmbindNotes.push(`${rel} (${newFnCount}x Emscripten embind string in onnxruntime-web JSEP glue)`);
+        } else {
+          dynamicCodeHits.push(`${rel} contains new Function( (${newFnCount}x)`);
+        }
+      }
+    }
   }
 
   if (externalHits.length > 0) {
     failures.push(`External URLs found in dist bundle:\n  - ${externalHits.join('\n  - ')}`);
+  }
+
+  if (dynamicCodeHits.length > 0) {
+    failures.push(
+      `Disallowed eval() / new Function() found in extension scripts:\n  - ${dynamicCodeHits.join('\n  - ')}`
+    );
   }
 
   if (failures.length > 0) {
@@ -125,10 +180,19 @@ function auditDist() {
   }
 
   console.log('  ✓ manifest.json permissions minimal (activeTab, offscreen, storage)');
+  console.log(`  ✓ minimum_chrome_version verified (${manifest.minimum_chrome_version})`);
+  console.log('  ✓ icons/icon{16,32,48,128}.png & THIRD_PARTY_NOTICES.txt verified');
   console.log('  ✓ host_permissions locked to https://www.youtube.com/*');
   console.log('  ✓ Local ORT WASM/MJS runtime verified in dist/ort/');
   console.log(`  ✓ ${groupsJson.groups.length} group galleries + HD & Lite models verified locally`);
   console.log('  ✓ ZERO external CDN URLs or junk files found anywhere in dist/');
+  console.log('  ✓ ZERO eval() / new Function() in BiasCheck extension scripts');
+  if (ortEmbindNotes.length > 0) {
+    console.log('  ℹ Known ORT JSEP note (unreachable under MV3 CSP; mention in CWS Reviewer Notes):');
+    for (const note of ortEmbindNotes) {
+      console.log(`      - ${note}`);
+    }
+  }
   return manifest;
 }
 
@@ -140,11 +204,11 @@ function createCwsZip(version) {
   // Package contents of dist/ directly so manifest.json is at ZIP root!
   execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: dist });
 
-  // Verify manifest.json is literally at root of archive
+  // Verify manifest.json is literally at root of archive (exclude directory entries from file count)
   const listing = execFileSync('unzip', ['-Z1', zipPath], { encoding: 'utf-8' })
     .split('\n')
     .map((s) => s.trim())
-    .filter(Boolean);
+    .filter((s) => Boolean(s) && !s.endsWith('/'));
 
   if (!listing.includes('manifest.json')) {
     throw new Error('ZIP root check failed: manifest.json is not at archive root!');

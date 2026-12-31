@@ -2,15 +2,77 @@
   "id": "kep1er",
   "displayName": "Kep1er",
   "koreanName": "케플러",
-  "keywords": ["kep1er", "kepler", "케플러", "ケプラー"],
-  "songKeywords": ["tipi-tap", "shooting star", "bubble gum", "wa da da", "galileo", "giddy"],
-  "fancamSearchSongs": ["TIPI-TAP", "Shooting Star"],
+  "keywords": [
+    "kep1er",
+    "kepler",
+    "케플러",
+    "ケプラー"
+  ],
+  "songKeywords": [
+    "tipi-tap",
+    "wa da da",
+    "galileo",
+    "giddy"
+  ],
+  "fancamSearchSongs": [
+    "TIPI-TAP",
+    "Shooting Star"
+  ],
   "members": [
-    { "stageName": "YUJIN", "koreanName": "최유진", "searchAliases": ["유진"], "birthYear": 1996, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "XIAOTING", "koreanName": "샤오팅", "birthYear": 1999, "nationality": "CN", "color": "#EC6CB9" },
-    { "stageName": "CHAEHYUN", "koreanName": "김채현", "searchAliases": ["채현"], "birthYear": 2002, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "DAYEON", "koreanName": "김다연", "searchAliases": ["다연"], "birthYear": 2003, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "HIKARU", "koreanName": "히카루", "birthYear": 2004, "nationality": "JP", "color": "#F5B041" },
-    { "stageName": "BAHIYYIH", "koreanName": "휴닝바히에", "searchAliases": ["바히에", "HUENING BAHIYYIH"], "birthYear": 2004, "nationality": "KR/US", "color": "#5BC0EB" }
+    {
+      "stageName": "YUJIN",
+      "koreanName": "최유진",
+      "searchAliases": [
+        "유진"
+      ],
+      "birthYear": 1996,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "XIAOTING",
+      "koreanName": "샤오팅",
+      "birthYear": 1999,
+      "nationality": "CN",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "CHAEHYUN",
+      "koreanName": "김채현",
+      "searchAliases": [
+        "채현"
+      ],
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "DAYEON",
+      "koreanName": "김다연",
+      "searchAliases": [
+        "다연"
+      ],
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "HIKARU",
+      "koreanName": "히카루",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "BAHIYYIH",
+      "koreanName": "휴닝바히에",
+      "searchAliases": [
+        "바히에",
+        "HUENING BAHIYYIH"
+      ],
+      "birthYear": 2004,
+      "nationality": "KR/US",
+      "color": "#5BC0EB"
+    }
   ]
 }

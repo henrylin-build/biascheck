@@ -2,18 +2,87 @@
   "id": "twice",
   "displayName": "TWICE",
   "koreanName": "트와이스",
-  "keywords": ["twice", "트와이스", "トゥワイス"],
-  "songKeywords": ["strategy", "one spark", "set me free", "talk that talk", "the feels", "fancy", "feel special", "what is love", "this is for"],
-  "fancamSearchSongs": ["STRATEGY", "ONE SPARK"],
+  "keywords": [
+    "twice",
+    "트와이스",
+    "トゥワイス"
+  ],
+  "songKeywords": [
+    "one spark",
+    "set me free",
+    "talk that talk",
+    "the feels",
+    "feel special",
+    "what is love",
+    "this is for"
+  ],
+  "fancamSearchSongs": [
+    "STRATEGY",
+    "ONE SPARK"
+  ],
   "members": [
-    { "stageName": "NAYEON", "koreanName": "나연", "birthYear": 1995, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "JEONGYEON", "koreanName": "정연", "birthYear": 1996, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "MOMO", "koreanName": "모모", "birthYear": 1996, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "SANA", "koreanName": "사나", "birthYear": 1996, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "JIHYO", "koreanName": "지효", "birthYear": 1997, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "MINA", "koreanName": "미나", "birthYear": 1997, "nationality": "JP", "color": "#38BDF8" },
-    { "stageName": "DAHYUN", "koreanName": "다현", "birthYear": 1998, "nationality": "KR", "color": "#E2E8F0" },
-    { "stageName": "CHAEYOUNG", "koreanName": "채영", "birthYear": 1999, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "TZUYU", "koreanName": "쯔위", "birthYear": 1999, "nationality": "TW", "color": "#4F8EF7" }
+    {
+      "stageName": "NAYEON",
+      "koreanName": "나연",
+      "birthYear": 1995,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "JEONGYEON",
+      "koreanName": "정연",
+      "birthYear": 1996,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "MOMO",
+      "koreanName": "모모",
+      "birthYear": 1996,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "SANA",
+      "koreanName": "사나",
+      "birthYear": 1996,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JIHYO",
+      "koreanName": "지효",
+      "birthYear": 1997,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "MINA",
+      "koreanName": "미나",
+      "birthYear": 1997,
+      "nationality": "JP",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "DAHYUN",
+      "koreanName": "다현",
+      "birthYear": 1998,
+      "nationality": "KR",
+      "color": "#E2E8F0"
+    },
+    {
+      "stageName": "CHAEYOUNG",
+      "koreanName": "채영",
+      "birthYear": 1999,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "TZUYU",
+      "koreanName": "쯔위",
+      "birthYear": 1999,
+      "nationality": "TW",
+      "color": "#4F8EF7"
+    }
   ]
 }

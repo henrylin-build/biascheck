@@ -2,16 +2,73 @@
   "id": "babymonster",
   "displayName": "BABYMONSTER",
   "koreanName": "베이비몬스터",
-  "keywords": ["babymonster", "baby monster", "베이비몬스터", "베몬", "ベビーモンスター"],
-  "songKeywords": ["drip", "sheesh", "batter up", "forever", "clik clak", "stuck in the middle", "hot sauce", "we go up"],
-  "fancamSearchSongs": ["DRIP", "SHEESH"],
+  "keywords": [
+    "babymonster",
+    "baby monster",
+    "베이비몬스터",
+    "베몬",
+    "ベビーモンスター"
+  ],
+  "songKeywords": [
+    "sheesh",
+    "batter up",
+    "clik clak",
+    "stuck in the middle",
+    "we go up"
+  ],
+  "fancamSearchSongs": [
+    "DRIP",
+    "SHEESH"
+  ],
   "members": [
-    { "stageName": "RUKA", "koreanName": "루카", "birthYear": 2002, "nationality": "JP", "color": "#4F8EF7" },
-    { "stageName": "PHARITA", "koreanName": "파리타", "birthYear": 2005, "nationality": "TH", "color": "#A78BFA" },
-    { "stageName": "ASA", "koreanName": "아사", "birthYear": 2006, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "AHYEON", "koreanName": "아현", "birthYear": 2007, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "RAMI", "koreanName": "라미", "birthYear": 2007, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "RORA", "koreanName": "로라", "birthYear": 2008, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "CHIQUITA", "koreanName": "치키타", "birthYear": 2009, "nationality": "TH", "color": "#F5B041" }
+    {
+      "stageName": "RUKA",
+      "koreanName": "루카",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "PHARITA",
+      "koreanName": "파리타",
+      "birthYear": 2005,
+      "nationality": "TH",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "ASA",
+      "koreanName": "아사",
+      "birthYear": 2006,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "AHYEON",
+      "koreanName": "아현",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "RAMI",
+      "koreanName": "라미",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "RORA",
+      "koreanName": "로라",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "CHIQUITA",
+      "koreanName": "치키타",
+      "birthYear": 2009,
+      "nationality": "TH",
+      "color": "#F5B041"
+    }
   ]
 }

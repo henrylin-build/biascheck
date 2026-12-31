@@ -2,14 +2,56 @@
   "id": "cortis",
   "displayName": "CORTIS",
   "koreanName": "코르티스",
-  "keywords": ["cortis", "코르티스", "コルティス"],
-  "songKeywords": ["what you want", "fashion", "joyride", "redred", "color outside the lines"],
-  "fancamSearchSongs": ["What You Want", "FaSHioN"],
+  "keywords": [
+    "cortis",
+    "코르티스",
+    "コルティス"
+  ],
+  "songKeywords": [
+    "what you want",
+    "color outside the lines",
+    "go!",
+    "joyride"
+  ],
+  "fancamSearchSongs": [
+    "What You Want",
+    "FaSHioN"
+  ],
   "members": [
-    { "stageName": "MARTIN", "koreanName": "마틴", "birthYear": 2008, "nationality": "CA/KR", "color": "#4F8EF7" },
-    { "stageName": "JAMES", "koreanName": "제임스", "birthYear": 2005, "nationality": "HK/CN", "color": "#A78BFA" },
-    { "stageName": "JUHOON", "koreanName": "주훈", "birthYear": 2008, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "SEONGHYEON", "koreanName": "성현", "birthYear": 2009, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "KEONHO", "koreanName": "건호", "birthYear": 2009, "nationality": "KR", "color": "#FB7185" }
+    {
+      "stageName": "MARTIN",
+      "koreanName": "마틴",
+      "birthYear": 2008,
+      "nationality": "KR/CA",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "JAMES",
+      "koreanName": "제임스",
+      "birthYear": 2005,
+      "nationality": "HK/CN",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JUHOON",
+      "koreanName": "주훈",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "SEONGHYEON",
+      "koreanName": "성현",
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "KEONHO",
+      "koreanName": "건호",
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#FB7185"
+    }
   ]
 }

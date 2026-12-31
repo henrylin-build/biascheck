@@ -8,6 +8,18 @@ const root = resolve(__dirname, '..');
 const dist = resolve(root, 'dist');
 const isSlimBuild = process.argv.includes('--slim');
 
+function walkFiles(dir, out = []) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = resolve(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkFiles(p, out);
+    } else {
+      out.push(p);
+    }
+  }
+  return out;
+}
+
 function stripDsStore(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = resolve(dir, entry.name);
@@ -23,7 +35,7 @@ async function runBuild() {
   rmSync(dist, { recursive: true, force: true });
   mkdirSync(dist, { recursive: true });
 
-  // 1. Copy static public assets (manifest, icons, galleries, and models unless --slim)
+  // 1. Copy static public assets (manifest, icons, THIRD_PARTY_NOTICES.txt, galleries, and models unless --slim)
   cpSync(resolve(root, 'public'), dist, {
     recursive: true,
     filter: (src) => {
@@ -153,15 +165,14 @@ async function runBuild() {
     }
   }
 
-  // Strip any dead external CDN fallback URLs embedded in onnxruntime-web's bundle
-  for (const jsFile of [resolve(dist, 'inference-worker.js'), resolve(dist, 'assets/offscreen.js')]) {
-    if (existsSync(jsFile)) {
-      const raw = readFileSync(jsFile, 'utf-8');
-      const cleaned = raw.replace(/https?:\/\/cdn\.jsdelivr\.net\/[^"'`\s)]+/g, 'ort/');
-      if (cleaned !== raw) {
-        writeFileSync(jsFile, cleaned, 'utf-8');
-        console.log('Stripped dead jsdelivr fallback URL from', jsFile);
-      }
+  // Strip any dead external CDN fallback URLs across ALL .js and .mjs files in dist/
+  for (const file of walkFiles(dist)) {
+    if (!/\.(js|mjs)$/.test(file)) continue;
+    const raw = readFileSync(file, 'utf-8');
+    const cleaned = raw.replace(/https?:\/\/cdn\.jsdelivr\.net\/[^"'`\s)]+/g, 'ort/');
+    if (cleaned !== raw) {
+      writeFileSync(file, cleaned, 'utf-8');
+      console.log('Stripped dead jsdelivr fallback URL from', file);
     }
   }
 

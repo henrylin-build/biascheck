@@ -8,7 +8,7 @@
  */
 
 import * as ort from 'onnxruntime-web';
-import { ClosedSetMatcher, l2Normalize } from '../shared/matcher';
+import { ClosedSetMatcher } from '../shared/matcher';
 import { decodeScrfdOutputs, rgbaToNchwFloat32 } from '../shared/scrfd';
 import type {
   CropRect,
@@ -67,8 +67,9 @@ let engine: LoadedEngine | null = null;
 let registryCache: GroupsRegistry | null = null;
 const galleryCache = new Map<string, ClosedSetMatcher>();
 let idleTimer: number | null = null;
+let inFlightCount = 0;
 
-// Serialize all worker inference calls strictly one-at-a-time
+// Serialize all worker inference and idle-release calls strictly one-at-a-time
 let runQueue: Promise<void> = Promise.resolve();
 
 const srcCanvas = new OffscreenCanvas(1, 1);
@@ -87,25 +88,46 @@ function configureOrt(baseUrl: string) {
   ortConfigured = true;
 }
 
-function resetIdleTimer() {
+function clearIdleTimer() {
   if (idleTimer !== null) {
     clearTimeout(idleTimer);
+    idleTimer = null;
   }
-  idleTimer = self.setTimeout(async () => {
-    await releaseEngine();
-    self.postMessage({ type: 'IDLE_UNLOADED' });
+}
+
+function armIdleTimer() {
+  clearIdleTimer();
+  idleTimer = self.setTimeout(() => {
+    idleTimer = null;
+    runQueue = runQueue
+      .then(async () => {
+        // Skip idle disposal if new work arrived before this callback ran
+        if (inFlightCount > 0) return;
+        await releaseEngine();
+        if (inFlightCount === 0) {
+          self.postMessage({ type: 'IDLE_UNLOADED' });
+        }
+      })
+      .catch((err) => {
+        console.error('[BiasCheck Worker] Idle unload error:', err);
+      });
   }, IDLE_UNLOAD_MS);
 }
 
 async function releaseEngine() {
-  if (engine) {
-    try {
-      await engine.detSession.release();
-      await engine.recSession.release();
-    } catch {
-      // Ignore release errors
-    }
-    engine = null;
+  const current = engine;
+  engine = null;
+  if (!current) return;
+
+  try {
+    await current.detSession.release();
+  } catch {
+    // Ignore release error so recSession still gets released
+  }
+  try {
+    await current.recSession.release();
+  } catch {
+    // Ignore release error
   }
 }
 
@@ -137,8 +159,28 @@ async function loadModelBuffer(baseUrl: string, relPath: string): Promise<Uint8A
   if (!remoteResp.ok) {
     throw new Error(`Failed to fetch model (${remoteResp.status}): ${relPath}`);
   }
-  await cache.put(remoteUrl, remoteResp.clone());
+  try {
+    await cache.put(remoteUrl, remoteResp.clone());
+  } catch (cacheErr) {
+    console.warn('[BiasCheck Worker] Model cache.put failed (continuing):', cacheErr);
+  }
   return new Uint8Array(await remoteResp.arrayBuffer());
+}
+
+async function hasUsableWebGpu(): Promise<boolean> {
+  if (typeof navigator === 'undefined') return false;
+  const gpu = (
+    navigator as Navigator & {
+      gpu?: { requestAdapter?: () => Promise<unknown> };
+    }
+  ).gpu;
+  if (!gpu || typeof gpu.requestAdapter !== 'function') return false;
+  try {
+    const adapter = await gpu.requestAdapter();
+    return adapter !== null && adapter !== undefined;
+  } catch {
+    return false;
+  }
 }
 
 async function createSessionWithFallback(
@@ -148,17 +190,18 @@ async function createSessionWithFallback(
   isInt8: boolean
 ): Promise<{ session: ort.InferenceSession; provider: 'webgpu' | 'wasm' }> {
   const buffer = await loadModelBuffer(baseUrl, relPath);
-  const hasWebGpu = typeof navigator !== 'undefined' && 'gpu' in navigator;
+  const hasWebGpu = await hasUsableWebGpu();
 
   // INT8 QDQ models run most reliably & without shader-compile stalls on WASM SIMD in Auto mode.
-  // FP32 models (Lite) or explicit user GPU selection try WebGPU first with WASM fallback.
+  // FP32 models (Lite) or explicit user GPU selection try WebGPU-only first so any failure
+  // cleanly falls into the explicit WASM fallback without falsely reporting 'webgpu'.
   const tryWebGpu =
-    providerMode === 'webgpu' || (providerMode === 'auto' && hasWebGpu && !isInt8);
+    hasWebGpu && (providerMode === 'webgpu' || (providerMode === 'auto' && !isInt8));
 
   if (tryWebGpu) {
     try {
       const session = await ort.InferenceSession.create(buffer.slice(), {
-        executionProviders: ['webgpu', 'wasm'],
+        executionProviders: ['webgpu'],
         graphOptimizationLevel: 'all',
       });
       return { session, provider: 'webgpu' };
@@ -190,7 +233,17 @@ async function ensureEngine(
 
   // Strictly sequential session creation — never overlap WASM runtime initialization
   const detRes = await createSessionWithFallback(baseUrl, files.det, providerMode, files.isInt8);
-  const recRes = await createSessionWithFallback(baseUrl, files.rec, providerMode, files.isInt8);
+  let recRes: { session: ort.InferenceSession; provider: 'webgpu' | 'wasm' };
+  try {
+    recRes = await createSessionWithFallback(baseUrl, files.rec, providerMode, files.isInt8);
+  } catch (err) {
+    try {
+      await detRes.session.release();
+    } catch {
+      // Ignore cleanup error
+    }
+    throw err;
+  }
 
   engine = {
     tier,
@@ -212,6 +265,9 @@ async function getRegistry(baseUrl: string): Promise<GroupsRegistry> {
   if (registryCache) return registryCache;
   const normBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const resp = await fetch(`${normBase}galleries/groups.json`);
+  if (!resp.ok) {
+    throw new Error(`Failed to load groups registry (${resp.status})`);
+  }
   registryCache = (await resp.json()) as GroupsRegistry;
   return registryCache;
 }
@@ -226,9 +282,15 @@ async function getMatcher(
   if (cached) return cached;
 
   const reg = await getRegistry(baseUrl);
-  const group = reg.groups.find((g) => g.id === groupId) ?? reg.groups[0];
+  const group = reg.groups.find((g) => g.id === groupId);
+  if (!group) {
+    throw new Error(`Unknown groupId: ${groupId}`);
+  }
   const normBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
   const resp = await fetch(`${normBase}${group.galleries[tier]}`);
+  if (!resp.ok) {
+    throw new Error(`Failed to load gallery for ${groupId} (${resp.status})`);
+  }
   const json = (await resp.json()) as GalleryJson;
   const matcher = new ClosedSetMatcher(json);
   galleryCache.set(key, matcher);
@@ -239,40 +301,54 @@ async function decodeImageToCanvas(
   dataUrl: string,
   cropRect?: CropRect
 ): Promise<OffscreenCanvas> {
-  const blob = await (await fetch(dataUrl)).blob();
+  const resp = await fetch(dataUrl);
+  if (!resp.ok) {
+    throw new Error(`Failed to decode image data URL (${resp.status})`);
+  }
+  const blob = await resp.blob();
   const bitmap = await createImageBitmap(blob);
 
-  if (cropRect && cropRect.width > 0 && cropRect.height > 0) {
-    srcCanvas.width = Math.round(cropRect.width);
-    srcCanvas.height = Math.round(cropRect.height);
-    const ctx = srcCanvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.drawImage(
-      bitmap,
-      cropRect.x,
-      cropRect.y,
-      cropRect.width,
-      cropRect.height,
-      0,
-      0,
-      srcCanvas.width,
-      srcCanvas.height
-    );
-  } else {
-    srcCanvas.width = bitmap.width;
-    srcCanvas.height = bitmap.height;
-    const ctx = srcCanvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.drawImage(bitmap, 0, 0);
+  try {
+    if (cropRect && cropRect.width > 0 && cropRect.height > 0) {
+      const targetW = Math.max(1, Math.round(cropRect.width));
+      const targetH = Math.max(1, Math.round(cropRect.height));
+      srcCanvas.width = targetW;
+      srcCanvas.height = targetH;
+      const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Failed to get 2D context for source canvas');
+      ctx.drawImage(
+        bitmap,
+        cropRect.x,
+        cropRect.y,
+        cropRect.width,
+        cropRect.height,
+        0,
+        0,
+        targetW,
+        targetH
+      );
+    } else {
+      const targetW = Math.max(1, bitmap.width);
+      const targetH = Math.max(1, bitmap.height);
+      srcCanvas.width = targetW;
+      srcCanvas.height = targetH;
+      const ctx = srcCanvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) throw new Error('Failed to get 2D context for source canvas');
+      ctx.drawImage(bitmap, 0, 0);
+    }
+  } finally {
+    bitmap.close();
   }
-  bitmap.close();
   return srcCanvas;
 }
 
 async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyResponse> {
-  configureOrt(req.baseUrl);
-  resetIdleTimer();
+  clearIdleTimer();
   const totalStart = performance.now();
 
   try {
+    configureOrt(req.baseUrl);
+
     const [matcher, frameCanvas] = await Promise.all([
       getMatcher(req.baseUrl, req.groupId, req.settings.modelTier),
       decodeImageToCanvas(req.imageDataUrl, req.cropRect),
@@ -293,9 +369,10 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
     const newW = Math.round(imW * scale);
     const newH = Math.round(imH * scale);
 
-    detCanvas.width = inSize;
-    detCanvas.height = inSize;
-    const detCtx = detCanvas.getContext('2d', { willReadFrequently: true })!;
+    if (detCanvas.width !== inSize) detCanvas.width = inSize;
+    if (detCanvas.height !== inSize) detCanvas.height = inSize;
+    const detCtx = detCanvas.getContext('2d', { willReadFrequently: true });
+    if (!detCtx) throw new Error('Failed to get 2D context for detection canvas');
     detCtx.fillStyle = '#000';
     detCtx.fillRect(0, 0, inSize, inSize);
     detCtx.drawImage(frameCanvas, 0, 0, newW, newH);
@@ -303,26 +380,33 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
     const detImgData = detCtx.getImageData(0, 0, inSize, inSize);
     const detInputData = rgbaToNchwFloat32(detImgData.data, inSize, inSize, 127.5, 128.0);
     const detTensor = new ort.Tensor('float32', detInputData, [1, 3, inSize, inSize]);
+    let detOutMap: ort.InferenceSession.OnnxValueMapType | null = null;
+    let detected: ReturnType<typeof decodeScrfdOutputs>;
+    let detMs: number;
 
-    const detOutMap = await eng.detSession.run({ [eng.detInputName]: detTensor });
-    const detOutputs = eng.detOutputNames.map((name) => detOutMap[name].data as Float32Array);
-    const detected = decodeScrfdOutputs(detOutputs, inSize, inSize, scale, 0.35, 0.4, 16);
-    const detMs = Math.round(performance.now() - detStart);
+    try {
+      detOutMap = await eng.detSession.run({ [eng.detInputName]: detTensor });
+      const detOutputs = eng.detOutputNames.map((name) => detOutMap![name].data as Float32Array);
+      detected = decodeScrfdOutputs(detOutputs, inSize, inSize, scale, 0.40, 0.4, 20, imW, imH);
+      detMs = Math.round(performance.now() - detStart);
 
-    let maxRawScore = 0;
-    for (let sIdx = 0; sIdx < 3; sIdx++) {
-      const arr = detOutputs[sIdx];
-      for (let k = 0; k < arr.length; k++) {
-        if (arr[k] > maxRawScore) maxRawScore = arr[k];
+      let maxRawScore = 0;
+      for (let sIdx = 0; sIdx < 3; sIdx++) {
+        const arr = detOutputs[sIdx];
+        for (let k = 0; k < arr.length; k++) {
+          if (arr[k] > maxRawScore) maxRawScore = arr[k];
+        }
       }
-    }
-    console.info(
-      `[BiasCheck] frame=${imW}x${imH} cap=${req.captureMethod} tier=${eng.tier} ep=${eng.activeProvider} maxDet=${maxRawScore.toFixed(3)} faces=${detected.length} detMs=${detMs} loadMs=${loadMs}`
-    );
-
-    detTensor.dispose();
-    for (const name of eng.detOutputNames) {
-      detOutMap[name].dispose();
+      console.info(
+        `[BiasCheck] frame=${imW}x${imH} cap=${req.captureMethod} tier=${eng.tier} ep=${eng.activeProvider} maxDet=${maxRawScore.toFixed(3)} faces=${detected.length} detMs=${detMs} loadMs=${loadMs}`
+      );
+    } finally {
+      detTensor.dispose();
+      if (detOutMap) {
+        for (const name of eng.detOutputNames) {
+          detOutMap[name]?.dispose();
+        }
+      }
     }
 
     if (detected.length === 0) {
@@ -351,16 +435,19 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
       const alignedData = alignFaceToImageData(frameCanvas, face.kps, alignCanvas, 112);
       const recInputData = rgbaToNchwFloat32(alignedData.data, 112, 112, 127.5, 127.5);
       const recTensor = new ort.Tensor('float32', recInputData, [1, 3, 112, 112]);
-      const recOutMap = await eng.recSession.run({ [eng.recInputName]: recTensor });
-      const rawEmb = new Float32Array(recOutMap[eng.recOutputName].data as Float32Array);
-      embeddings.push(l2Normalize(rawEmb));
-
-      recTensor.dispose();
-      recOutMap[eng.recOutputName].dispose();
+      let recOutMap: ort.InferenceSession.OnnxValueMapType | null = null;
+      try {
+        recOutMap = await eng.recSession.run({ [eng.recInputName]: recTensor });
+        const rawEmb = new Float32Array(recOutMap[eng.recOutputName].data as Float32Array);
+        embeddings.push(rawEmb);
+      } finally {
+        recTensor.dispose();
+        recOutMap?.[eng.recOutputName]?.dispose();
+      }
     }
     const recMs = Math.round(performance.now() - recStart);
 
-    // 3. Closed-Set Cosine + Hungarian Matching
+    // 3. Closed-Set Cosine + Hungarian Matching (matcher normalizes embeddings internally)
     const matches = matcher.matchFaces(embeddings, {
       threshold: req.settings.threshold,
       highThreshold: req.settings.highThreshold,
@@ -413,13 +500,40 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
       error: err instanceof Error ? err.message : String(err),
       faces: [],
     };
+  } finally {
+    // Release potentially large (up to 4K ~33MB) backing store between frames
+    srcCanvas.width = 1;
+    srcCanvas.height = 1;
   }
 }
 
 self.addEventListener('message', (event: MessageEvent<WorkerIdentifyRequest>) => {
   const req = event.data;
-  runQueue = runQueue.then(async () => {
-    const response = await handleIdentify(req);
-    self.postMessage({ type: 'IDENTIFY_RESULT', id: req.id, response });
-  });
+  inFlightCount++;
+  clearIdleTimer();
+
+  runQueue = runQueue
+    .then(async () => {
+      const response = await handleIdentify(req);
+      self.postMessage({ type: 'IDENTIFY_RESULT', id: req.id, response });
+    })
+    .catch((err) => {
+      console.error('[BiasCheck Worker] Unhandled queue error:', err);
+      try {
+        const errorResp: IdentifyResponse = {
+          ok: false,
+          error: err instanceof Error ? err.message : String(err),
+          faces: [],
+        };
+        self.postMessage({ type: 'IDENTIFY_RESULT', id: req.id, response: errorResp });
+      } catch {
+        // Ignore secondary postMessage failure
+      }
+    })
+    .finally(() => {
+      inFlightCount = Math.max(0, inFlightCount - 1);
+      if (inFlightCount === 0) {
+        armIdleTimer();
+      }
+    });
 });

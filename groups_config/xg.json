@@ -2,16 +2,72 @@
   "id": "xg",
   "displayName": "XG",
   "koreanName": "엑스지",
-  "keywords": ["xg", "엑스지", "エックスジー"],
-  "songKeywords": ["woke up", "iykyk", "something ain't right", "howling", "shooting star", "left right", "grl gvng", "tgf", "gala"],
-  "fancamSearchSongs": ["WOKE UP", "HOWLING"],
+  "keywords": [
+    "xg",
+    "엑스지",
+    "エックスジー"
+  ],
+  "songKeywords": [
+    "woke up",
+    "something ain't right",
+    "howling",
+    "left right",
+    "grl gvng",
+    "tgif"
+  ],
+  "fancamSearchSongs": [
+    "WOKE UP",
+    "HOWLING"
+  ],
   "members": [
-    { "stageName": "JURIN", "koreanName": "주린", "birthYear": 2002, "nationality": "JP", "color": "#4F8EF7" },
-    { "stageName": "CHISA", "koreanName": "치사", "birthYear": 2002, "nationality": "JP", "color": "#F5B041" },
-    { "stageName": "HINATA", "koreanName": "히나타", "birthYear": 2002, "nationality": "JP", "color": "#5BC0EB" },
-    { "stageName": "HARVEY", "koreanName": "하비", "birthYear": 2002, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "JURIA", "koreanName": "쥬리아", "birthYear": 2004, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "MAYA", "koreanName": "마야", "birthYear": 2005, "nationality": "JP", "color": "#2ECC71" },
-    { "stageName": "COCONA", "koreanName": "코코나", "birthYear": 2005, "nationality": "JP", "color": "#FB7185" }
+    {
+      "stageName": "JURIN",
+      "koreanName": "주린",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "CHISA",
+      "koreanName": "치사",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "HINATA",
+      "koreanName": "히나타",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "HARVEY",
+      "koreanName": "하비",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JURIA",
+      "koreanName": "쥬리아",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "MAYA",
+      "koreanName": "마야",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "COCONA",
+      "koreanName": "코코나",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#FB7185"
+    }
   ]
 }

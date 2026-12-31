@@ -2,14 +2,61 @@
   "id": "fifty_fifty",
   "displayName": "FIFTY FIFTY",
   "koreanName": "피프티피프티",
-  "keywords": ["fifty fifty", "fiftyfifty", "피프티피프티", "フィフティフィフティ"],
-  "songKeywords": ["sos", "gravity", "pookie", "starry night", "cupid", "midnight special"],
-  "fancamSearchSongs": ["SOS", "Pookie"],
+  "keywords": [
+    "fifty fifty",
+    "fiftyfifty",
+    "피프티피프티",
+    "フィフティフィフティ"
+  ],
+  "songKeywords": [
+    "pookie",
+    "starry night",
+    "cupid",
+    "midnight special"
+  ],
+  "fancamSearchSongs": [
+    "SOS",
+    "Pookie"
+  ],
   "members": [
-    { "stageName": "KEENA", "koreanName": "키나", "birthYear": 2002, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "CHANELLE", "koreanName": "문샤넬", "searchAliases": ["샤넬", "CHANELLE MOON"], "birthYear": 2003, "nationality": "US/KR", "color": "#4F8EF7" },
-    { "stageName": "YEWON", "koreanName": "예원", "birthYear": 2005, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "HANA", "koreanName": "하나", "birthYear": 2006, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "ATHENA", "koreanName": "아테나", "birthYear": 2007, "nationality": "SE/KR", "color": "#A78BFA" }
+    {
+      "stageName": "KEENA",
+      "koreanName": "키나",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "CHANELLE",
+      "koreanName": "문샤넬",
+      "searchAliases": [
+        "샤넬",
+        "CHANELLE MOON"
+      ],
+      "birthYear": 2003,
+      "nationality": "KR/US",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "YEWON",
+      "koreanName": "예원",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "HANA",
+      "koreanName": "하나",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "ATHENA",
+      "koreanName": "아테나",
+      "birthYear": 2007,
+      "nationality": "KR/SE",
+      "color": "#A78BFA"
+    }
   ]
 }

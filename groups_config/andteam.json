@@ -2,18 +2,88 @@
   "id": "andteam",
   "displayName": "&TEAM",
   "koreanName": "앤팀",
-  "keywords": ["&team", "andteam", "앤팀", "エンティーム"],
-  "songKeywords": ["firework", "war cry", "samidare", "aoarashi", "deer hunter", "yukiakari", "under the skin", "go in blind"],
-  "fancamSearchSongs": ["FIREWORK", "WAR CRY"],
+  "keywords": [
+    "&team",
+    "andteam",
+    "앤팀",
+    "エンティーム"
+  ],
+  "songKeywords": [
+    "war cry",
+    "samidare",
+    "aoarashi",
+    "deer hunter",
+    "yukiakari",
+    "under the skin",
+    "go in blind"
+  ],
+  "fancamSearchSongs": [
+    "FIREWORK",
+    "WAR CRY"
+  ],
   "members": [
-    { "stageName": "K", "koreanName": "케이", "birthYear": 1997, "nationality": "JP", "color": "#4F8EF7" },
-    { "stageName": "FUMA", "koreanName": "후마", "birthYear": 1998, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "NICHOLAS", "koreanName": "니콜라스", "birthYear": 2002, "nationality": "TW", "color": "#FB7185" },
-    { "stageName": "EJ", "koreanName": "의주", "birthYear": 2002, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "YUMA", "koreanName": "유마", "birthYear": 2004, "nationality": "JP", "color": "#2ECC71" },
-    { "stageName": "JO", "koreanName": "조", "birthYear": 2004, "nationality": "JP", "color": "#5BC0EB" },
-    { "stageName": "HARUA", "koreanName": "하루아", "birthYear": 2005, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "TAKI", "koreanName": "타키", "birthYear": 2005, "nationality": "JP", "color": "#38BDF8" },
-    { "stageName": "MAKI", "koreanName": "마키", "birthYear": 2006, "nationality": "JP/DE", "color": "#34D399" }
+    {
+      "stageName": "K",
+      "koreanName": "케이",
+      "birthYear": 1997,
+      "nationality": "JP",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "FUMA",
+      "koreanName": "후마",
+      "birthYear": 1998,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "NICHOLAS",
+      "koreanName": "니콜라스",
+      "birthYear": 2002,
+      "nationality": "TW",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "EJ",
+      "koreanName": "의주",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "YUMA",
+      "koreanName": "유마",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "JO",
+      "koreanName": "조",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "HARUA",
+      "koreanName": "하루아",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "TAKI",
+      "koreanName": "타키",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "MAKI",
+      "koreanName": "마키",
+      "birthYear": 2006,
+      "nationality": "JP/DE",
+      "color": "#34D399"
+    }
   ]
 }

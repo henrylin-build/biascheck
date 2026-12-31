@@ -1,12 +1,14 @@
 import type { GroupConfig, GroupsRegistry } from './types';
 
 const KPOP_CONTEXT_TERMS = [
+  'official mv',
+  'official m/v',
+  'official music video',
   'mv',
-  'official',
+  'm/v',
   'fancam',
   'facecam',
   'fullcam',
-  'stage',
   '직캠',
   '풀캠',
   '페이스캠',
@@ -16,31 +18,93 @@ const KPOP_CONTEXT_TERMS = [
   'inkigayo',
   'music bank',
   'mcountdown',
+  'music core',
+  'show champion',
   'kbs',
   'sbs',
   'mbc',
+  'mnet',
   'kpop',
   'k-pop',
-  'dance',
-  'performance',
+  'dance practice',
   'choreography',
+  'performance',
+  'comeback',
+  'stage',
+  'teaser',
+  'relay dance',
+  'killing voice',
+  "it's live",
 ];
 
-function containsKeyword(haystack: string, keyword: string): boolean {
+// Common English/Korean words that collide with everyday non-K-Pop titles unless
+// corroborated by K-Pop context, a matching group song/member, or artist title framing.
+const AMBIGUOUS_GROUP_KEYWORDS = new Set([
+  'twice',
+  'bts',
+  'txt',
+  'tws',
+  'treasure',
+  'red velvet',
+  'qwer',
+  'kepler',
+  'stayc',
+  'exo',
+  '아이들',
+  '있지',
+  '레벨',
+  '키키',
+  '엑소',
+]);
+
+const AMBIGUOUS_KOREAN_KEYWORDS = new Set(['아이들', '있지', '레벨', '키키', '엑소']);
+
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function isAsciiString(value: string): boolean {
+  return /^[\x00-\x7F]+$/.test(value);
+}
+
+function containsKeyword(haystack: string, keyword: string, requireHangulBoundary = false): boolean {
   const needle = keyword.trim().toLowerCase();
   if (!needle) return false;
-  // Short ASCII tokens like "ive" or "tws" MUST use word boundaries so "live"/"give"/"five" don't false-match!
-  const isAscii = /^[\x00-\x7F]+$/.test(needle);
-  if (isAscii && needle.length <= 5) {
-    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  // Apply ASCII word-boundary matching to ALL ASCII tokens (regardless of length)
+  // so substrings like "baddie" in "2 baddies", "magnetic" in "electromagnetic",
+  // "ive" in "live", or "rising" in "surprising" never false-match.
+  if (isAsciiString(needle)) {
+    const escaped = escapeRegex(needle);
     return new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, 'i').test(haystack);
   }
+
+  if (requireHangulBoundary) {
+    const escaped = escapeRegex(needle);
+    return new RegExp(`(^|[^가-힣a-z0-9])${escaped}([^가-힣a-z0-9]|$)`, 'i').test(haystack);
+  }
+
   return haystack.includes(needle);
 }
 
 /**
+ * Check if an ambiguous ASCII group keyword appears as a standalone artist tag
+ * introducing a quoted track title, e.g. `TWICE "Strategy"` or `BTS 'Dynamite'`.
+ */
+function hasArtistQuotedTitleTag(rawTitle: string, keyword: string): boolean {
+  const needle = keyword.trim().toLowerCase();
+  if (!needle || !isAsciiString(needle)) return false;
+  const escaped = escapeRegex(needle);
+  return new RegExp(
+    `(?:^|[\\s\\[\\(•|/-])${escaped}\\s+['"\u2018\u201C\u300C\u300E]`,
+    'i'
+  ).test(rawTitle);
+}
+
+/**
  * Auto-detect K-Pop group from YouTube video title / channel name using
- * word-boundary-safe group names (EN/KR/JP) + K-Pop context-weighted song titles.
+ * word-boundary-safe group names (EN/KR/JP), context-gated ambiguous names,
+ * specificity-weighted song titles, and exact tie rejection.
  */
 export function detectGroupFromTitle(
   title: string,
@@ -54,46 +118,106 @@ export function detectGroupFromTitle(
 
   let bestGroup: GroupConfig | null = null;
   let bestScore = 0;
+  let isTie = false;
 
   for (const group of registry.groups) {
     let score = 0;
 
-    // Group name keywords (high weight)
-    for (const kw of group.keywords) {
-      if (containsKeyword(haystack, kw)) {
-        score += 5;
+    // 1. Song keywords: prefer longer / multi-word matches; require K-Pop context
+    //    for standalone detection (single song without context only gives +100 < 200).
+    let bestSongScore = 0;
+    let matchedSongCount = 0;
+    for (const song of group.songKeywords ?? []) {
+      const needle = song.trim().toLowerCase();
+      if (!needle || !containsKeyword(haystack, needle)) continue;
+      matchedSongCount++;
+
+      let songScore = 0;
+      const isAscii = isAsciiString(needle);
+      const isMultiWord = /\s/.test(needle);
+
+      if (hasKpopContext) {
+        if (isAscii && needle.length <= 3) {
+          // Very short ASCII acronyms (e.g. "gpt", "omg", "hot") cannot win alone
+          songScore = 100;
+        } else if (isMultiWord || !isAscii) {
+          songScore = 250 + Math.min(100, needle.length);
+        } else {
+          songScore = 200 + Math.min(40, needle.length);
+        }
+      } else if (needle.length >= 7 || !isAscii) {
+        // Without K-Pop context, a song alone stays below the 200 threshold
+        // but can corroborate an ambiguous group keyword.
+        songScore = 100;
+      }
+
+      if (songScore > bestSongScore) {
+        bestSongScore = songScore;
       }
     }
+    score += bestSongScore;
+    if (hasKpopContext && matchedSongCount >= 2) {
+      score += 50;
+    }
 
-    // Song keywords (medium weight, boosted in K-Pop context; ignored if ambiguous short word without K-Pop context)
-    for (const song of group.songKeywords ?? []) {
-      if (containsKeyword(haystack, song)) {
-        if (song.length >= 7 || hasKpopContext) {
-          score += hasKpopContext ? 2 : 1;
+    // 2. Member name hits: Korean member pairs work without K-Pop context;
+    //    English member pairs REQUIRE K-Pop context so Western names don't false-match.
+    let krMemberHits = 0;
+    let totalMemberHits = 0;
+    for (const m of group.members) {
+      const stageHit = m.stageName.length >= 2 && containsKeyword(haystack, m.stageName);
+      const krHit = m.koreanName.length >= 2 && containsKeyword(haystack, m.koreanName);
+      if (krHit) krMemberHits++;
+      if (stageHit || krHit) totalMemberHits++;
+    }
+    if (krMemberHits >= 2 || (totalMemberHits >= 2 && hasKpopContext)) {
+      score += 400;
+    } else if (totalMemberHits === 1 && hasKpopContext) {
+      score += 100;
+    }
+
+    // 3. Group name keywords (capped at ONE hit per group — never double-count
+    //    overlapping keywords like "여자아이들" + "아이들").
+    let hasUnambiguousGroupHit = false;
+    let hasAmbiguousGroupHit = false;
+    let hasArtistTagHit = false;
+
+    for (const kw of group.keywords) {
+      const needle = kw.trim().toLowerCase();
+      if (!needle) continue;
+      const isAmbiguous = AMBIGUOUS_GROUP_KEYWORDS.has(needle);
+      const requireHangulBoundary = AMBIGUOUS_KOREAN_KEYWORDS.has(needle);
+      if (!containsKeyword(haystack, needle, requireHangulBoundary)) continue;
+
+      if (!isAmbiguous) {
+        hasUnambiguousGroupHit = true;
+        break;
+      } else {
+        hasAmbiguousGroupHit = true;
+        if (hasArtistQuotedTitleTag(title, needle)) {
+          hasArtistTagHit = true;
         }
       }
     }
 
-    // Member Korean/stage name boost if 2+ members of the group appear in title
-    let memberHits = 0;
-    for (const m of group.members) {
-      const stageHit = m.stageName.length >= 2 && containsKeyword(haystack, m.stageName);
-      const krHit = m.koreanName.length >= 2 && containsKeyword(haystack, m.koreanName);
-      if (stageHit || krHit) {
-        memberHits++;
-      }
-    }
-    if (memberHits >= 2) {
-      score += 4;
-    } else if (memberHits === 1 && hasKpopContext) {
-      score += 1;
+    if (hasUnambiguousGroupHit) {
+      score += 500;
+    } else if (
+      hasAmbiguousGroupHit &&
+      (hasKpopContext || hasArtistTagHit || matchedSongCount > 0 || totalMemberHits > 0)
+    ) {
+      // Score +400 (below unambiguous +500 so e.g. "에스파 넥스트 레벨 직캠" picks aespa)
+      score += 400;
     }
 
     if (score > bestScore) {
       bestScore = score;
       bestGroup = group;
+      isTie = false;
+    } else if (score === bestScore && score > 0) {
+      isTie = true;
     }
   }
 
-  return bestScore >= 2 ? bestGroup : null;
+  return bestScore >= 200 && !isTie ? bestGroup : null;
 }

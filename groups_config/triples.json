@@ -2,33 +2,234 @@
   "id": "triples",
   "displayName": "tripleS",
   "koreanName": "트리플에스",
-  "keywords": ["triples", "트리플에스", "トリプルエス"],
-  "songKeywords": ["girls never die", "are you alive", "깨어", "generation", "rising", "girls' capitalism", "hit the floor", "assemble24", "assemble25"],
-  "fancamSearchSongs": ["Girls Never Die", "깨어"],
+  "keywords": [
+    "triples",
+    "트리플에스",
+    "トリプルエス"
+  ],
+  "songKeywords": [
+    "girls never die",
+    "are you alive",
+    "깨어",
+    "girls' capitalism",
+    "hit the floor",
+    "assemble24",
+    "assemble25"
+  ],
+  "fancamSearchSongs": [
+    "Girls Never Die",
+    "깨어"
+  ],
   "members": [
-    { "stageName": "SEOYEON", "koreanName": "서연", "searchAliases": ["윤서연"], "birthYear": 2003, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "HYERIN", "koreanName": "혜린", "searchAliases": ["정혜린"], "birthYear": 2007, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "JIWOO", "koreanName": "지우", "searchAliases": ["이지우"], "birthYear": 2005, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "CHAEYEON", "koreanName": "채연", "searchAliases": ["김채연"], "birthYear": 2004, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "YOOYEON", "koreanName": "유연", "searchAliases": ["김유연"], "birthYear": 2001, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "SOOMIN", "koreanName": "수민", "searchAliases": ["김수민"], "birthYear": 2007, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "NAKYOUNG", "koreanName": "나경", "searchAliases": ["김나경"], "birthYear": 2002, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "YUBIN", "koreanName": "유빈", "searchAliases": ["공유빈"], "birthYear": 2005, "nationality": "KR", "color": "#38BDF8" },
-    { "stageName": "KAEDE", "koreanName": "카에데", "birthYear": 2005, "nationality": "JP", "color": "#FBBF24" },
-    { "stageName": "DAHYUN", "koreanName": "다현", "searchAliases": ["서다현"], "birthYear": 2003, "nationality": "KR", "color": "#F472B6" },
-    { "stageName": "KOTONE", "koreanName": "코토네", "birthYear": 2004, "nationality": "JP", "color": "#FACC15" },
-    { "stageName": "YEONJI", "koreanName": "연지", "searchAliases": ["곽연지"], "birthYear": 2008, "nationality": "KR", "color": "#60A5FA" },
-    { "stageName": "NIEN", "koreanName": "니엔", "birthYear": 2003, "nationality": "TW", "color": "#FB923C" },
-    { "stageName": "SOHYUN", "koreanName": "소현", "searchAliases": ["박소현"], "birthYear": 2002, "nationality": "KR", "color": "#818CF8" },
-    { "stageName": "XINYU", "koreanName": "신위", "birthYear": 2002, "nationality": "CN", "color": "#EF4444" },
-    { "stageName": "MAYU", "koreanName": "마유", "birthYear": 2002, "nationality": "JP", "color": "#F97316" },
-    { "stageName": "LYNN", "koreanName": "린", "birthYear": 2006, "nationality": "JP", "color": "#C084FC" },
-    { "stageName": "JOOBIN", "koreanName": "주빈", "birthYear": 2009, "nationality": "KR", "color": "#4ADE80" },
-    { "stageName": "HAYEON", "koreanName": "하연", "searchAliases": ["정하연"], "birthYear": 2007, "nationality": "KR", "color": "#2DD4BF" },
-    { "stageName": "SHION", "koreanName": "시온", "searchAliases": ["박시온"], "birthYear": 2006, "nationality": "KR", "color": "#F43F5E" },
-    { "stageName": "CHAEWON", "koreanName": "채원", "searchAliases": ["김채원"], "birthYear": 2007, "nationality": "KR", "color": "#E879F9" },
-    { "stageName": "SULLIN", "koreanName": "설린", "birthYear": 2006, "nationality": "TH", "color": "#34D399" },
-    { "stageName": "SEOAH", "koreanName": "서아", "birthYear": 2010, "nationality": "KR", "color": "#93C5FD" },
-    { "stageName": "JIYEON", "koreanName": "지연", "birthYear": 2004, "nationality": "KR", "color": "#FDA4AF" }
+    {
+      "stageName": "SEOYEON",
+      "koreanName": "서연",
+      "searchAliases": [
+        "윤서연"
+      ],
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "HYERIN",
+      "koreanName": "혜린",
+      "searchAliases": [
+        "정혜린"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "JIWOO",
+      "koreanName": "지우",
+      "searchAliases": [
+        "이지우"
+      ],
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "CHAEYEON",
+      "koreanName": "채연",
+      "searchAliases": [
+        "김채연"
+      ],
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "YOOYEON",
+      "koreanName": "유연",
+      "searchAliases": [
+        "김유연"
+      ],
+      "birthYear": 2001,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "SOOMIN",
+      "koreanName": "수민",
+      "searchAliases": [
+        "김수민"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "NAKYOUNG",
+      "koreanName": "나경",
+      "searchAliases": [
+        "김나경"
+      ],
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "YUBIN",
+      "koreanName": "유빈",
+      "searchAliases": [
+        "공유빈"
+      ],
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "KAEDE",
+      "koreanName": "카에데",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#FBBF24"
+    },
+    {
+      "stageName": "DAHYUN",
+      "koreanName": "다현",
+      "searchAliases": [
+        "서다현"
+      ],
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#F472B6"
+    },
+    {
+      "stageName": "KOTONE",
+      "koreanName": "코토네",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#FACC15"
+    },
+    {
+      "stageName": "YEONJI",
+      "koreanName": "연지",
+      "searchAliases": [
+        "곽연지"
+      ],
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#60A5FA"
+    },
+    {
+      "stageName": "NIEN",
+      "koreanName": "니엔",
+      "birthYear": 2003,
+      "nationality": "TW",
+      "color": "#FB923C"
+    },
+    {
+      "stageName": "SOHYUN",
+      "koreanName": "소현",
+      "searchAliases": [
+        "박소현"
+      ],
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#818CF8"
+    },
+    {
+      "stageName": "XINYU",
+      "koreanName": "신위",
+      "birthYear": 2002,
+      "nationality": "CN",
+      "color": "#EF4444"
+    },
+    {
+      "stageName": "MAYU",
+      "koreanName": "마유",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#F97316"
+    },
+    {
+      "stageName": "LYNN",
+      "koreanName": "린",
+      "birthYear": 2006,
+      "nationality": "JP",
+      "color": "#C084FC"
+    },
+    {
+      "stageName": "JOOBIN",
+      "koreanName": "주빈",
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#4ADE80"
+    },
+    {
+      "stageName": "HAYEON",
+      "koreanName": "하연",
+      "searchAliases": [
+        "정하연"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#2DD4BF"
+    },
+    {
+      "stageName": "SHION",
+      "koreanName": "시온",
+      "searchAliases": [
+        "박시온"
+      ],
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#F43F5E"
+    },
+    {
+      "stageName": "CHAEWON",
+      "koreanName": "채원",
+      "searchAliases": [
+        "김채원"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#E879F9"
+    },
+    {
+      "stageName": "SULLIN",
+      "koreanName": "설린",
+      "birthYear": 2006,
+      "nationality": "TH",
+      "color": "#34D399"
+    },
+    {
+      "stageName": "SEOAH",
+      "koreanName": "서아",
+      "birthYear": 2010,
+      "nationality": "KR",
+      "color": "#93C5FD"
+    },
+    {
+      "stageName": "JIYEON",
+      "koreanName": "지연",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#FDA4AF"
+    }
   ]
 }

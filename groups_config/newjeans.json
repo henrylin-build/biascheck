@@ -2,19 +2,24 @@
   "id": "newjeans",
   "displayName": "NewJeans",
   "koreanName": "뉴진스",
-  "keywords": ["newjeans", "new jeans", "뉴진스", "njz", "ニュージーンズ"],
+  "keywords": [
+    "newjeans",
+    "new jeans",
+    "뉴진스",
+    "njz",
+    "ニュージーンズ"
+  ],
   "songKeywords": [
     "super shy",
     "how sweet",
-    "bubble gum",
     "supernatural",
     "ditto",
-    "hype boy",
-    "attention",
-    "eta",
-    "omg"
+    "hype boy"
   ],
-  "fancamSearchSongs": ["How Sweet", "Super Shy"],
+  "fancamSearchSongs": [
+    "How Sweet",
+    "Super Shy"
+  ],
   "members": [
     {
       "stageName": "MINJI",

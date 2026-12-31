@@ -2,15 +2,19 @@
   "id": "allday_project",
   "displayName": "ALLDAY PROJECT",
   "koreanName": "올데이 프로젝트",
-  "keywords": ["allday project", "올데이 프로젝트", "올데이프로젝트"],
+  "keywords": [
+    "allday project",
+    "올데이 프로젝트",
+    "올데이프로젝트"
+  ],
   "songKeywords": [
-    "famous",
-    "wicked",
-    "one more time",
     "look at me",
     "up all night"
   ],
-  "fancamSearchSongs": ["FAMOUS", "WICKED"],
+  "fancamSearchSongs": [
+    "FAMOUS",
+    "WICKED"
+  ],
   "members": [
     {
       "stageName": "ANNIE",
@@ -30,7 +34,7 @@
       "stageName": "BAILEY",
       "koreanName": "베일리",
       "birthYear": 2004,
-      "nationality": "US/KR",
+      "nationality": "KR/US",
       "color": "#A78BFA"
     },
     {

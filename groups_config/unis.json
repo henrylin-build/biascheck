@@ -2,17 +2,91 @@
   "id": "unis",
   "displayName": "UNIS",
   "koreanName": "유니스",
-  "keywords": ["unis", "유니스", "ユニス"],
-  "songKeywords": ["superwoman", "curious", "swicy", "너만 몰라"],
-  "fancamSearchSongs": ["SWICY", "너만 몰라"],
+  "keywords": [
+    "unis",
+    "유니스",
+    "ユニス"
+  ],
+  "songKeywords": [
+    "superwoman",
+    "swicy",
+    "너만 몰라"
+  ],
+  "fancamSearchSongs": [
+    "SWICY",
+    "너만 몰라"
+  ],
   "members": [
-    { "stageName": "HYEONJU", "koreanName": "진현주", "searchAliases": ["현주"], "birthYear": 2001, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "NANA", "koreanName": "나나", "birthYear": 2007, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "GEHLEE", "koreanName": "젤리", "searchAliases": ["젤리당카"], "birthYear": 2007, "nationality": "PH", "color": "#A78BFA" },
-    { "stageName": "KOTOKO", "koreanName": "코토코", "birthYear": 2007, "nationality": "JP", "color": "#F5B041" },
-    { "stageName": "YUNHA", "koreanName": "방윤하", "searchAliases": ["윤하"], "birthYear": 2009, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "ELISIA", "koreanName": "엘리시아", "birthYear": 2009, "nationality": "PH", "color": "#5BC0EB" },
-    { "stageName": "YOONA", "koreanName": "오윤아", "searchAliases": ["윤아"], "birthYear": 2009, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "SEOWON", "koreanName": "임서원", "searchAliases": ["서원"], "birthYear": 2011, "nationality": "KR", "color": "#38BDF8" }
+    {
+      "stageName": "HYEONJU",
+      "koreanName": "진현주",
+      "searchAliases": [
+        "현주"
+      ],
+      "birthYear": 2001,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "NANA",
+      "koreanName": "나나",
+      "birthYear": 2007,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "GEHLEE",
+      "koreanName": "젤리",
+      "searchAliases": [
+        "젤리당카"
+      ],
+      "birthYear": 2007,
+      "nationality": "PH",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "KOTOKO",
+      "koreanName": "코토코",
+      "birthYear": 2007,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "YUNHA",
+      "koreanName": "방윤하",
+      "searchAliases": [
+        "윤하"
+      ],
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "ELISIA",
+      "koreanName": "엘리시아",
+      "birthYear": 2009,
+      "nationality": "PH",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "YOONA",
+      "koreanName": "오윤아",
+      "searchAliases": [
+        "윤아"
+      ],
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "SEOWON",
+      "koreanName": "임서원",
+      "searchAliases": [
+        "서원"
+      ],
+      "birthYear": 2011,
+      "nationality": "KR",
+      "color": "#38BDF8"
+    }
   ]
 }

@@ -2,7 +2,13 @@
   "id": "idle",
   "displayName": "i-dle",
   "koreanName": "아이들",
-  "keywords": ["(g)i-dle", "gidle", "i-dle", "(여자)아이들", "여자아이들", "아이들"],
+  "keywords": [
+    "(g)i-dle",
+    "gidle",
+    "i-dle",
+    "(여자)아이들",
+    "여자아이들"
+  ],
   "songKeywords": [
     "super lady",
     "klaxon",
@@ -12,7 +18,10 @@
     "good thing",
     "나는 아픈 건 딱 질색이니까"
   ],
-  "fancamSearchSongs": ["Klaxon", "Super Lady"],
+  "fancamSearchSongs": [
+    "Klaxon",
+    "Super Lady"
+  ],
   "members": [
     {
       "stageName": "MIYEON",
@@ -31,7 +40,10 @@
     {
       "stageName": "SOYEON",
       "koreanName": "소연",
-      "searchAliases": ["전소연", "JEON SOYEON"],
+      "searchAliases": [
+        "전소연",
+        "JEON SOYEON"
+      ],
       "birthYear": 1998,
       "nationality": "KR",
       "color": "#F5B041"

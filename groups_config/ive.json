@@ -2,25 +2,31 @@
   "id": "ive",
   "displayName": "IVE",
   "koreanName": "아이브",
-  "keywords": ["ive", "아이브", "アイヴ"],
+  "keywords": [
+    "ive",
+    "아이브",
+    "アイヴ"
+  ],
   "songKeywords": [
     "love dive",
     "after like",
-    "i am",
-    "baddie",
     "heya",
     "accendio",
     "rebel heart",
-    "attitude",
-    "kitsch",
-    "eleven"
+    "kitsch"
   ],
-  "fancamSearchSongs": ["HEYA", "REBEL HEART"],
+  "fancamSearchSongs": [
+    "HEYA",
+    "REBEL HEART"
+  ],
   "members": [
     {
       "stageName": "YUJIN",
       "koreanName": "유진",
-      "searchAliases": ["안유진", "AN YUJIN"],
+      "searchAliases": [
+        "안유진",
+        "AN YUJIN"
+      ],
       "birthYear": 2003,
       "nationality": "KR",
       "color": "#4F8EF7"
@@ -42,7 +48,10 @@
     {
       "stageName": "WONYOUNG",
       "koreanName": "원영",
-      "searchAliases": ["장원영", "JANG WONYOUNG"],
+      "searchAliases": [
+        "장원영",
+        "JANG WONYOUNG"
+      ],
       "birthYear": 2004,
       "nationality": "KR",
       "color": "#EC6CB9"

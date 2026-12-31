@@ -12,6 +12,18 @@ export function linearSumAssignment(costMatrix: readonly (readonly number[])[]):
     throw new Error(`linearSumAssignment requires nCols (${nCols}) >= nRows (${nRows})`);
   }
 
+  for (let r = 0; r < nRows; r++) {
+    const row = costMatrix[r];
+    if (row.length !== nCols) {
+      throw new Error(`Jagged cost matrix at row ${r}: expected ${nCols} cols, got ${row.length}`);
+    }
+    for (let c = 0; c < nCols; c++) {
+      if (!Number.isFinite(row[c])) {
+        throw new Error(`Non-finite cost matrix entry at (${r}, ${c}): ${row[c]}`);
+      }
+    }
+  }
+
   // 1-indexed arrays for classic potentials algorithm
   const u = new Float64Array(nRows + 1);
   const v = new Float64Array(nCols + 1);
@@ -42,6 +54,10 @@ export function linearSumAssignment(costMatrix: readonly (readonly number[])[]):
           delta = minv[j];
           j1 = j;
         }
+      }
+
+      if (j1 === 0) {
+        throw new Error('Non-finite cost matrix');
       }
 
       for (let j = 0; j <= nCols; j++) {

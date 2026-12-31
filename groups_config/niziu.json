@@ -2,18 +2,86 @@
   "id": "niziu",
   "displayName": "NiziU",
   "koreanName": "니쥬",
-  "keywords": ["niziu", "니쥬", "ニジュー"],
-  "songKeywords": ["heartris", "love line", "rise up", "make you happy", "step and a step", "chopstick"],
-  "fancamSearchSongs": ["LOVE LINE", "HEARTRIS"],
+  "keywords": [
+    "niziu",
+    "니쥬",
+    "ニジュー"
+  ],
+  "songKeywords": [
+    "heartris",
+    "love line",
+    "rise up",
+    "make you happy",
+    "step and a step",
+    "chopstick"
+  ],
+  "fancamSearchSongs": [
+    "LOVE LINE",
+    "HEARTRIS"
+  ],
   "members": [
-    { "stageName": "MAKO", "koreanName": "마코", "birthYear": 2001, "nationality": "JP", "color": "#F5B041" },
-    { "stageName": "RIO", "koreanName": "리오", "birthYear": 2002, "nationality": "JP", "color": "#5BC0EB" },
-    { "stageName": "MAYA", "koreanName": "마야", "birthYear": 2002, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "RIKU", "koreanName": "리쿠", "birthYear": 2002, "nationality": "JP", "color": "#FBBF24" },
-    { "stageName": "AYAKA", "koreanName": "아야카", "birthYear": 2003, "nationality": "JP", "color": "#E2E8F0" },
-    { "stageName": "MAYUKA", "koreanName": "마유카", "birthYear": 2003, "nationality": "JP", "color": "#2ECC71" },
-    { "stageName": "RIMA", "koreanName": "리마", "birthYear": 2004, "nationality": "JP", "color": "#FB7185" },
-    { "stageName": "MIIHI", "koreanName": "미이히", "birthYear": 2004, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "NINA", "koreanName": "니나", "birthYear": 2005, "nationality": "JP/US", "color": "#4F8EF7" }
+    {
+      "stageName": "MAKO",
+      "koreanName": "마코",
+      "birthYear": 2001,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "RIO",
+      "koreanName": "리오",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "MAYA",
+      "koreanName": "마야",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "RIKU",
+      "koreanName": "리쿠",
+      "birthYear": 2002,
+      "nationality": "JP",
+      "color": "#FBBF24"
+    },
+    {
+      "stageName": "AYAKA",
+      "koreanName": "아야카",
+      "birthYear": 2003,
+      "nationality": "JP",
+      "color": "#E2E8F0"
+    },
+    {
+      "stageName": "MAYUKA",
+      "koreanName": "마유카",
+      "birthYear": 2003,
+      "nationality": "JP",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "RIMA",
+      "koreanName": "리마",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "MIIHI",
+      "koreanName": "미이히",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "NINA",
+      "koreanName": "니나",
+      "birthYear": 2005,
+      "nationality": "JP/US",
+      "color": "#4F8EF7"
+    }
   ]
 }

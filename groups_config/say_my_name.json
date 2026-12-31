@@ -2,17 +2,76 @@
   "id": "say_my_name",
   "displayName": "SAY MY NAME",
   "koreanName": "세이마이네임",
-  "keywords": ["say my name", "saymyname", "세이마이네임", "セイマイネーム"],
-  "songKeywords": ["waveway", "shalala", "ily", "ufo"],
-  "fancamSearchSongs": ["ShaLala", "WaveWay"],
+  "keywords": [
+    "say my name",
+    "saymyname",
+    "세이마이네임",
+    "セイマイネーム"
+  ],
+  "songKeywords": [
+    "waveway",
+    "shalala"
+  ],
+  "fancamSearchSongs": [
+    "ShaLala",
+    "WaveWay"
+  ],
   "members": [
-    { "stageName": "HITOMI", "koreanName": "히토미", "birthYear": 2001, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "SHUIE", "koreanName": "슈이", "birthYear": 2004, "nationality": "CN", "color": "#38BDF8" },
-    { "stageName": "MEI", "koreanName": "메이", "birthYear": 2005, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "KANNY", "koreanName": "카니", "birthYear": 2005, "nationality": "TH", "color": "#F5B041" },
-    { "stageName": "SOHA", "koreanName": "소하", "birthYear": 2006, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "DOHEE", "koreanName": "도희", "birthYear": 2006, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "JUNHWI", "koreanName": "준휘", "birthYear": 2007, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "SEUNGJOO", "koreanName": "승주", "birthYear": 2010, "nationality": "KR", "color": "#5BC0EB" }
+    {
+      "stageName": "HITOMI",
+      "koreanName": "히토미",
+      "birthYear": 2001,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "SHUIE",
+      "koreanName": "슈이",
+      "birthYear": 2004,
+      "nationality": "CN",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "MEI",
+      "koreanName": "메이",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "KANNY",
+      "koreanName": "카니",
+      "birthYear": 2005,
+      "nationality": "TH",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "SOHA",
+      "koreanName": "소하",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "DOHEE",
+      "koreanName": "도희",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "JUNHWI",
+      "koreanName": "준휘",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "SEUNGJOO",
+      "koreanName": "승주",
+      "birthYear": 2010,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    }
   ]
 }

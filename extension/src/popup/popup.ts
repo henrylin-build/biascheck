@@ -2,6 +2,7 @@ import {
   DEFAULT_SETTINGS,
   type ExecutionProviderMode,
   type ExtensionSettings,
+  type GroupConfig,
   type GroupsRegistry,
   type InferenceTelemetry,
   type ModelTier,
@@ -18,98 +19,211 @@ const allowDupCheck = document.getElementById('allowDupCheck') as HTMLInputEleme
 const showUnknownCheck = document.getElementById('showUnknownCheck') as HTMLInputElement;
 const telemetryBodyEl = document.getElementById('telemetryBody')!;
 
+type ActiveTabState = 'non-youtube' | 'no-video' | 'needs-reload' | 'ready' | 'error';
+
+let settingsWriteQueue: Promise<void> = Promise.resolve();
+let loadedGroups: GroupConfig[] = [];
+let defaultGroupName = 'Auto';
+let activeTabState: ActiveTabState = 'non-youtube';
+let detectedGroupName: string | null = null;
+let tabStatusError: string | null = null;
+
+function isYouTubeUrl(url?: string): boolean {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url);
+    return parsed.protocol === 'https:' && parsed.hostname === 'www.youtube.com';
+  } catch {
+    return false;
+  }
+}
+
 async function loadSettings(): Promise<ExtensionSettings> {
   const res = await chrome.storage.local.get('biascheckSettings');
   return { ...DEFAULT_SETTINGS, ...(res.biascheckSettings ?? {}) };
 }
 
-async function saveSettings(partial: Partial<ExtensionSettings>) {
-  const current = await loadSettings();
-  const next = { ...current, ...partial };
-  await chrome.storage.local.set({ biascheckSettings: next });
+function saveSettings(partial: Partial<ExtensionSettings>): Promise<void> {
+  const next = settingsWriteQueue.then(
+    async () => {
+      const current = await loadSettings();
+      const merged = { ...current, ...partial };
+      await chrome.storage.local.set({ biascheckSettings: merged });
+    },
+    async () => {
+      const current = await loadSettings();
+      const merged = { ...current, ...partial };
+      await chrome.storage.local.set({ biascheckSettings: merged });
+    }
+  );
+  settingsWriteQueue = next.catch(() => undefined);
+  return next;
 }
 
 function renderTelemetry(t?: InferenceTelemetry) {
   if (!t) return;
   const modeLabel = t.modelTier === 'hd' ? 'HD' : 'Lite';
   const engineLabel = t.provider === 'webgpu' ? 'GPU' : 'CPU';
-  telemetryBodyEl.innerHTML = [
-    `Mode: <b>${modeLabel}</b> (${engineLabel}) • ${t.totalMs}ms`,
-    `Faces: ${t.faceCount} • Det ${t.detMs}ms / ID ${t.recMs}ms`,
-  ].join('<br>');
+
+  telemetryBodyEl.textContent = '';
+
+  telemetryBodyEl.appendChild(document.createTextNode('Mode: '));
+  const modeBold = document.createElement('strong');
+  modeBold.textContent = modeLabel;
+  telemetryBodyEl.appendChild(modeBold);
+  telemetryBodyEl.appendChild(document.createTextNode(` (${engineLabel}) • ${t.totalMs}ms`));
+  telemetryBodyEl.appendChild(document.createElement('br'));
+  telemetryBodyEl.appendChild(
+    document.createTextNode(`Faces: ${t.faceCount} • Det ${t.detMs}ms / ID ${t.recMs}ms`)
+  );
+}
+
+function updatePageStatus() {
+  if (activeTabState === 'error') {
+    pageStatusEl.textContent = tabStatusError || 'Unable to inspect the active tab.';
+    identifyBtn.disabled = true;
+    return;
+  }
+  if (activeTabState === 'non-youtube') {
+    pageStatusEl.textContent = 'Switch to a www.youtube.com tab to use Pause-to-ID.';
+    identifyBtn.disabled = true;
+    return;
+  }
+  if (activeTabState === 'needs-reload') {
+    pageStatusEl.textContent = 'Reload this YouTube tab once to activate BiasCheck.';
+    identifyBtn.disabled = true;
+    return;
+  }
+  if (activeTabState === 'no-video') {
+    pageStatusEl.textContent = 'Open a YouTube video page to identify members.';
+    identifyBtn.disabled = true;
+    return;
+  }
+
+  identifyBtn.disabled = false;
+  const selectedId = groupSelect.value;
+  if (selectedId !== 'auto') {
+    const manualGroup = loadedGroups.find((g) => g.id === selectedId);
+    const name = manualGroup ? manualGroup.displayName : selectedId;
+    pageStatusEl.textContent = `Target: ${name} — Ready on YouTube`;
+  } else if (detectedGroupName) {
+    pageStatusEl.textContent = `Auto-detected: ${detectedGroupName} — Ready on YouTube`;
+  } else {
+    pageStatusEl.textContent = `Auto (default: ${defaultGroupName}) — Ready on YouTube`;
+  }
 }
 
 async function init() {
-  // 1. Populate group registry dropdown
-  const regResp = await fetch(chrome.runtime.getURL('galleries/groups.json'));
-  const registry = (await regResp.json()) as GroupsRegistry;
-  groupCountBadge.textContent = `${registry.groups.length} ${registry.groups.length === 1 ? 'Group' : 'Groups'}`;
-  for (const g of registry.groups) {
-    const opt = document.createElement('option');
-    opt.value = g.id;
-    opt.textContent = `${g.displayName} (${g.koreanName})`;
-    groupSelect.appendChild(opt);
-  }
-
-  // 2. Restore saved settings
-  const settings = await loadSettings();
-  groupSelect.value = settings.selectedGroupId;
-  modelTierSelect.value = settings.modelTier;
-  providerSelect.value = settings.providerMode;
-  allowDupCheck.checked = settings.allowDuplicates;
-  showUnknownCheck.checked = settings.showUnknown;
-
-  // 3. Load last telemetry from session storage
-  const sess = await chrome.storage.session.get('lastTelemetry');
-  renderTelemetry(sess.lastTelemetry as InferenceTelemetry | undefined);
-
-  // 4. Inspect active YouTube tab
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id && tab.url?.includes('youtube.com')) {
-    try {
-      const info = await chrome.tabs.sendMessage(tab.id, {
-        type: 'GET_ACTIVE_PAGE_INFO',
-      } satisfies RuntimeMessage);
-      if (info?.isYouTubeWatch) {
-        pageStatusEl.textContent = info.detectedGroupName
-          ? `Detected: ${info.detectedGroupName} — Ready on YouTube`
-          : `YouTube video active (will default to ILLIT)`;
-        identifyBtn.disabled = false;
-      } else {
-        pageStatusEl.textContent = 'Open a YouTube video page to identify members.';
-        identifyBtn.disabled = true;
-      }
-    } catch {
-      pageStatusEl.textContent = 'Reload this YouTube tab once to activate BiasCheck.';
-      identifyBtn.disabled = true;
+  try {
+    // 1. Populate group registry dropdown (sorted alphabetically, Auto-detect stays first)
+    const regResp = await fetch(chrome.runtime.getURL('galleries/groups.json'));
+    if (!regResp.ok) {
+      throw new Error(`Failed to load groups registry (HTTP ${regResp.status})`);
     }
-  } else {
-    pageStatusEl.textContent = 'Switch to a YouTube tab to use Pause-to-ID.';
-    identifyBtn.disabled = true;
+    const registry = (await regResp.json()) as GroupsRegistry;
+    loadedGroups = registry.groups;
+    defaultGroupName = registry.groups[0]?.displayName ?? 'Auto';
+
+    groupCountBadge.textContent = `${registry.groups.length} ${registry.groups.length === 1 ? 'Group' : 'Groups'}`;
+
+    const sortedGroups = [...registry.groups].sort((a, b) =>
+      a.displayName.localeCompare(b.displayName)
+    );
+    for (const g of sortedGroups) {
+      const opt = document.createElement('option');
+      opt.value = g.id;
+      opt.textContent = `${g.displayName} (${g.koreanName})`;
+      groupSelect.appendChild(opt);
+    }
+
+    // 2. Restore saved settings (validate selectedGroupId against current options)
+    const settings = await loadSettings();
+    const validGroupIds = new Set(['auto', ...registry.groups.map((g) => g.id)]);
+    const restoredGroupId = validGroupIds.has(settings.selectedGroupId)
+      ? settings.selectedGroupId
+      : 'auto';
+    groupSelect.value = restoredGroupId;
+    if (restoredGroupId !== settings.selectedGroupId) {
+      saveSettings({ selectedGroupId: 'auto' }).catch(() => {});
+    }
+    modelTierSelect.value = settings.modelTier;
+    providerSelect.value = settings.providerMode;
+    allowDupCheck.checked = settings.allowDuplicates;
+    showUnknownCheck.checked = settings.showUnknown;
+
+    // 3. Load last telemetry from session storage
+    try {
+      const sess = await chrome.storage.session.get('lastTelemetry');
+      renderTelemetry(sess.lastTelemetry as InferenceTelemetry | undefined);
+    } catch {
+      // Ignore optional telemetry read failures
+    }
+
+    // 4. Inspect active YouTube tab
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (tab?.id && isYouTubeUrl(tab.url)) {
+      try {
+        const info = await chrome.tabs.sendMessage(tab.id, {
+          type: 'GET_ACTIVE_PAGE_INFO',
+        } satisfies RuntimeMessage);
+        if (info?.ok === false) {
+          activeTabState = 'error';
+          tabStatusError = info.error
+            ? `BiasCheck could not load group data: ${info.error}`
+            : 'BiasCheck could not inspect this YouTube page.';
+        } else if (info?.isYouTubeWatch) {
+          activeTabState = 'ready';
+          detectedGroupName = info.detectedGroupName ?? null;
+        } else {
+          activeTabState = 'no-video';
+        }
+      } catch {
+        activeTabState = 'needs-reload';
+      }
+    } else {
+      activeTabState = 'non-youtube';
+    }
+    updatePageStatus();
+
+    // 5. Bind UI events
+    groupSelect.addEventListener('change', () => {
+      updatePageStatus();
+      saveSettings({ selectedGroupId: groupSelect.value }).catch(() => {});
+    });
+    modelTierSelect.addEventListener('change', () => {
+      saveSettings({ modelTier: modelTierSelect.value as ModelTier }).catch(() => {});
+    });
+    providerSelect.addEventListener('change', () => {
+      saveSettings({ providerMode: providerSelect.value as ExecutionProviderMode }).catch(() => {});
+    });
+    allowDupCheck.addEventListener('change', () => {
+      saveSettings({ allowDuplicates: allowDupCheck.checked }).catch(() => {});
+    });
+    showUnknownCheck.addEventListener('change', () => {
+      saveSettings({ showUnknown: showUnknownCheck.checked }).catch(() => {});
+    });
+
+    identifyBtn.addEventListener('click', async () => {
+      if (!tab?.id) return;
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: 'TRIGGER_IDENTIFY_FROM_POPUP',
+        } satisfies RuntimeMessage);
+        window.close();
+      } catch {
+        activeTabState = 'needs-reload';
+        updatePageStatus();
+      }
+    });
+  } catch (err) {
+    activeTabState = 'error';
+    tabStatusError =
+      err instanceof Error
+        ? `Failed to initialize BiasCheck: ${err.message}`
+        : 'Failed to initialize BiasCheck.';
+    groupCountBadge.textContent = 'Error';
+    updatePageStatus();
   }
-
-  // 5. Bind UI events
-  groupSelect.addEventListener('change', () => saveSettings({ selectedGroupId: groupSelect.value }));
-  modelTierSelect.addEventListener('change', () =>
-    saveSettings({ modelTier: modelTierSelect.value as ModelTier })
-  );
-  providerSelect.addEventListener('change', () =>
-    saveSettings({ providerMode: providerSelect.value as ExecutionProviderMode })
-  );
-  allowDupCheck.addEventListener('change', () =>
-    saveSettings({ allowDuplicates: allowDupCheck.checked })
-  );
-  showUnknownCheck.addEventListener('change', () =>
-    saveSettings({ showUnknown: showUnknownCheck.checked })
-  );
-
-  identifyBtn.addEventListener('click', async () => {
-    if (!tab?.id) return;
-    await chrome.tabs.sendMessage(tab.id, {
-      type: 'TRIGGER_IDENTIFY_FROM_POPUP',
-    } satisfies RuntimeMessage);
-    window.close();
-  });
 }
 
 init();

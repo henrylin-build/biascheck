@@ -2,16 +2,69 @@
   "id": "kickflip",
   "displayName": "KickFlip",
   "koreanName": "킥플립",
-  "keywords": ["kickflip", "킥플립", "キックフリップ"],
-  "songKeywords": ["mama said", "umm great", "warriors", "freeze", "twenty", "kick off the wall"],
-  "fancamSearchSongs": ["Mama Said", "Umm Great"],
+  "keywords": [
+    "kickflip",
+    "킥플립",
+    "キックフリップ"
+  ],
+  "songKeywords": [
+    "mama said",
+    "umm great",
+    "kick off the wall"
+  ],
+  "fancamSearchSongs": [
+    "Mama Said",
+    "Umm Great"
+  ],
   "members": [
-    { "stageName": "KYEHOON", "koreanName": "계훈", "birthYear": 2004, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "AMARU", "koreanName": "아마루", "birthYear": 2005, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "DONGHWA", "koreanName": "동화", "birthYear": 2006, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "JUWANG", "koreanName": "주왕", "birthYear": 2006, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "MINJE", "koreanName": "민제", "birthYear": 2006, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "KEIJU", "koreanName": "케이주", "birthYear": 2006, "nationality": "JP", "color": "#EC6CB9" },
-    { "stageName": "DONGHYEON", "koreanName": "동현", "birthYear": 2007, "nationality": "KR", "color": "#5BC0EB" }
+    {
+      "stageName": "KYEHOON",
+      "koreanName": "계훈",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "AMARU",
+      "koreanName": "아마루",
+      "birthYear": 2005,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "DONGHWA",
+      "koreanName": "동화",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "JUWANG",
+      "koreanName": "주왕",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "MINJE",
+      "koreanName": "민제",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "KEIJU",
+      "koreanName": "케이주",
+      "birthYear": 2006,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "DONGHYEON",
+      "koreanName": "동현",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    }
   ]
 }

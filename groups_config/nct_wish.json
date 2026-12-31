@@ -2,15 +2,63 @@
   "id": "nct_wish",
   "displayName": "NCT WISH",
   "koreanName": "엔시티 위시",
-  "keywords": ["nct wish", "nctwish", "엔시티 위시", "엔시티위시"],
-  "songKeywords": ["steady", "songbird", "wish", "dunk shot", "poppop", "hands up", "color"],
-  "fancamSearchSongs": ["Steady", "Songbird"],
+  "keywords": [
+    "nct wish",
+    "nctwish",
+    "엔시티 위시",
+    "엔시티위시"
+  ],
+  "songKeywords": [
+    "songbird",
+    "dunk shot",
+    "poppop"
+  ],
+  "fancamSearchSongs": [
+    "Steady",
+    "Songbird"
+  ],
   "members": [
-    { "stageName": "SION", "koreanName": "시온", "birthYear": 2002, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "RIKU", "koreanName": "리쿠", "birthYear": 2003, "nationality": "JP", "color": "#FB7185" },
-    { "stageName": "YUSHI", "koreanName": "유우시", "birthYear": 2004, "nationality": "JP", "color": "#5BC0EB" },
-    { "stageName": "JAEHEE", "koreanName": "재희", "birthYear": 2005, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "RYO", "koreanName": "료", "birthYear": 2007, "nationality": "JP", "color": "#F5B041" },
-    { "stageName": "SAKUYA", "koreanName": "사쿠야", "birthYear": 2007, "nationality": "JP", "color": "#EC6CB9" }
+    {
+      "stageName": "SION",
+      "koreanName": "시온",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "RIKU",
+      "koreanName": "리쿠",
+      "birthYear": 2003,
+      "nationality": "JP",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "YUSHI",
+      "koreanName": "유우시",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "JAEHEE",
+      "koreanName": "재희",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "RYO",
+      "koreanName": "료",
+      "birthYear": 2007,
+      "nationality": "JP",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "SAKUYA",
+      "koreanName": "사쿠야",
+      "birthYear": 2007,
+      "nationality": "JP",
+      "color": "#EC6CB9"
+    }
   ]
 }

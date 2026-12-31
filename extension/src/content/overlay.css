@@ -2,6 +2,7 @@
   display: inline-flex !important;
   align-items: center;
   justify-content: center;
+  vertical-align: top;
   color: #fff;
   opacity: 0.92;
   transition: transform 0.15s ease, color 0.15s ease;
@@ -13,22 +14,37 @@
   opacity: 1;
 }
 
+.bc-player-btn:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: -2px;
+}
+
 .bc-overlay-root {
   position: absolute;
   inset: 0;
-  z-index: 42;
+  z-index: 50;
   pointer-events: none;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 .bc-face-box {
   position: absolute;
+  z-index: 1;
   box-sizing: border-box;
   border-radius: 10px;
   border: 2.5px solid var(--bc-color, #ec6cb9);
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 4px 16px rgba(0, 0, 0, 0.35);
   pointer-events: none;
   animation: bc-pop 0.18s ease-out;
+}
+
+.bc-overlay-root.bc-no-animate .bc-face-box {
+  animation: none;
+}
+
+.bc-face-box:has(.bc-pill:hover),
+.bc-face-box:has(.bc-pill:focus-within) {
+  z-index: 100;
 }
 
 .bc-face-box.bc-conf-medium {
@@ -78,6 +94,27 @@
   user-select: none;
 }
 
+.bc-pill:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 2px;
+}
+
+.bc-face-box.bc-flip-below .bc-pill {
+  bottom: auto;
+  top: calc(100% + 7px);
+}
+
+.bc-face-box.bc-align-left .bc-pill {
+  left: max(0px, calc(8px - var(--bc-x1, 0px)));
+  transform: none;
+}
+
+.bc-face-box.bc-align-right .bc-pill {
+  left: auto;
+  right: max(0px, calc(var(--bc-x2, 0px) - var(--bc-player-w, 0px) + 8px));
+  transform: none;
+}
+
 .bc-dot {
   width: 8px;
   height: 8px;
@@ -112,7 +149,40 @@
   pointer-events: auto;
 }
 
-.bc-pill:hover .bc-card {
+/* Invisible hover bridge between .bc-pill and .bc-card */
+.bc-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+}
+
+.bc-face-box.bc-flip-below .bc-card {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+.bc-face-box.bc-flip-below .bc-card::after {
+  top: auto;
+  bottom: 100%;
+  height: 10px;
+}
+
+.bc-face-box.bc-align-left .bc-card {
+  left: 0;
+  transform: none;
+}
+
+.bc-face-box.bc-align-right .bc-card {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+.bc-pill:hover .bc-card,
+.bc-pill:focus-within .bc-card {
   opacity: 1;
   visibility: visible;
 }
@@ -159,6 +229,11 @@
   background: rgba(255, 255, 255, 0.14);
 }
 
+.bc-bias-btn:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 2px;
+}
+
 .bc-bias-btn.active {
   background: rgba(250, 204, 21, 0.2);
   border-color: #facc15;
@@ -169,7 +244,7 @@
   position: absolute;
   left: 16px;
   top: 16px;
-  z-index: 50;
+  z-index: 45;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -204,10 +279,16 @@
   line-height: 1;
   cursor: pointer;
   padding: 0 2px;
+  border-radius: 4px;
 }
 
 .bc-toast-close:hover {
   color: #fff;
+}
+
+.bc-toast-close:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 2px;
 }
 
 .bc-toast-select {
@@ -219,10 +300,25 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  outline: none;
+}
+
+.bc-toast-select:focus-visible {
+  outline: 2px solid #f472b6;
+  outline-offset: 2px;
 }
 
 .bc-toast-select option {
   background: #0f111a;
   color: #f8fafc;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-face-box {
+    animation: none;
+  }
+  .bc-player-btn,
+  .bc-card,
+  .bc-bias-btn {
+    transition: none;
+  }
 }

@@ -2,15 +2,77 @@
   "id": "izna",
   "displayName": "izna",
   "koreanName": "이즈나",
-  "keywords": ["izna", "이즈나", "イズナ"],
-  "songKeywords": ["sign", "beep", "timebomb", "izna", "mamma mia"],
-  "fancamSearchSongs": ["SIGN", "IZNA"],
+  "keywords": [
+    "izna",
+    "이즈나",
+    "イズナ"
+  ],
+  "songKeywords": [
+    "timebomb",
+    "mamma mia"
+  ],
+  "fancamSearchSongs": [
+    "SIGN",
+    "IZNA"
+  ],
   "members": [
-    { "stageName": "MAI", "koreanName": "마이", "birthYear": 2004, "nationality": "JP", "color": "#4F8EF7" },
-    { "stageName": "JEEMIN", "koreanName": "방지민", "searchAliases": ["지민", "BANG JEEMIN"], "birthYear": 2005, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "KOKO", "koreanName": "코코", "birthYear": 2006, "nationality": "JP", "color": "#A78BFA" },
-    { "stageName": "SARANG", "koreanName": "유사랑", "searchAliases": ["사랑", "RYU SARANG"], "birthYear": 2007, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "JUNGEUN", "koreanName": "최정은", "searchAliases": ["정은", "CHOI JUNGEUN"], "birthYear": 2007, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "SAEBI", "koreanName": "정세비", "searchAliases": ["세비", "JEONG SAEBI"], "birthYear": 2008, "nationality": "KR", "color": "#5BC0EB" }
+    {
+      "stageName": "MAI",
+      "koreanName": "마이",
+      "birthYear": 2004,
+      "nationality": "JP",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "JEEMIN",
+      "koreanName": "방지민",
+      "searchAliases": [
+        "지민",
+        "BANG JEEMIN"
+      ],
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "KOKO",
+      "koreanName": "코코",
+      "birthYear": 2006,
+      "nationality": "JP",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "SARANG",
+      "koreanName": "유사랑",
+      "searchAliases": [
+        "사랑",
+        "RYU SARANG"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "JUNGEUN",
+      "koreanName": "최정은",
+      "searchAliases": [
+        "정은",
+        "CHOI JUNGEUN"
+      ],
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "SAEBI",
+      "koreanName": "정세비",
+      "searchAliases": [
+        "세비",
+        "JEONG SAEBI"
+      ],
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    }
   ]
 }

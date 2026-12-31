@@ -2,18 +2,95 @@
   "id": "exo",
   "displayName": "EXO",
   "koreanName": "엑소",
-  "keywords": ["exo", "엑소", "エクソ"],
-  "songKeywords": ["cream soda", "love shot", "tempo", "monster", "growl", "으르렁", "ko ko bop", "reverxe"],
-  "fancamSearchSongs": ["Cream Soda", "Love Shot"],
+  "keywords": [
+    "exo",
+    "엑소",
+    "エクソ"
+  ],
+  "songKeywords": [
+    "cream soda",
+    "love shot",
+    "growl",
+    "으르렁",
+    "ko ko bop",
+    "reverxe"
+  ],
+  "fancamSearchSongs": [
+    "Cream Soda",
+    "Love Shot"
+  ],
   "members": [
-    { "stageName": "XIUMIN", "koreanName": "시우민", "birthYear": 1990, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "SUHO", "koreanName": "수호", "birthYear": 1991, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "LAY", "koreanName": "레이", "searchAliases": ["장이씽", "ZHANG YIXING"], "birthYear": 1991, "nationality": "CN", "color": "#A78BFA" },
-    { "stageName": "BAEKHYUN", "koreanName": "백현", "birthYear": 1992, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "CHEN", "koreanName": "첸", "birthYear": 1992, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "CHANYEOL", "koreanName": "찬열", "birthYear": 1992, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "D.O.", "koreanName": "디오", "searchAliases": ["DO", "도경수", "KYUNGSOO"], "birthYear": 1993, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "KAI", "koreanName": "카이", "birthYear": 1994, "nationality": "KR", "color": "#38BDF8" },
-    { "stageName": "SEHUN", "koreanName": "세훈", "birthYear": 1994, "nationality": "KR", "color": "#34D399" }
+    {
+      "stageName": "XIUMIN",
+      "koreanName": "시우민",
+      "birthYear": 1990,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "SUHO",
+      "koreanName": "수호",
+      "birthYear": 1991,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "LAY",
+      "koreanName": "레이",
+      "searchAliases": [
+        "장이씽",
+        "ZHANG YIXING"
+      ],
+      "birthYear": 1991,
+      "nationality": "CN",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "BAEKHYUN",
+      "koreanName": "백현",
+      "birthYear": 1992,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "CHEN",
+      "koreanName": "첸",
+      "birthYear": 1992,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "CHANYEOL",
+      "koreanName": "찬열",
+      "birthYear": 1992,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "D.O.",
+      "koreanName": "디오",
+      "searchAliases": [
+        "DO",
+        "도경수",
+        "KYUNGSOO"
+      ],
+      "birthYear": 1993,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "KAI",
+      "koreanName": "카이",
+      "birthYear": 1994,
+      "nationality": "KR",
+      "color": "#38BDF8"
+    },
+    {
+      "stageName": "SEHUN",
+      "koreanName": "세훈",
+      "birthYear": 1994,
+      "nationality": "KR",
+      "color": "#34D399"
+    }
   ]
 }

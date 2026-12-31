@@ -2,14 +2,55 @@
   "id": "kiiikiii",
   "displayName": "KiiiKiii",
   "koreanName": "키키",
-  "keywords": ["kiiikiii", "키키", "キキ"],
-  "songKeywords": ["i do me", "btg", "dancing alone"],
-  "fancamSearchSongs": ["I DO ME", "BTG"],
+  "keywords": [
+    "kiiikiii",
+    "키키",
+    "キキ"
+  ],
+  "songKeywords": [
+    "i do me",
+    "btg",
+    "dancing alone"
+  ],
+  "fancamSearchSongs": [
+    "I DO ME",
+    "BTG"
+  ],
   "members": [
-    { "stageName": "LEESOL", "koreanName": "이솔", "birthYear": 2005, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "SUI", "koreanName": "수이", "birthYear": 2006, "nationality": "KR", "color": "#EC6CB9" },
-    { "stageName": "JIYU", "koreanName": "지유", "birthYear": 2006, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "HAUM", "koreanName": "하음", "birthYear": 2006, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "KYA", "koreanName": "키야", "birthYear": 2010, "nationality": "KR", "color": "#F5B041" }
+    {
+      "stageName": "LEESOL",
+      "koreanName": "이솔",
+      "birthYear": 2005,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "SUI",
+      "koreanName": "수이",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "JIYU",
+      "koreanName": "지유",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "HAUM",
+      "koreanName": "하음",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "KYA",
+      "koreanName": "키야",
+      "birthYear": 2010,
+      "nationality": "KR",
+      "color": "#F5B041"
+    }
   ]
 }

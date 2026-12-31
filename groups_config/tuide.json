@@ -2,9 +2,19 @@
   "id": "tuide",
   "displayName": "TUIDE",
   "koreanName": "튜이드",
-  "keywords": ["tuide", "튜이드", "トゥイド"],
-  "songKeywords": ["sun kiss", "tune & play"],
-  "fancamSearchSongs": ["SUN KISS", ""],
+  "keywords": [
+    "tuide",
+    "튜이드",
+    "トゥイド"
+  ],
+  "songKeywords": [
+    "sun kiss",
+    "tune & play"
+  ],
+  "fancamSearchSongs": [
+    "SUN KISS",
+    ""
+  ],
   "members": [
     {
       "stageName": "SEOHEE",
@@ -51,9 +61,13 @@
     {
       "stageName": "YI HANI",
       "koreanName": "이하니",
-      "searchAliases": ["이하늬", "HANI", "YIHANI"],
+      "searchAliases": [
+        "이하늬",
+        "HANI",
+        "YIHANI"
+      ],
       "birthYear": 2011,
-      "nationality": "KR/UK",
+      "nationality": "KR/GB",
       "color": "#FB7185"
     }
   ]

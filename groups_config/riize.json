@@ -2,15 +2,65 @@
   "id": "riize",
   "displayName": "RIIZE",
   "koreanName": "라이즈",
-  "keywords": ["riize", "라이즈", "ライズ"],
-  "songKeywords": ["boom boom bass", "impossible", "get a guitar", "love 119", "siren", "talk saxy", "fly up", "bag bad back"],
-  "fancamSearchSongs": ["Boom Boom Bass", "Impossible"],
+  "keywords": [
+    "riize",
+    "라이즈",
+    "ライズ"
+  ],
+  "songKeywords": [
+    "boom boom bass",
+    "get a guitar",
+    "love 119",
+    "talk saxy",
+    "fly up",
+    "bag bad back"
+  ],
+  "fancamSearchSongs": [
+    "Boom Boom Bass",
+    "Impossible"
+  ],
   "members": [
-    { "stageName": "SHOTARO", "koreanName": "쇼타로", "birthYear": 2000, "nationality": "JP", "color": "#4F8EF7" },
-    { "stageName": "EUNSEOK", "koreanName": "은석", "birthYear": 2001, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "SUNGCHAN", "koreanName": "성찬", "birthYear": 2001, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "WONBIN", "koreanName": "원빈", "birthYear": 2002, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "SOHEE", "koreanName": "소희", "birthYear": 2003, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "ANTON", "koreanName": "앤톤", "birthYear": 2004, "nationality": "US/KR", "color": "#5BC0EB" }
+    {
+      "stageName": "SHOTARO",
+      "koreanName": "쇼타로",
+      "birthYear": 2000,
+      "nationality": "JP",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "EUNSEOK",
+      "koreanName": "은석",
+      "birthYear": 2001,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "SUNGCHAN",
+      "koreanName": "성찬",
+      "birthYear": 2001,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "WONBIN",
+      "koreanName": "원빈",
+      "birthYear": 2002,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "SOHEE",
+      "koreanName": "소희",
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "ANTON",
+      "koreanName": "앤톤",
+      "birthYear": 2004,
+      "nationality": "KR/US",
+      "color": "#5BC0EB"
+    }
   ]
 }

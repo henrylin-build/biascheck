@@ -2,15 +2,71 @@
   "id": "boynextdoor",
   "displayName": "BOYNEXTDOOR",
   "koreanName": "보이넥스트도어",
-  "keywords": ["boynextdoor", "bnd", "보이넥스트도어", "보넥도"],
-  "songKeywords": ["nice guy", "earth wind & fire", "if i say i love you", "오늘만 i love you", "one and only", "but sometimes", "i feel good"],
-  "fancamSearchSongs": ["Nice Guy", "Earth Wind Fire"],
+  "keywords": [
+    "boynextdoor",
+    "bnd",
+    "보이넥스트도어",
+    "보넥도"
+  ],
+  "songKeywords": [
+    "nice guy",
+    "earth wind & fire",
+    "if i say i love you",
+    "오늘만 i love you",
+    "one and only",
+    "but sometimes",
+    "i feel good"
+  ],
+  "fancamSearchSongs": [
+    "Nice Guy",
+    "Earth Wind Fire"
+  ],
   "members": [
-    { "stageName": "SUNGHO", "koreanName": "성호", "birthYear": 2003, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "RIWOO", "koreanName": "리우", "birthYear": 2003, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "JAEHYUN", "koreanName": "명재현", "searchAliases": ["MYUNG JAEHYUN", "재현"], "birthYear": 2003, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "TAESAN", "koreanName": "태산", "birthYear": 2004, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "LEEHAN", "koreanName": "이한", "birthYear": 2004, "nationality": "KR", "color": "#5BC0EB" },
-    { "stageName": "WOONHAK", "koreanName": "운학", "birthYear": 2006, "nationality": "KR", "color": "#2ECC71" }
+    {
+      "stageName": "SUNGHO",
+      "koreanName": "성호",
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "RIWOO",
+      "koreanName": "리우",
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "JAEHYUN",
+      "koreanName": "명재현",
+      "searchAliases": [
+        "MYUNG JAEHYUN",
+        "재현"
+      ],
+      "birthYear": 2003,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "TAESAN",
+      "koreanName": "태산",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "LEEHAN",
+      "koreanName": "이한",
+      "birthYear": 2004,
+      "nationality": "KR",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "WOONHAK",
+      "koreanName": "운학",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    }
   ]
 }

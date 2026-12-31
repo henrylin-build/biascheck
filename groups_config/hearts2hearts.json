@@ -2,17 +2,81 @@
   "id": "hearts2hearts",
   "displayName": "Hearts2Hearts",
   "koreanName": "하츠투하츠",
-  "keywords": ["hearts2hearts", "하츠투하츠", "h2h", "하투하"],
-  "songKeywords": ["the chase", "butterflies", "style", "focus"],
-  "fancamSearchSongs": ["The Chase", "STYLE"],
+  "keywords": [
+    "hearts2hearts",
+    "하츠투하츠",
+    "h2h",
+    "하투하"
+  ],
+  "songKeywords": [
+    "the chase"
+  ],
+  "fancamSearchSongs": [
+    "The Chase",
+    "STYLE"
+  ],
   "members": [
-    { "stageName": "CARMEN", "koreanName": "카르멘", "birthYear": 2006, "nationality": "ID", "color": "#EC6CB9" },
-    { "stageName": "JIWOO", "koreanName": "지우", "birthYear": 2006, "nationality": "KR", "color": "#4F8EF7" },
-    { "stageName": "YUHA", "koreanName": "유하", "birthYear": 2007, "nationality": "KR", "color": "#A78BFA" },
-    { "stageName": "STELLA", "koreanName": "스텔라", "birthYear": 2007, "nationality": "KR/CA", "color": "#5BC0EB" },
-    { "stageName": "JUUN", "koreanName": "주은", "birthYear": 2008, "nationality": "KR", "color": "#2ECC71" },
-    { "stageName": "A-NA", "koreanName": "에이나", "searchAliases": ["ANA"], "birthYear": 2008, "nationality": "KR", "color": "#F5B041" },
-    { "stageName": "IAN", "koreanName": "이안", "birthYear": 2009, "nationality": "KR", "color": "#FB7185" },
-    { "stageName": "YE-ON", "koreanName": "예온", "searchAliases": ["YEON"], "birthYear": 2010, "nationality": "KR", "color": "#38BDF8" }
+    {
+      "stageName": "CARMEN",
+      "koreanName": "카르멘",
+      "birthYear": 2006,
+      "nationality": "ID",
+      "color": "#EC6CB9"
+    },
+    {
+      "stageName": "JIWOO",
+      "koreanName": "지우",
+      "birthYear": 2006,
+      "nationality": "KR",
+      "color": "#4F8EF7"
+    },
+    {
+      "stageName": "YUHA",
+      "koreanName": "유하",
+      "birthYear": 2007,
+      "nationality": "KR",
+      "color": "#A78BFA"
+    },
+    {
+      "stageName": "STELLA",
+      "koreanName": "스텔라",
+      "birthYear": 2007,
+      "nationality": "KR/CA",
+      "color": "#5BC0EB"
+    },
+    {
+      "stageName": "JUUN",
+      "koreanName": "주은",
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#2ECC71"
+    },
+    {
+      "stageName": "A-NA",
+      "koreanName": "에이나",
+      "searchAliases": [
+        "ANA"
+      ],
+      "birthYear": 2008,
+      "nationality": "KR",
+      "color": "#F5B041"
+    },
+    {
+      "stageName": "IAN",
+      "koreanName": "이안",
+      "birthYear": 2009,
+      "nationality": "KR",
+      "color": "#FB7185"
+    },
+    {
+      "stageName": "YE-ON",
+      "koreanName": "예온",
+      "searchAliases": [
+        "YEON"
+      ],
+      "birthYear": 2010,
+      "nationality": "KR",
+      "color": "#38BDF8"
+    }
   ]
 }

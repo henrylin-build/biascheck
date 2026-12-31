@@ -1,0 +1,69 @@
+BiasCheck — Third-Party Software & Model Notices
+================================================
+
+BiasCheck incorporates or is built using the following third-party components
+and pretrained model weights. Each component remains subject to its respective
+license terms.
+
+--------------------------------------------------------------------------------
+1. ONNX Runtime Web (onnxruntime-web)
+--------------------------------------------------------------------------------
+Project : https://github.com/microsoft/onnxruntime
+License : MIT License
+Copyright (c) Microsoft Corporation
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+--------------------------------------------------------------------------------
+2. InsightFace / WebFace600K Pretrained Model Weights (NON-COMMERCIAL ONLY)
+--------------------------------------------------------------------------------
+Project : https://github.com/deepinsight/insightface
+Models  : buffalo_l (det_10g, w600k_r50 — and Opset-13 QDQ INT8 quantized
+          derivatives det_10g_int8_qdq.onnx, w600k_r50_int8_qdq.onnx)
+          buffalo_sc (det_500m.onnx, w600k_mbf.onnx)
+License : Non-Commercial Research & Personal Use Only
+
+Notice  : Pretrained models from InsightFace (including models trained on
+          WebFace600K) are made available for NON-COMMERCIAL research and
+          personal use only, and are explicitly EXCLUDED from BiasCheck's MIT
+          License. Commercial use, commercial redistribution, or monetization
+          using these weights is NOT permitted without obtaining appropriate
+          commercial rights or replacing these weights with commercially
+          licensed / custom-trained face detection and recognition models.
+
+--------------------------------------------------------------------------------
+3. Vite (Build Tooling)
+--------------------------------------------------------------------------------
+Project : https://github.com/vitejs/vite
+License : MIT License
+Copyright (c) 2019-present, VoidZero Inc. and Vite contributors
+
+--------------------------------------------------------------------------------
+4. TypeScript (Compiler & Language Tooling)
+--------------------------------------------------------------------------------
+Project : https://github.com/microsoft/TypeScript
+License : Apache License, Version 2.0
+Copyright (c) Microsoft Corporation
+
+--------------------------------------------------------------------------------
+5. Vitest (Unit Test Runner)
+--------------------------------------------------------------------------------
+Project : https://github.com/vitest-dev/vitest
+License : MIT License
+Copyright (c) 2021-Present Anthony Fu & Vitest contributors

@@ -7,9 +7,30 @@
 import type { IdentifyResponse, RuntimeMessage } from '../shared/types';
 import type { WorkerIdentifyRequest } from './inference.worker';
 
+const REQUEST_TIMEOUT_MS = 120_000;
+
+interface PendingRequest {
+  resolve: (resp: IdentifyResponse) => void;
+  timer: number;
+}
+
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, (resp: IdentifyResponse) => void>();
+const pending = new Map<number, PendingRequest>();
+
+function failAllPending(errorMsg: string) {
+  for (const [id, entry] of pending.entries()) {
+    pending.delete(id);
+    clearTimeout(entry.timer);
+    entry.resolve({
+      ok: false,
+      error: errorMsg,
+      faces: [],
+    });
+  }
+  worker?.terminate();
+  worker = null;
+}
 
 function getWorker(): Worker {
   if (worker) return worker;
@@ -18,30 +39,30 @@ function getWorker(): Worker {
   worker.addEventListener('message', (event: MessageEvent) => {
     const data = event.data;
     if (data?.type === 'IDLE_UNLOADED') {
-      chrome.runtime.sendMessage({ type: 'OFFSCREEN_IDLE_UNLOAD' }).catch(() => {});
+      // Ignore stale idle-unload notices if new requests are already in flight
+      if (pending.size === 0) {
+        chrome.runtime.sendMessage({ type: 'OFFSCREEN_IDLE_UNLOAD' }).catch(() => {});
+      }
       return;
     }
     if (data?.type === 'IDENTIFY_RESULT') {
-      const resolve = pending.get(data.id);
-      if (resolve) {
+      const entry = pending.get(data.id);
+      if (entry) {
         pending.delete(data.id);
-        resolve(data.response as IdentifyResponse);
+        clearTimeout(entry.timer);
+        entry.resolve(data.response as IdentifyResponse);
       }
     }
   });
 
   worker.addEventListener('error', (err) => {
     console.error('[BiasCheck Offscreen] Worker crashed:', err);
-    for (const [id, resolve] of pending.entries()) {
-      pending.delete(id);
-      resolve({
-        ok: false,
-        error: err.message || 'Inference worker error',
-        faces: [],
-      });
-    }
-    worker?.terminate();
-    worker = null;
+    failAllPending(err.message || 'Inference worker error');
+  });
+
+  worker.addEventListener('messageerror', (err) => {
+    console.error('[BiasCheck Offscreen] Worker message deserialization error:', err);
+    failAllPending('Inference worker message deserialization error');
   });
 
   return worker;
@@ -50,7 +71,14 @@ function getWorker(): Worker {
 chrome.runtime.onMessage.addListener((msg: RuntimeMessage, _sender, sendResponse) => {
   if (msg.type === 'OFFSCREEN_IDENTIFY') {
     const id = nextId++;
-    pending.set(id, sendResponse);
+    const timer = window.setTimeout(() => {
+      if (pending.has(id)) {
+        console.error('[BiasCheck Offscreen] Inference request timed out:', id);
+        failAllPending('Inference worker timed out');
+      }
+    }, REQUEST_TIMEOUT_MS);
+
+    pending.set(id, { resolve: sendResponse, timer });
 
     const payload: WorkerIdentifyRequest = {
       id,
@@ -61,7 +89,21 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage, _sender, sendResponse
       captureMethod: msg.captureMethod,
       cropRect: msg.cropRect,
     };
-    getWorker().postMessage(payload);
+
+    try {
+      getWorker().postMessage(payload);
+    } catch (err) {
+      const entry = pending.get(id);
+      if (entry) {
+        pending.delete(id);
+        clearTimeout(entry.timer);
+      }
+      sendResponse({
+        ok: false,
+        error: err instanceof Error ? err.message : String(err),
+        faces: [],
+      });
+    }
     return true; // Async response
   }
   return false;
