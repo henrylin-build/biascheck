@@ -9,4 +9,5 @@ extension/node_modules/
 extension/dist/
 extension/release/
 extension/public/models/
+*.zip
 data_groups/

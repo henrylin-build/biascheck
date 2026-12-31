@@ -1,0 +1,20 @@
+{
+  "id": "treasure",
+  "displayName": "TREASURE",
+  "koreanName": "트레저",
+  "keywords": ["treasure", "트레저", "トレジャー"],
+  "songKeywords": ["king kong", "bona bona", "jikjin", "hello", "darari", "last night", "yellow", "if i"],
+  "fancamSearchSongs": ["KING KONG", "BONA BONA"],
+  "members": [
+    { "stageName": "CHOI HYUNSUK", "koreanName": "최현석", "searchAliases": ["HYUNSUK", "현석"], "birthYear": 1999, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "JIHOON", "koreanName": "지훈", "birthYear": 2000, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "YOSHI", "koreanName": "요시", "birthYear": 2000, "nationality": "JP", "color": "#A78BFA" },
+    { "stageName": "JUNKYU", "koreanName": "준규", "birthYear": 2000, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "YOON JAEHYUK", "koreanName": "윤재혁", "searchAliases": ["JAEHYUK", "재혁"], "birthYear": 2001, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "ASAHI", "koreanName": "아사히", "birthYear": 2001, "nationality": "JP", "color": "#5BC0EB" },
+    { "stageName": "DOYOUNG", "koreanName": "도영", "birthYear": 2003, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "HARUTO", "koreanName": "하루토", "birthYear": 2004, "nationality": "JP", "color": "#38BDF8" },
+    { "stageName": "PARK JEONGWOO", "koreanName": "박정우", "searchAliases": ["JEONGWOO", "정우"], "birthYear": 2004, "nationality": "KR", "color": "#34D399" },
+    { "stageName": "SO JUNGHWAN", "koreanName": "소정환", "searchAliases": ["JUNGHWAN", "정환"], "birthYear": 2005, "nationality": "KR", "color": "#FBBF24" }
+  ]
+}

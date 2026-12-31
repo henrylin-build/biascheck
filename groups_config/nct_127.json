@@ -1,0 +1,18 @@
+{
+  "id": "nct_127",
+  "displayName": "NCT 127",
+  "koreanName": "엔시티 127",
+  "keywords": ["nct 127", "nct127", "엔시티 127", "엔시티127"],
+  "songKeywords": ["walk", "삐그덕", "fact check", "2 baddies", "질주", "sticker", "kick it", "영웅"],
+  "fancamSearchSongs": ["Fact Check", "2 Baddies"],
+  "members": [
+    { "stageName": "JOHNNY", "koreanName": "쟈니", "birthYear": 1995, "nationality": "US/KR", "color": "#4F8EF7" },
+    { "stageName": "TAEYONG", "koreanName": "태용", "birthYear": 1995, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "YUTA", "koreanName": "유타", "birthYear": 1995, "nationality": "JP", "color": "#A78BFA" },
+    { "stageName": "DOYOUNG", "koreanName": "도영", "birthYear": 1996, "nationality": "KR", "color": "#5BC0EB" },
+    { "stageName": "JAEHYUN", "koreanName": "재현", "birthYear": 1997, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "JUNGWOO", "koreanName": "정우", "birthYear": 1998, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "MARK", "koreanName": "마크", "birthYear": 1999, "nationality": "CA/KR", "color": "#F5B041" },
+    { "stageName": "HAECHAN", "koreanName": "해찬", "birthYear": 2000, "nationality": "KR", "color": "#38BDF8" }
+  ]
+}

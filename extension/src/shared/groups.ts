@@ -77,7 +77,9 @@ export function detectGroupFromTitle(
     // Member Korean/stage name boost if 2+ members of the group appear in title
     let memberHits = 0;
     for (const m of group.members) {
-      if (containsKeyword(haystack, m.stageName) || containsKeyword(haystack, m.koreanName)) {
+      const stageHit = m.stageName.length >= 2 && containsKeyword(haystack, m.stageName);
+      const krHit = m.koreanName.length >= 2 && containsKeyword(haystack, m.koreanName);
+      if (stageHit || krHit) {
         memberHits++;
       }
     }

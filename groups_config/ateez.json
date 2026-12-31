@@ -1,0 +1,18 @@
+{
+  "id": "ateez",
+  "displayName": "ATEEZ",
+  "koreanName": "에이티즈",
+  "keywords": ["ateez", "에이티즈", "アチズ"],
+  "songKeywords": ["work", "ice on my teeth", "crazy form", "bouncy", "guerrilla", "halazia", "wonderland", "lemon drop"],
+  "fancamSearchSongs": ["WORK", "Ice On My Teeth"],
+  "members": [
+    { "stageName": "HONGJOONG", "koreanName": "홍중", "birthYear": 1998, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "SEONGHWA", "koreanName": "성화", "birthYear": 1998, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "YUNHO", "koreanName": "윤호", "birthYear": 1999, "nationality": "KR", "color": "#5BC0EB" },
+    { "stageName": "YEOSANG", "koreanName": "여상", "birthYear": 1999, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "SAN", "koreanName": "산", "searchAliases": ["최산"], "birthYear": 1999, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "MINGI", "koreanName": "민기", "birthYear": 1999, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "WOOYOUNG", "koreanName": "우영", "birthYear": 1999, "nationality": "KR", "color": "#EC6CB9" },
+    { "stageName": "JONGHO", "koreanName": "종호", "birthYear": 2000, "nationality": "KR", "color": "#38BDF8" }
+  ]
+}

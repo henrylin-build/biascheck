@@ -1,8 +1,10 @@
 # BiasCheck — 開發進度與實驗紀錄 (PROGRESS)
 
-> **目前階段：** Phase 1.8 — 獨立 Web Worker 防死鎖重構完成 ＋ 27 / 51 隊建庫上線（26 隊女團 ＋ ALLDAY PROJECT）
-> **最後更新：** 2026-12-30
-> **目前支援團體（27 隊）：** `ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`、`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`
+> **目前階段：** Phase 1.8 完成 — **51 / 51 隊（350 名偶像）v1 全數建庫上線**，準備進入 Phase 2（CWS 商店上架與社群引流）
+> **最後更新：** 2026-12-31
+> **目前支援團體（51 隊，共 350 名偶像）：**
+> - 女團／混聲（31 隊）：`ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`、`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`、`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人）
+> - 男團（20 隊）：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`、`ZEROBASEONE`、`RIIZE`、`BOYNEXTDOOR`、`TWS`、`NCT WISH`、`CORTIS`、`KickFlip`、`&TEAM`、`ATEEZ`、`TREASURE`、`THE BOYZ`、`P1Harmony`、`NCT DREAM`、`NCT 127`、`EXO`
 
 ---
 
@@ -14,14 +16,14 @@
 | **Phase 0.5** | 模型量化與普通電腦效能評估 | ✅ 完成 | QDQ INT8 體積縮減 **78%**（167.8 MB → **36.3 MB Gzip**），準確率無損且可直接共用 FP32 向量庫 |
 | **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
 | **Phase 1.5** | CWS 上架清理 ＋ 獨立 Worker 防死鎖重構 | ✅ 完成 | 推論搬進獨立 `inference-worker.js`（標準 JSEP ＋ 循序載入，根治 Asyncify 死鎖與 Popup 凍結）；YouTube 隱藏播放器防呆與黑畫面降級；預設隱藏 `Unknown` 伴舞框；`npm run package` 零 CDN 審計通過（**57.82 MB** ZIP） |
-| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | 🚧 進行中 (27/51) | **Batch 1–4 完成（27 隊全過健檢＋目視審核圖確認零抓錯）**；剩餘女團（`QWER`、`RESCENE`、`SAY MY NAME`）與頂流男團前 5 隊設定檔已就緒 |
+| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；離線 CWS ZIP 總計僅 **58.47 MB** |
 | **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | ⬜ 待開始 | Chrome Web Store 上架、2–4 FPS 綜藝名牌模式、Screen Time 鏡頭秒數統計腳本 |
 
 ---
 
 ## 2. 51 隊建庫進度追蹤
 
-### 已完成上線（27 / 51 隊 — 全數通過健檢與人工縮圖審核）
+### 已完成上線（51 / 51 隊，350 名偶像 — 全數通過人工縮圖審核零抓錯）
 
 | 批次 | 團體 | 人數 | 最高成員間相似度 | 單模型向量大小 |
 | --- | --- | --- | --- | --- |
@@ -52,13 +54,32 @@
 | | `Kep1er` | 6 | `0.430` | 28.3 KB |
 | | `UNIS` | 8 | `0.419` | 37.7 KB |
 | | `NiziU` | 9 | `0.486` | 42.4 KB |
+| **Batch 5（女團收尾）** | `QWER` | 4 | `0.405` | 18.9 KB |
+| | `RESCENE` | 5 | `0.512` | 23.5 KB |
+| | `SAY MY NAME` | 8 | `0.490` | 37.7 KB |
+| | `tripleS`（S1–S24 完整體） | 24 | `0.552` | 112.8 KB |
+| **Batch 6（男團頂流）** | `Stray Kids` | 8 | `0.484` | 37.7 KB |
+| | `ENHYPEN` | 7 | `0.489` | 33.0 KB |
+| | `TXT` | 5 | `0.461` | 23.6 KB |
+| | `SEVENTEEN` | 13 | `0.480` | 61.2 KB |
+| | `BTS` | 7 | `0.459` | 33.0 KB |
+| **Batch 7（五代男團）** | `ZEROBASEONE`（9 人完整體） | 9 | `0.527` | 42.4 KB |
+| | `RIIZE` | 6 | `0.494` | 28.3 KB |
+| | `BOYNEXTDOOR` | 6 | `0.556` | 28.3 KB |
+| | `TWS` | 6 | `0.448` | 28.3 KB |
+| | `NCT WISH` | 6 | `0.494` | 28.3 KB |
+| | `CORTIS` | 5 | `0.467` | 23.6 KB |
+| | `KickFlip` | 7 | `0.602` | 33.0 KB |
+| | `&TEAM` | 9 | `0.534` | 42.4 KB |
+| **Batch 8（三／四代與分隊）** | `ATEEZ` | 8 | `0.499` | 37.6 KB |
+| | `TREASURE` | 10 | `0.591` | 47.1 KB |
+| | `THE BOYZ`（9 人現役） | 9 | `0.512` | 42.5 KB |
+| | `P1Harmony` | 6 | `0.580` | 28.3 KB |
+| | `NCT DREAM`（7DREAM） | 7 | `0.412` | 33.0 KB |
+| | `NCT 127`（8 人含 MARK） | 8 | `0.402` | 37.7 KB |
+| | `EXO`（9 人完整體） | 9 | `0.293` | 42.3 KB |
 
-### 待建庫清單（24 隊）
-- **Batch 5（剩餘女團 4 隊 — 前 3 隊 `groups_config/*.json` 已就緒）**：`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人特輯）
-- **Batch 6（男團頂流 5 隊 — `groups_config/*.json` 已就緒）**：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`
-- **Batch 7–8（男團其餘 15 隊）**：
-  - 五代大勢 8 隊：`ZEROBASEONE`、`RIIZE`、`BOYNEXTDOOR`、`TWS`、`NCT WISH`、`CORTIS`、`KickFlip`、`&TEAM`
-  - 三／四代與分隊 7 隊：`ATEEZ`、`TREASURE`、`THE BOYZ`、`P1Harmony`、`NCT DREAM`、`NCT 127`、`EXO`
+> ✅ **v1 滿編達陣**：51 隊（30 女團 ＋ 1 混聲 ＋ 20 男團）共 350 名偶像全數建庫完成！
 
 ---
 
@@ -74,7 +95,7 @@
 | `sc_mbf` (FP32 Lite) | 15.4 MB | 14.3 MB | 149/150 | 85.9% | — | +0.133 | 20 ms / 36 ms |
 
 ### Chrome Web Store 離線打包狀態（`npm --prefix extension run package`）
-- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**57.82 MB**，80 個檔案，含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + 27 團雙向量庫）
+- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**58.47 MB**，128 個檔案，含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + **51 團 350 人雙向量庫**）
 - **實機驗收**：已在真實 YouTube TUIDE 遠景多人舞台（含戴帽伴舞）驗證，6/6 可見成員精準框出，兩名伴舞完美擋在門檻外未搶佔空缺團員名額。
 
 ---

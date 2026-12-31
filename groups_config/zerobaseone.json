@@ -1,0 +1,19 @@
+{
+  "id": "zerobaseone",
+  "displayName": "ZEROBASEONE",
+  "koreanName": "제로베이스원",
+  "keywords": ["zerobaseone", "zb1", "제로베이스원", "제베원"],
+  "songKeywords": ["good so bad", "in bloom", "crush", "feel the pop", "blue", "doctor doctor", "yura yura", "iconik"],
+  "fancamSearchSongs": ["GOOD SO BAD", "In Bloom"],
+  "members": [
+    { "stageName": "SUNG HANBIN", "koreanName": "성한빈", "searchAliases": ["HANBIN", "한빈"], "birthYear": 2001, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "KIM JIWOONG", "koreanName": "김지웅", "searchAliases": ["JIWOONG", "지웅"], "birthYear": 1998, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "ZHANG HAO", "koreanName": "장하오", "searchAliases": ["ZHANGHAO", "하오"], "birthYear": 2000, "nationality": "CN", "color": "#FB7185" },
+    { "stageName": "SEOK MATTHEW", "koreanName": "석매튜", "searchAliases": ["MATTHEW", "매튜"], "birthYear": 2002, "nationality": "CA/KR", "color": "#F5B041" },
+    { "stageName": "KIM TAERAE", "koreanName": "김태래", "searchAliases": ["TAERAE", "태래"], "birthYear": 2002, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "RICKY", "koreanName": "리키", "birthYear": 2004, "nationality": "CN", "color": "#EC6CB9" },
+    { "stageName": "KIM GYUVIN", "koreanName": "김규빈", "searchAliases": ["GYUVIN", "규빈"], "birthYear": 2004, "nationality": "KR", "color": "#5BC0EB" },
+    { "stageName": "PARK GUNWOOK", "koreanName": "박건욱", "searchAliases": ["GUNWOOK", "건욱"], "birthYear": 2005, "nationality": "KR", "color": "#38BDF8" },
+    { "stageName": "HAN YUJIN", "koreanName": "한유진", "searchAliases": ["YUJIN", "유진"], "birthYear": 2007, "nationality": "KR", "color": "#34D399" }
+  ]
+}

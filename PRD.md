@@ -1,8 +1,9 @@
 # BiasCheck — Product Requirements Document (PRD)
 
-> **版本：** v0.2（基於 Phase 0 演算法驗證與 Phase 1 MVP 實機實測反推定稿）
-> **最後更新：** 2026-12-30
+> **版本：** v0.3（與 Phase 1.5 獨立 Worker 防死鎖重構、v1 全離線 CWS 打包策略及 Phase 1.8 51 隊滿編現況同步定稿）
+> **最後更新：** 2026-12-31
 > **產品形態：** YouTube 原生 Chrome Extension（Manifest V3）＋ 全自動多團建庫管線
+> **⚠️ 單一真實來源規則：** 實作細節與架構定案若有衝突，**一律以 [PROGRESS.md](PROGRESS.md) 的 Decision Log 為準**；後續微調僅需維護 `PROGRESS.md`。
 
 ---
 
@@ -38,8 +39,8 @@ K-Pop 團體（特別是四、五代男女團）高度統一的妝造（臥蠶�
 ### 核心用戶旅程（Core User Flow）
 1. **觸發認人**：用戶在 YouTube 觀看 MV、打歌舞台、直拍或訪談，點選播放器右下角 BiasCheck 圖示或按 `Alt + I`。
 2. **自動暫停與鎖團**：影片自動暫停；系統依影片標題／頻道自動偵測團名（支援英／韓／日文團名、K-Pop 語境歌名與詞邊界防誤判）。
-3. **原畫質辨識與呈現**：從 `<video>` 直接抽取原畫質純淨影格（無控制列／字幕遮擋），在畫面上以成員代表色框出人臉與浮動名牌：
-   - **三段式誠實信心 UI**：高信心（`≥ 0.40`）顯示 `NAME` 實線框；中信心（`0.30–0.40`）顯示 `NAME?` 虛線框；低信心（`< 0.30`）標為 `Unknown` 淡框（過濾伴舞／主持人／嚴重側臉遮擋）。
+3. **原畫質辨識與呈現**：優先鎖定可見 `#movie_player` / Shorts `<video>` 直接抽取原畫質純淨影格（避開 YouTube 首頁隱藏預覽播放器，黑畫面或 DRM 自動降級 `captureVisibleTab`），在畫面上以成員代表色框出人臉與浮動名牌：
+   - **三段式誠實信心 UI**：高信心（`≥ 0.40`）顯示 `NAME` 實線框；中信心（`0.30–0.40`）顯示 `NAME?` 虛線框；低信心（`< 0.30`）**預設隱藏不顯示**（避免伴舞／主持人干擾畫面；僅於 Popup 的 `Advanced` → `Show Unmatched Faces` 手動開啟灰色 `Unknown` 除錯框）。
 4. **成員小卡與互動**：滑鼠移至名牌顯示成員小卡（藝名、韓文名、出生年、國籍、信心度、Top-2 候選），並支援一鍵 **`★ Set as Bias`** 收藏。
 5. **快速修正與退出**：左上角狀態條提供 **1-click 切團下拉選單**（標題未命中時秒切並重認）；按下播放、拖曳進度條、切換影片或按 `Esc` 立即清除覆蓋層，完全不干擾觀影。
 
@@ -47,44 +48,50 @@ K-Pop 團體（特別是四、五代男女團）高度統一的妝造（臥蠶�
 
 ## 4. 功能需求規劃
 
-### Phase 1（MVP — 已完成）
-- [x] **YouTube 播放器整合**：注入控制列按鈕、監聽 `Alt + I` / `Esc`、相容 YouTube SPA 切頁。
-- [x] **原畫質影格擷取與座標對齊**：優先 `<video>` 直接 `drawImage`（上限 1280px），DRM 內容自動降級 `chrome.tabs.captureVisibleTab()`；完整支援 21:9 黑邊、直拍、劇院模式與全螢幕自適應重算座標。
-- [x] **本機端側 ONNX 推論引擎**：MV3 Offscreen Document 執行 `onnxruntime-web/webgpu`（WebGPU 自動降級 WASM），含 **閒置 3 分鐘自動釋放模型與關閉 Offscreen Document（回復 0 MB RAM）**。
-- [x] **雙檔模型切換（Popup 控制面板）**：
-  - **HD 模式**：`det_10g_int8_qdq` + `w600k_r50_int8_qdq`（~46 MB 磁碟 / 36.3 MB Gzip，跨回歸期最高準確率）。
-  - **Lite 模式**：`det_500m` + `w600k_mbf`（~15.4 MB，低配純 WASM 筆電極速備援）。
-  - **進階開關**：引擎選擇（Auto / WebGPU / WASM）、Allow Duplicate Members（支援雙分割畫面 Reaction 影片）、最近一次推論耗時與引擎遙測顯示。
-- [x] **多團支援與自動化建庫工具**：`scripts/add_group.py` 支援 2 分鐘一團全自動抓取跨節目 4K 個人直拍、自清庫質心建立、成員相似矩陣健檢與 5 秒審核縮圖產出（目前已內建 **ILLIT / TUIDE / IVE** 共 3 團）。
+### Phase 1 / 1.5 / 1.8（MVP、防死鎖重構與 51 隊 v1 滿編 — 已完成）
+- [x] **YouTube 播放器整合**：注入控制列按鈕、監聽 `Alt + I` / `Esc`、相容 YouTube SPA 切頁，並預設隱藏 `Unknown` 伴舞框。
+- [x] **原畫質影格擷取與座標對齊**：優先鎖定可見 `#movie_player` / Shorts `<video>` 直接 `drawImage`（上限 1280px），黑畫面或 DRM 內容自動降級 `chrome.tabs.captureVisibleTab()`；完整支援 21:9 黑邊、直拍、劇院模式與全螢幕自適應重算座標。
+- [x] **獨立 Web Worker 推論引擎（防死鎖架構）**：Offscreen Document 僅作輕量轉發代理，所有推論與 `OffscreenCanvas` 影像對齊全數跑在獨立 **`inference-worker.js`**，使用標準 **`onnxruntime-web`（JSEP，本地 `ort/` 無外部 CDN）** 搭配**嚴格循序模型載入**與 20 秒超時保護（嚴禁改回 `onnxruntime-web/webgpu` Asyncify 或在 Offscreen 主執行緒 `Promise.all` 並發載入，避免 Emscripten 死鎖與 Popup 凍結）。
+  - **Auto 模式引擎分流**：INT8 量化 HD 模型走 **WASM SIMD**（避開 WebGPU QDQ 編譯卡頓）；FP32 Lite 模型優先 **WebGPU** 並自動降級 WASM。
+  - **記憶體自動歸零**：閒置 3 分鐘自動釋放模型與關閉 Offscreen Document（回復 0 MB RAM）。
+- [x] **對外友善 Popup 控制面板**：
+  - **HD (Best Accuracy)**：`det_10g_int8_qdq` + `w600k_r50_int8_qdq`（~46 MB 磁碟 / 36.3 MB Gzip，跨回歸期最高準確率）。
+  - **Lite (Ultra Fast)**：`det_500m` + `w600k_mbf`（~15.4 MB，低配純 WASM 筆電極速備援）。
+  - **Reaction Video Mode**：允許同畫面重複配對同一成員（支援雙分割畫面 Reaction 影片）。
+  - **Advanced 折疊選單**：Acceleration（Auto / WebGPU / WASM）、Show Unmatched Faces（預設關閉）、最近一次推論耗時與引擎遙測顯示。
+- [x] **v1 全離線 Chrome Web Store 打包策略（已定案）**：Chrome Web Store ZIP 上限為 2 GB，v1 明確採 **100% 離線全內建 ZIP**（內建本地 ORT JSEP WASM/MJS ＋ HD/Lite 雙模型 ＋ 51 團雙向量庫，總體積僅 **58.47 MB**），`npm run package` 靜態稽核確保零外部 CDN 連結，徹底避開 CWS「Remotely Hosted Code」自動退件地雷，並可直接主打「100% 離線、零資料上傳」。
+- [x] **51 隊主力團庫建置與自動化管線**：`scripts/add_group.py`（720p 雙線並行抓取 ＋ 解析度自適應人臉門檻 ＋ 短名/子字串詞邊界防誤擋）已完成第一版全數 **51 隊（30 女團 ＋ 1 混聲 `ALLDAY PROJECT` ＋ 20 男團，共 350 名偶像，含 24 人 `tripleS`）** 建庫並逐一通過人工縮圖審核零抓錯。
 
-### Phase 2（規模化與留存升級 — 規劃中）
-- [ ] **遠端團單與按需下載（Chrome Web Store 上架前置）**：
-  - 將模型檔移出安裝包，改由靜態 CDN（Cloudflare R2 / GitHub Releases）按需下載並永久快取於 `Cache API / IndexedDB`，插件本體壓至 `< 2 MB`。
-  - `groups.json` 與各團 ~25 KB 向量檔改為遠端同步（每日檢查更新），新增團體免重新送審 Chrome 商店。
-- [ ] **主力團庫擴充**：首批擴充至四、五代高流量 10–15 團（總向量 `< 500 KB`）。
-- [ ] **跨團合作舞台合併**：標題同時命中兩團時，動態合併兩團質心做單次閉集比對。
+### Phase 2（商店上架、留存升級與未來選配 — 規劃中）
+- [ ] **Chrome Web Store v1 正式上架**：使用已通過零 CDN 稽核的全離線 ZIP（58.47 MB）送審上架，準備商店截圖、宣傳文與隱私權政策頁。
+- [ ] **新團／回歸擴充與跨團合作舞台合併**：持續新增 51 隊以外的新出道／回歸團；標題同時命中兩團時動態合併兩團質心做單次閉集比對。
 - [ ] **低頻 Live 名牌模式（Beta，2–4 FPS）**：專為團體訪談／綜藝設計，採「輕量追蹤＋每秒辨識＋多幀投票＋超時自動熔斷降頻」，確保 8GB 普通筆電絕不卡死。
 - [ ] **社群內容引流引擎（Screen Time 統計）**：離線 CLI 批次跑新歌 MV / 打歌舞台的精準鏡頭秒數分配圖，用於 Threads / X / Reels 自然導流。
+- [ ] **（未來選配 — Optional Slim Build）遠端團庫與按需模型下載**：v1 維持全離線 ZIP 不拆檔；僅當未來擴充至數百團或引入更大模型時，才視需要啟用 `inference.worker.ts` 預留的 `VITE_MODEL_CDN_BASE` + `Cache API` 按需下載與遠端 `groups.json` 同步（且不得遠端載入任何 `.js` / `.wasm` 程式碼）。
 
 ---
 
 ## 5. 技術架構與演算法規格
 
-### 5.1 MV3 三層隔離架構
+### 5.1 MV3 四層隔離架構（含獨立推論 Worker）
 ```
 YouTube 頁面 (Content Script, IIFE)
-  ├─ 暫停影片、抓標題鎖團、直接 drawImage(<video>) 抽幀（DRM 降級 visibleTab）
-  ├─ 疊加黑邊感知覆蓋層、成員名牌、Hover 小卡、1-click 切團條
-  ↓ chrome.runtime.sendMessage
+  ├─ 暫停影片、鎖定可見 #movie_player / Shorts 抽幀（黑畫面/DRM 降級 visibleTab）
+  ├─ 疊加黑邊感知覆蓋層、成員名牌（預設隱藏 Unknown 框）、Hover 小卡、1-click 切團條
+  ↓ chrome.runtime.sendMessage（附 20 秒超時保護）
 調度中樞 (Background Service Worker, ESM)
-  ├─ 管理 Offscreen Document 生命週期（懶建立 + 閒置關閉）
+  ├─ 管理 Offscreen Document 生命週期（懶建立 + 閒置 3 分鐘關閉）
   ├─ 處理 Alt+I 快捷鍵、captureVisibleTab 備援、儲存遙測
   ↓ chrome.runtime.sendMessage
-推論引擎 (Offscreen Document, onnxruntime-web/webgpu)
+輕量轉發層 (Offscreen Document, offscreen.ts)
+  ├─ 解析 chrome.runtime.getURL 本地模型/WASM/向量路徑，轉送給獨立 Worker
+  ↓ Worker.postMessage（不阻塞擴充主執行緒與 Popup UI）
+推論引擎 (Dedicated Web Worker: inference-worker.js, 標準 onnxruntime-web JSEP)
+  ├─ 嚴格循序初始化 det → rec Session + 序列任務佇列（防 Asyncify 死鎖）
+  ├─ Auto 引擎分流：INT8 HD 走 WASM SIMD；FP32 Lite 優先 WebGPU（自動降級 WASM）
   ├─ SCRFD (640×640) 人臉偵測與 5 點關鍵點解碼 + NMS
-  ├─ 5 點 Umeyama 仿射變換（Canvas 2D 硬體加速對齊至 112×112）
-  ├─ ArcFace 512 維 L2 特徵提取（支援 WebGPU / WASM 自動降級）
-  └─ 單一清庫質心餘弦比對 + 帶 Dummy 門檻欄位之匈牙利 1-to-1 配對
+  ├─ 5 點 Umeyama 仿射變換（OffscreenCanvas 硬體加速對齊至 112×112）
+  └─ ArcFace 512 維 L2 提取 + 單一清庫質心比對 + Dummy 欄位匈牙利 1-to-1 配對
 ```
 
 ### 5.2 關鍵演算法定案（經 Phase 0 實證）

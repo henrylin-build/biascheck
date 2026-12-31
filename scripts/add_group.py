@@ -119,14 +119,23 @@ def score_fancam_candidate(
     if not any(g.lower() in title_l for g in group_names):
         return -50.0
 
-    # Must mention target member (EN or KR)
-    if not any(m.lower() in title_l for m in member_names):
+    # Must mention target member (EN or KR); use word-boundary for short ASCII names (e.g. K, Q, V, JO, SAN)
+    def _matches_name(name: str, text: str) -> bool:
+        n_l = name.lower()
+        if n_l.isascii() and len(n_l) <= 3:
+            return re.search(rf"(?<![a-z0-9]){re.escape(n_l)}(?![a-z0-9])", text) is not None
+        return n_l in text
+
+    if not any(_matches_name(m, title_l) for m in member_names):
         return -50.0
 
     # Reject if another member's name is also in title (duo fancam / unit)
     for om in other_member_names:
         om_l = om.lower()
-        if len(om_l) >= 2 and om_l not in [x.lower() for x in member_names]:
+        # Skip if other member's short name is a substring of target member's own name (e.g. 린 inside 혜린/설린)
+        if any(om_l in mn.lower() for mn in member_names):
+            continue
+        if len(om_l) >= 2:
             # Use word boundary for short ascii names
             if om_l.isascii() and len(om_l) <= 4:
                 if re.search(rf"\b{re.escape(om_l)}\b", title_l):

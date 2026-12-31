@@ -1,0 +1,16 @@
+{
+  "id": "tws",
+  "displayName": "TWS",
+  "koreanName": "투어스",
+  "keywords": ["tws", "투어스", "トゥアス"],
+  "songKeywords": ["plot twist", "첫 만남은 계획대로 되지 않아", "if i'm s", "내가 s면 넌 나의 n이 되어줘", "last festival", "countdown"],
+  "fancamSearchSongs": ["첫 만남은 계획대로 되지 않아", "내가 S면 넌 나의 N이 되어줘"],
+  "members": [
+    { "stageName": "SHINYU", "koreanName": "신유", "birthYear": 2003, "nationality": "KR", "color": "#4F8EF7" },
+    { "stageName": "DOHOON", "koreanName": "도훈", "birthYear": 2005, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "YOUNGJAE", "koreanName": "영재", "birthYear": 2005, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "HANJIN", "koreanName": "한진", "birthYear": 2006, "nationality": "CN", "color": "#EC6CB9" },
+    { "stageName": "JIHOON", "koreanName": "지훈", "birthYear": 2006, "nationality": "KR", "color": "#F5B041" },
+    { "stageName": "KYUNGMIN", "koreanName": "경민", "birthYear": 2007, "nationality": "KR", "color": "#5BC0EB" }
+  ]
+}

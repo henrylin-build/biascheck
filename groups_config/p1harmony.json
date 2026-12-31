@@ -1,0 +1,16 @@
+{
+  "id": "p1harmony",
+  "displayName": "P1Harmony",
+  "koreanName": "피원하모니",
+  "keywords": ["p1harmony", "p1h", "피원하모니"],
+  "songKeywords": ["sad song", "killin' it", "back down", "jump", "duh!", "do it like this", "scared"],
+  "fancamSearchSongs": ["SAD SONG", "Killin It"],
+  "members": [
+    { "stageName": "KEEHO", "koreanName": "기호", "birthYear": 2001, "nationality": "CA/KR", "color": "#4F8EF7" },
+    { "stageName": "THEO", "koreanName": "테오", "birthYear": 2001, "nationality": "KR", "color": "#A78BFA" },
+    { "stageName": "JIUNG", "koreanName": "지웅", "birthYear": 2001, "nationality": "KR", "color": "#2ECC71" },
+    { "stageName": "INTAK", "koreanName": "인탁", "birthYear": 2003, "nationality": "KR", "color": "#FB7185" },
+    { "stageName": "SOUL", "koreanName": "소울", "birthYear": 2005, "nationality": "JP", "color": "#5BC0EB" },
+    { "stageName": "JONGSEOB", "koreanName": "종섭", "birthYear": 2005, "nationality": "KR", "color": "#F5B041" }
+  ]
+}

@@ -4,7 +4,7 @@
   "koreanName": "세븐틴",
   "keywords": ["seventeen", "svt", "세븐틴", "セブンティーン"],
   "songKeywords": ["love money fame", "maestro", "god of music", "super", "손오공", "thunder", "hot", "very nice"],
-  "fancamSearchSongs": ["MAESTRO", "LOVE MONEY FAME"],
+  "fancamSearchSongs": ["손오공", "음악의 신"],
   "members": [
     { "stageName": "S.COUPS", "koreanName": "에스쿱스", "searchAliases": ["SCOUPS"], "birthYear": 1995, "nationality": "KR", "color": "#FB7185" },
     { "stageName": "JEONGHAN", "koreanName": "정한", "birthYear": 1995, "nationality": "KR", "color": "#E2E8F0" },

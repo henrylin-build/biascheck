@@ -1792,6 +1792,1968 @@
           "color": "#4F8EF7"
         }
       ]
+    },
+    {
+      "id": "stray_kids",
+      "displayName": "Stray Kids",
+      "koreanName": "스트레이 키즈",
+      "keywords": [
+        "stray kids",
+        "straykids",
+        "skz",
+        "스트레이 키즈",
+        "스트레이키즈",
+        "스키즈"
+      ],
+      "songKeywords": [
+        "chk chk boom",
+        "walkin on water",
+        "lalalala",
+        "s-class",
+        "maniac",
+        "god's menu",
+        "back door",
+        "ceremony"
+      ],
+      "galleries": {
+        "hd": "galleries/stray_kids_r50.json",
+        "lite": "galleries/stray_kids_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "BANG CHAN",
+          "koreanName": "방찬",
+          "birthYear": 1997,
+          "nationality": "AU/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "LEE KNOW",
+          "koreanName": "리노",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "CHANGBIN",
+          "koreanName": "창빈",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "HYUNJIN",
+          "koreanName": "현진",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "HAN",
+          "koreanName": "한",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "FELIX",
+          "koreanName": "필릭스",
+          "birthYear": 2000,
+          "nationality": "AU/KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "SEUNGMIN",
+          "koreanName": "승민",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "I.N",
+          "koreanName": "아이엔",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        }
+      ]
+    },
+    {
+      "id": "enhypen",
+      "displayName": "ENHYPEN",
+      "koreanName": "엔하이픈",
+      "keywords": [
+        "enhypen",
+        "엔하이픈",
+        "エンハイプン"
+      ],
+      "songKeywords": [
+        "xo",
+        "no doubt",
+        "brought the heat back",
+        "sweet venom",
+        "bite me",
+        "bad desire",
+        "drunk-dazed",
+        "fever"
+      ],
+      "galleries": {
+        "hd": "galleries/enhypen_r50.json",
+        "lite": "galleries/enhypen_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "JUNGWON",
+          "koreanName": "정원",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "HEESEUNG",
+          "koreanName": "희승",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JAY",
+          "koreanName": "제이",
+          "birthYear": 2002,
+          "nationality": "US/KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "JAKE",
+          "koreanName": "제이크",
+          "birthYear": 2002,
+          "nationality": "AU/KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "SUNGHOON",
+          "koreanName": "성훈",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "SUNOO",
+          "koreanName": "선우",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "NI-KI",
+          "koreanName": "니키",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        }
+      ]
+    },
+    {
+      "id": "txt",
+      "displayName": "TXT",
+      "koreanName": "투모로우바이투게더",
+      "keywords": [
+        "tomorrow x together",
+        "txt",
+        "투모로우바이투게더",
+        "투바투"
+      ],
+      "songKeywords": [
+        "over the moon",
+        "deja vu",
+        "chasing that feeling",
+        "sugar rush ride",
+        "love language",
+        "beautiful strangers",
+        "0x1=lovesong"
+      ],
+      "galleries": {
+        "hd": "galleries/txt_r50.json",
+        "lite": "galleries/txt_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SOOBIN",
+          "koreanName": "수빈",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "YEONJUN",
+          "koreanName": "연준",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "BEOMGYU",
+          "koreanName": "범규",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "TAEHYUN",
+          "koreanName": "태현",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "HUENINGKAI",
+          "koreanName": "휴닝카이",
+          "birthYear": 2002,
+          "nationality": "US/KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "bts",
+      "displayName": "BTS",
+      "koreanName": "방탄소년단",
+      "keywords": [
+        "bts",
+        "방탄소년단",
+        "bangtan"
+      ],
+      "songKeywords": [
+        "yet to come",
+        "butter",
+        "dynamite",
+        "permission to dance",
+        "boy with luv",
+        "fake love",
+        "dna",
+        "run bts"
+      ],
+      "galleries": {
+        "hd": "galleries/bts_r50.json",
+        "lite": "galleries/bts_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "RM",
+          "koreanName": "알엠",
+          "birthYear": 1994,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "JIN",
+          "koreanName": "진",
+          "birthYear": 1992,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "SUGA",
+          "koreanName": "슈가",
+          "birthYear": 1993,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "J-HOPE",
+          "koreanName": "제이홉",
+          "birthYear": 1994,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "JIMIN",
+          "koreanName": "지민",
+          "birthYear": 1995,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "V",
+          "koreanName": "뷔",
+          "birthYear": 1995,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JUNGKOOK",
+          "koreanName": "정국",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "boynextdoor",
+      "displayName": "BOYNEXTDOOR",
+      "koreanName": "보이넥스트도어",
+      "keywords": [
+        "boynextdoor",
+        "bnd",
+        "보이넥스트도어",
+        "보넥도"
+      ],
+      "songKeywords": [
+        "nice guy",
+        "earth wind & fire",
+        "if i say i love you",
+        "오늘만 i love you",
+        "one and only",
+        "but sometimes",
+        "i feel good"
+      ],
+      "galleries": {
+        "hd": "galleries/boynextdoor_r50.json",
+        "lite": "galleries/boynextdoor_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SUNGHO",
+          "koreanName": "성호",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "RIWOO",
+          "koreanName": "리우",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "JAEHYUN",
+          "koreanName": "명재현",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "TAESAN",
+          "koreanName": "태산",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "LEEHAN",
+          "koreanName": "이한",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "WOONHAK",
+          "koreanName": "운학",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        }
+      ]
+    },
+    {
+      "id": "tws",
+      "displayName": "TWS",
+      "koreanName": "투어스",
+      "keywords": [
+        "tws",
+        "투어스",
+        "トゥアス"
+      ],
+      "songKeywords": [
+        "plot twist",
+        "첫 만남은 계획대로 되지 않아",
+        "if i'm s",
+        "내가 s면 넌 나의 n이 되어줘",
+        "last festival",
+        "countdown"
+      ],
+      "galleries": {
+        "hd": "galleries/tws_r50.json",
+        "lite": "galleries/tws_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SHINYU",
+          "koreanName": "신유",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "DOHOON",
+          "koreanName": "도훈",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "YOUNGJAE",
+          "koreanName": "영재",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "HANJIN",
+          "koreanName": "한진",
+          "birthYear": 2006,
+          "nationality": "CN",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "JIHOON",
+          "koreanName": "지훈",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "KYUNGMIN",
+          "koreanName": "경민",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "zerobaseone",
+      "displayName": "ZEROBASEONE",
+      "koreanName": "제로베이스원",
+      "keywords": [
+        "zerobaseone",
+        "zb1",
+        "제로베이스원",
+        "제베원"
+      ],
+      "songKeywords": [
+        "good so bad",
+        "in bloom",
+        "crush",
+        "feel the pop",
+        "blue",
+        "doctor doctor",
+        "yura yura",
+        "iconik"
+      ],
+      "galleries": {
+        "hd": "galleries/zerobaseone_r50.json",
+        "lite": "galleries/zerobaseone_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SUNG HANBIN",
+          "koreanName": "성한빈",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "KIM JIWOONG",
+          "koreanName": "김지웅",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "ZHANG HAO",
+          "koreanName": "장하오",
+          "birthYear": 2000,
+          "nationality": "CN",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "SEOK MATTHEW",
+          "koreanName": "석매튜",
+          "birthYear": 2002,
+          "nationality": "CA/KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "KIM TAERAE",
+          "koreanName": "김태래",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "RICKY",
+          "koreanName": "리키",
+          "birthYear": 2004,
+          "nationality": "CN",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "KIM GYUVIN",
+          "koreanName": "김규빈",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "PARK GUNWOOK",
+          "koreanName": "박건욱",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "HAN YUJIN",
+          "koreanName": "한유진",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#34D399"
+        }
+      ]
+    },
+    {
+      "id": "riize",
+      "displayName": "RIIZE",
+      "koreanName": "라이즈",
+      "keywords": [
+        "riize",
+        "라이즈",
+        "ライズ"
+      ],
+      "songKeywords": [
+        "boom boom bass",
+        "impossible",
+        "get a guitar",
+        "love 119",
+        "siren",
+        "talk saxy",
+        "fly up",
+        "bag bad back"
+      ],
+      "galleries": {
+        "hd": "galleries/riize_r50.json",
+        "lite": "galleries/riize_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SHOTARO",
+          "koreanName": "쇼타로",
+          "birthYear": 2000,
+          "nationality": "JP",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "EUNSEOK",
+          "koreanName": "은석",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "SUNGCHAN",
+          "koreanName": "성찬",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "WONBIN",
+          "koreanName": "원빈",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "SOHEE",
+          "koreanName": "소희",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "ANTON",
+          "koreanName": "앤톤",
+          "birthYear": 2004,
+          "nationality": "US/KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "seventeen",
+      "displayName": "SEVENTEEN",
+      "koreanName": "세븐틴",
+      "keywords": [
+        "seventeen",
+        "svt",
+        "세븐틴",
+        "セブンティーン"
+      ],
+      "songKeywords": [
+        "love money fame",
+        "maestro",
+        "god of music",
+        "super",
+        "손오공",
+        "thunder",
+        "hot",
+        "very nice"
+      ],
+      "galleries": {
+        "hd": "galleries/seventeen_r50.json",
+        "lite": "galleries/seventeen_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "S.COUPS",
+          "koreanName": "에스쿱스",
+          "birthYear": 1995,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JEONGHAN",
+          "koreanName": "정한",
+          "birthYear": 1995,
+          "nationality": "KR",
+          "color": "#E2E8F0"
+        },
+        {
+          "stageName": "JOSHUA",
+          "koreanName": "조슈아",
+          "birthYear": 1995,
+          "nationality": "US/KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "JUN",
+          "koreanName": "준",
+          "birthYear": 1996,
+          "nationality": "CN",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "HOSHI",
+          "koreanName": "호시",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "WONWOO",
+          "koreanName": "원우",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "WOOZI",
+          "koreanName": "우지",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "THE 8",
+          "koreanName": "디에잇",
+          "birthYear": 1997,
+          "nationality": "CN",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "MINGYU",
+          "koreanName": "민규",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "DK",
+          "koreanName": "도겸",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#FBBF24"
+        },
+        {
+          "stageName": "SEUNGKWAN",
+          "koreanName": "승관",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#F472B6"
+        },
+        {
+          "stageName": "VERNON",
+          "koreanName": "버논",
+          "birthYear": 1998,
+          "nationality": "US/KR",
+          "color": "#818CF8"
+        },
+        {
+          "stageName": "DINO",
+          "koreanName": "디노",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#34D399"
+        }
+      ]
+    },
+    {
+      "id": "nct_wish",
+      "displayName": "NCT WISH",
+      "koreanName": "엔시티 위시",
+      "keywords": [
+        "nct wish",
+        "nctwish",
+        "엔시티 위시",
+        "엔시티위시"
+      ],
+      "songKeywords": [
+        "steady",
+        "songbird",
+        "wish",
+        "dunk shot",
+        "poppop",
+        "hands up",
+        "color"
+      ],
+      "galleries": {
+        "hd": "galleries/nct_wish_r50.json",
+        "lite": "galleries/nct_wish_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SION",
+          "koreanName": "시온",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "RIKU",
+          "koreanName": "리쿠",
+          "birthYear": 2003,
+          "nationality": "JP",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "YUSHI",
+          "koreanName": "유우시",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "JAEHEE",
+          "koreanName": "재희",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "RYO",
+          "koreanName": "료",
+          "birthYear": 2007,
+          "nationality": "JP",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "SAKUYA",
+          "koreanName": "사쿠야",
+          "birthYear": 2007,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        }
+      ]
+    },
+    {
+      "id": "cortis",
+      "displayName": "CORTIS",
+      "koreanName": "코르티스",
+      "keywords": [
+        "cortis",
+        "코르티스",
+        "コルティス"
+      ],
+      "songKeywords": [
+        "what you want",
+        "fashion",
+        "joyride",
+        "redred",
+        "color outside the lines"
+      ],
+      "galleries": {
+        "hd": "galleries/cortis_r50.json",
+        "lite": "galleries/cortis_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "MARTIN",
+          "koreanName": "마틴",
+          "birthYear": 2008,
+          "nationality": "CA/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "JAMES",
+          "koreanName": "제임스",
+          "birthYear": 2005,
+          "nationality": "HK/CN",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JUHOON",
+          "koreanName": "주훈",
+          "birthYear": 2008,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "SEONGHYEON",
+          "koreanName": "성현",
+          "birthYear": 2009,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "KEONHO",
+          "koreanName": "건호",
+          "birthYear": 2009,
+          "nationality": "KR",
+          "color": "#FB7185"
+        }
+      ]
+    },
+    {
+      "id": "kickflip",
+      "displayName": "KickFlip",
+      "koreanName": "킥플립",
+      "keywords": [
+        "kickflip",
+        "킥플립",
+        "キックフリップ"
+      ],
+      "songKeywords": [
+        "mama said",
+        "umm great",
+        "warriors",
+        "freeze",
+        "twenty",
+        "kick off the wall"
+      ],
+      "galleries": {
+        "hd": "galleries/kickflip_r50.json",
+        "lite": "galleries/kickflip_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "KYEHOON",
+          "koreanName": "계훈",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "AMARU",
+          "koreanName": "아마루",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "DONGHWA",
+          "koreanName": "동화",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JUWANG",
+          "koreanName": "주왕",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "MINJE",
+          "koreanName": "민제",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "KEIJU",
+          "koreanName": "케이주",
+          "birthYear": 2006,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "DONGHYEON",
+          "koreanName": "동현",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "andteam",
+      "displayName": "&TEAM",
+      "koreanName": "앤팀",
+      "keywords": [
+        "&team",
+        "andteam",
+        "앤팀",
+        "エンティーム"
+      ],
+      "songKeywords": [
+        "firework",
+        "war cry",
+        "samidare",
+        "aoarashi",
+        "deer hunter",
+        "yukiakari",
+        "under the skin",
+        "go in blind"
+      ],
+      "galleries": {
+        "hd": "galleries/andteam_r50.json",
+        "lite": "galleries/andteam_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "K",
+          "koreanName": "케이",
+          "birthYear": 1997,
+          "nationality": "JP",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "FUMA",
+          "koreanName": "후마",
+          "birthYear": 1998,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "NICHOLAS",
+          "koreanName": "니콜라스",
+          "birthYear": 2002,
+          "nationality": "TW",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "EJ",
+          "koreanName": "의주",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "YUMA",
+          "koreanName": "유마",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "JO",
+          "koreanName": "조",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "HARUA",
+          "koreanName": "하루아",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "TAKI",
+          "koreanName": "타키",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "MAKI",
+          "koreanName": "마키",
+          "birthYear": 2006,
+          "nationality": "JP/DE",
+          "color": "#34D399"
+        }
+      ]
+    },
+    {
+      "id": "ateez",
+      "displayName": "ATEEZ",
+      "koreanName": "에이티즈",
+      "keywords": [
+        "ateez",
+        "에이티즈",
+        "アチズ"
+      ],
+      "songKeywords": [
+        "work",
+        "ice on my teeth",
+        "crazy form",
+        "bouncy",
+        "guerrilla",
+        "halazia",
+        "wonderland",
+        "lemon drop"
+      ],
+      "galleries": {
+        "hd": "galleries/ateez_r50.json",
+        "lite": "galleries/ateez_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "HONGJOONG",
+          "koreanName": "홍중",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "SEONGHWA",
+          "koreanName": "성화",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "YUNHO",
+          "koreanName": "윤호",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "YEOSANG",
+          "koreanName": "여상",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "SAN",
+          "koreanName": "산",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "MINGI",
+          "koreanName": "민기",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "WOOYOUNG",
+          "koreanName": "우영",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "JONGHO",
+          "koreanName": "종호",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        }
+      ]
+    },
+    {
+      "id": "the_boyz",
+      "displayName": "THE BOYZ",
+      "koreanName": "더보이즈",
+      "keywords": [
+        "the boyz",
+        "theboyz",
+        "tbz",
+        "더보이즈"
+      ],
+      "songKeywords": [
+        "trigger",
+        "watch it",
+        "nectar",
+        "roar",
+        "maverick",
+        "thrill ride",
+        "the stealer",
+        "vvvv"
+      ],
+      "galleries": {
+        "hd": "galleries/the_boyz_r50.json",
+        "lite": "galleries/the_boyz_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SANGYEON",
+          "koreanName": "상연",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "JACOB",
+          "koreanName": "제이콥",
+          "birthYear": 1997,
+          "nationality": "CA/KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "YOUNGHOON",
+          "koreanName": "영훈",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "HYUNJAE",
+          "koreanName": "현재",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JUYEON",
+          "koreanName": "주연",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "KEVIN",
+          "koreanName": "케빈",
+          "birthYear": 1998,
+          "nationality": "CA/KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "Q",
+          "koreanName": "큐",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "SUNWOO",
+          "koreanName": "선우",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "ERIC",
+          "koreanName": "에릭",
+          "birthYear": 2000,
+          "nationality": "US/KR",
+          "color": "#34D399"
+        }
+      ]
+    },
+    {
+      "id": "p1harmony",
+      "displayName": "P1Harmony",
+      "koreanName": "피원하모니",
+      "keywords": [
+        "p1harmony",
+        "p1h",
+        "피원하모니"
+      ],
+      "songKeywords": [
+        "sad song",
+        "killin' it",
+        "back down",
+        "jump",
+        "duh!",
+        "do it like this",
+        "scared"
+      ],
+      "galleries": {
+        "hd": "galleries/p1harmony_r50.json",
+        "lite": "galleries/p1harmony_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "KEEHO",
+          "koreanName": "기호",
+          "birthYear": 2001,
+          "nationality": "CA/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "THEO",
+          "koreanName": "테오",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JIUNG",
+          "koreanName": "지웅",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "INTAK",
+          "koreanName": "인탁",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "SOUL",
+          "koreanName": "소울",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "JONGSEOB",
+          "koreanName": "종섭",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#F5B041"
+        }
+      ]
+    },
+    {
+      "id": "treasure",
+      "displayName": "TREASURE",
+      "koreanName": "트레저",
+      "keywords": [
+        "treasure",
+        "트레저",
+        "トレジャー"
+      ],
+      "songKeywords": [
+        "king kong",
+        "bona bona",
+        "jikjin",
+        "hello",
+        "darari",
+        "last night",
+        "yellow",
+        "if i"
+      ],
+      "galleries": {
+        "hd": "galleries/treasure_r50.json",
+        "lite": "galleries/treasure_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "CHOI HYUNSUK",
+          "koreanName": "최현석",
+          "birthYear": 1999,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "JIHOON",
+          "koreanName": "지훈",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "YOSHI",
+          "koreanName": "요시",
+          "birthYear": 2000,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JUNKYU",
+          "koreanName": "준규",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "YOON JAEHYUK",
+          "koreanName": "윤재혁",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "ASAHI",
+          "koreanName": "아사히",
+          "birthYear": 2001,
+          "nationality": "JP",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "DOYOUNG",
+          "koreanName": "도영",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "HARUTO",
+          "koreanName": "하루토",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "PARK JEONGWOO",
+          "koreanName": "박정우",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#34D399"
+        },
+        {
+          "stageName": "SO JUNGHWAN",
+          "koreanName": "소정환",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#FBBF24"
+        }
+      ]
+    },
+    {
+      "id": "nct_dream",
+      "displayName": "NCT DREAM",
+      "koreanName": "엔시티 드림",
+      "keywords": [
+        "nct dream",
+        "nctdream",
+        "엔시티 드림",
+        "엔시티드림"
+      ],
+      "songKeywords": [
+        "smoothie",
+        "istj",
+        "when i'm with you",
+        "candy",
+        "glitch mode",
+        "hot sauce",
+        "hello future",
+        "bttf"
+      ],
+      "galleries": {
+        "hd": "galleries/nct_dream_r50.json",
+        "lite": "galleries/nct_dream_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "MARK",
+          "koreanName": "마크",
+          "birthYear": 1999,
+          "nationality": "CA/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "RENJUN",
+          "koreanName": "런쥔",
+          "birthYear": 2000,
+          "nationality": "CN",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "JENO",
+          "koreanName": "제노",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "HAECHAN",
+          "koreanName": "해찬",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "JAEMIN",
+          "koreanName": "재민",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "CHENLE",
+          "koreanName": "천러",
+          "birthYear": 2001,
+          "nationality": "CN",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "JISUNG",
+          "koreanName": "지성",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        }
+      ]
+    },
+    {
+      "id": "nct_127",
+      "displayName": "NCT 127",
+      "koreanName": "엔시티 127",
+      "keywords": [
+        "nct 127",
+        "nct127",
+        "엔시티 127",
+        "엔시티127"
+      ],
+      "songKeywords": [
+        "walk",
+        "삐그덕",
+        "fact check",
+        "2 baddies",
+        "질주",
+        "sticker",
+        "kick it",
+        "영웅"
+      ],
+      "galleries": {
+        "hd": "galleries/nct_127_r50.json",
+        "lite": "galleries/nct_127_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "JOHNNY",
+          "koreanName": "쟈니",
+          "birthYear": 1995,
+          "nationality": "US/KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "TAEYONG",
+          "koreanName": "태용",
+          "birthYear": 1995,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "YUTA",
+          "koreanName": "유타",
+          "birthYear": 1995,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "DOYOUNG",
+          "koreanName": "도영",
+          "birthYear": 1996,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "JAEHYUN",
+          "koreanName": "재현",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "JUNGWOO",
+          "koreanName": "정우",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "MARK",
+          "koreanName": "마크",
+          "birthYear": 1999,
+          "nationality": "CA/KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "HAECHAN",
+          "koreanName": "해찬",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        }
+      ]
+    },
+    {
+      "id": "exo",
+      "displayName": "EXO",
+      "koreanName": "엑소",
+      "keywords": [
+        "exo",
+        "엑소",
+        "エクソ"
+      ],
+      "songKeywords": [
+        "cream soda",
+        "love shot",
+        "tempo",
+        "monster",
+        "growl",
+        "으르렁",
+        "ko ko bop",
+        "reverxe"
+      ],
+      "galleries": {
+        "hd": "galleries/exo_r50.json",
+        "lite": "galleries/exo_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "XIUMIN",
+          "koreanName": "시우민",
+          "birthYear": 1990,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "SUHO",
+          "koreanName": "수호",
+          "birthYear": 1991,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "LAY",
+          "koreanName": "레이",
+          "birthYear": 1991,
+          "nationality": "CN",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "BAEKHYUN",
+          "koreanName": "백현",
+          "birthYear": 1992,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "CHEN",
+          "koreanName": "첸",
+          "birthYear": 1992,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "CHANYEOL",
+          "koreanName": "찬열",
+          "birthYear": 1992,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "D.O.",
+          "koreanName": "디오",
+          "birthYear": 1993,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "KAI",
+          "koreanName": "카이",
+          "birthYear": 1994,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "SEHUN",
+          "koreanName": "세훈",
+          "birthYear": 1994,
+          "nationality": "KR",
+          "color": "#34D399"
+        }
+      ]
+    },
+    {
+      "id": "qwer",
+      "displayName": "QWER",
+      "koreanName": "큐더블유이알",
+      "keywords": [
+        "qwer",
+        "큐더블유이알"
+      ],
+      "songKeywords": [
+        "t.b.h",
+        "고민중독",
+        "my name is malguem",
+        "내 이름 맑음",
+        "discord",
+        "dear",
+        "눈물참기"
+      ],
+      "galleries": {
+        "hd": "galleries/qwer_r50.json",
+        "lite": "galleries/qwer_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "CHODAN",
+          "koreanName": "쵸단",
+          "birthYear": 1998,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "MAGENTA",
+          "koreanName": "마젠타",
+          "birthYear": 1997,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "HINA",
+          "koreanName": "히나",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "SIYEON",
+          "koreanName": "시연",
+          "birthYear": 2000,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        }
+      ]
+    },
+    {
+      "id": "rescene",
+      "displayName": "RESCENE",
+      "koreanName": "리센느",
+      "keywords": [
+        "rescene",
+        "리센느",
+        "リセンヌ"
+      ],
+      "songKeywords": [
+        "love attack",
+        "glow up",
+        "uhuh",
+        "pinball",
+        "deja vu"
+      ],
+      "galleries": {
+        "hd": "galleries/rescene_r50.json",
+        "lite": "galleries/rescene_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "WONI",
+          "koreanName": "원이",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "LIV",
+          "koreanName": "리브",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "MINAMI",
+          "koreanName": "미나미",
+          "birthYear": 2006,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "MAY",
+          "koreanName": "메이",
+          "birthYear": 2008,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "ZENA",
+          "koreanName": "제나",
+          "birthYear": 2008,
+          "nationality": "KR",
+          "color": "#F5B041"
+        }
+      ]
+    },
+    {
+      "id": "say_my_name",
+      "displayName": "SAY MY NAME",
+      "koreanName": "세이마이네임",
+      "keywords": [
+        "say my name",
+        "saymyname",
+        "세이마이네임",
+        "セイマイネーム"
+      ],
+      "songKeywords": [
+        "waveway",
+        "shalala",
+        "ily",
+        "ufo"
+      ],
+      "galleries": {
+        "hd": "galleries/say_my_name_r50.json",
+        "lite": "galleries/say_my_name_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "HITOMI",
+          "koreanName": "히토미",
+          "birthYear": 2001,
+          "nationality": "JP",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "SHUIE",
+          "koreanName": "슈이",
+          "birthYear": 2004,
+          "nationality": "CN",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "MEI",
+          "koreanName": "메이",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "KANNY",
+          "koreanName": "카니",
+          "birthYear": 2005,
+          "nationality": "TH",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "SOHA",
+          "koreanName": "소하",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "DOHEE",
+          "koreanName": "도희",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "JUNHWI",
+          "koreanName": "준휘",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "SEUNGJOO",
+          "koreanName": "승주",
+          "birthYear": 2010,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        }
+      ]
+    },
+    {
+      "id": "triples",
+      "displayName": "tripleS",
+      "koreanName": "트리플에스",
+      "keywords": [
+        "triples",
+        "트리플에스",
+        "トリプルエス"
+      ],
+      "songKeywords": [
+        "girls never die",
+        "are you alive",
+        "깨어",
+        "generation",
+        "rising",
+        "girls' capitalism",
+        "hit the floor",
+        "assemble24",
+        "assemble25"
+      ],
+      "galleries": {
+        "hd": "galleries/triples_r50.json",
+        "lite": "galleries/triples_mbf.json"
+      },
+      "members": [
+        {
+          "stageName": "SEOYEON",
+          "koreanName": "서연",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#4F8EF7"
+        },
+        {
+          "stageName": "HYERIN",
+          "koreanName": "혜린",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#A78BFA"
+        },
+        {
+          "stageName": "JIWOO",
+          "koreanName": "지우",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#F5B041"
+        },
+        {
+          "stageName": "CHAEYEON",
+          "koreanName": "채연",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#2ECC71"
+        },
+        {
+          "stageName": "YOOYEON",
+          "koreanName": "유연",
+          "birthYear": 2001,
+          "nationality": "KR",
+          "color": "#EC6CB9"
+        },
+        {
+          "stageName": "SOOMIN",
+          "koreanName": "수민",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#FB7185"
+        },
+        {
+          "stageName": "NAKYOUNG",
+          "koreanName": "나경",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#5BC0EB"
+        },
+        {
+          "stageName": "YUBIN",
+          "koreanName": "유빈",
+          "birthYear": 2005,
+          "nationality": "KR",
+          "color": "#38BDF8"
+        },
+        {
+          "stageName": "KAEDE",
+          "koreanName": "카에데",
+          "birthYear": 2005,
+          "nationality": "JP",
+          "color": "#FBBF24"
+        },
+        {
+          "stageName": "DAHYUN",
+          "koreanName": "다현",
+          "birthYear": 2003,
+          "nationality": "KR",
+          "color": "#F472B6"
+        },
+        {
+          "stageName": "KOTONE",
+          "koreanName": "코토네",
+          "birthYear": 2004,
+          "nationality": "JP",
+          "color": "#FACC15"
+        },
+        {
+          "stageName": "YEONJI",
+          "koreanName": "연지",
+          "birthYear": 2008,
+          "nationality": "KR",
+          "color": "#60A5FA"
+        },
+        {
+          "stageName": "NIEN",
+          "koreanName": "니엔",
+          "birthYear": 2003,
+          "nationality": "TW",
+          "color": "#FB923C"
+        },
+        {
+          "stageName": "SOHYUN",
+          "koreanName": "소현",
+          "birthYear": 2002,
+          "nationality": "KR",
+          "color": "#818CF8"
+        },
+        {
+          "stageName": "XINYU",
+          "koreanName": "신위",
+          "birthYear": 2002,
+          "nationality": "CN",
+          "color": "#EF4444"
+        },
+        {
+          "stageName": "MAYU",
+          "koreanName": "마유",
+          "birthYear": 2002,
+          "nationality": "JP",
+          "color": "#F97316"
+        },
+        {
+          "stageName": "LYNN",
+          "koreanName": "린",
+          "birthYear": 2006,
+          "nationality": "JP",
+          "color": "#C084FC"
+        },
+        {
+          "stageName": "JOOBIN",
+          "koreanName": "주빈",
+          "birthYear": 2009,
+          "nationality": "KR",
+          "color": "#4ADE80"
+        },
+        {
+          "stageName": "HAYEON",
+          "koreanName": "하연",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#2DD4BF"
+        },
+        {
+          "stageName": "SHION",
+          "koreanName": "시온",
+          "birthYear": 2006,
+          "nationality": "KR",
+          "color": "#F43F5E"
+        },
+        {
+          "stageName": "CHAEWON",
+          "koreanName": "채원",
+          "birthYear": 2007,
+          "nationality": "KR",
+          "color": "#E879F9"
+        },
+        {
+          "stageName": "SULLIN",
+          "koreanName": "설린",
+          "birthYear": 2006,
+          "nationality": "TH",
+          "color": "#34D399"
+        },
+        {
+          "stageName": "SEOAH",
+          "koreanName": "서아",
+          "birthYear": 2010,
+          "nationality": "KR",
+          "color": "#93C5FD"
+        },
+        {
+          "stageName": "JIYEON",
+          "koreanName": "지연",
+          "birthYear": 2004,
+          "nationality": "KR",
+          "color": "#FDA4AF"
+        }
+      ]
     }
   ]
 }
