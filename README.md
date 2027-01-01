@@ -1,149 +1,235 @@
+<div align="center">
+
+<img src="extension/public/icons/icon128.png" alt="BiasCheck Logo" width="96" height="96" />
+
 # BiasCheck
 
-**Pause-to-ID K-Pop member recognition right inside YouTube — 100% on-device, zero server cost, zero image uploads.**
+### Pause any YouTube K-Pop video. Identify every member in under 1 second — 100% on-device.
 
-BiasCheck is a Chrome Manifest V3 extension that lets you pause any K-Pop MV, music show stage, fancam, or variety interview on YouTube and instantly label every member on screen. Instead of searching a noisy multi-thousand-face database, BiasCheck detects the group from the YouTube title and solves a tight closed-set matching problem (`5–24` candidates) locally in your browser using quantized ONNX models.
+[![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?style=flat-square&logo=googlechrome&logoColor=white)](extension/public/manifest.json)
+[![Groups & Idols](https://img.shields.io/badge/Roster-51%20Groups%20%C2%B7%20350%20Idols-EC6CB9?style=flat-square)](#supported-groups-51-groups--350-idols)
+[![100% Offline](https://img.shields.io/badge/Inference-100%25%20Offline%20%C2%B7%20%240%20Server-2ECC71?style=flat-square)](#architecture)
+[![ONNX Runtime Web](https://img.shields.io/badge/ONNX%20Runtime%20Web-WASM%20SIMD%20%2F%20WebGPU-5BC0EB?style=flat-square)](#benchmarks)
+[![Tests](https://img.shields.io/badge/Vitest%20Parity-13%2F13%20Passing-A78BFA?style=flat-square)](extension/tests/parity.test.ts)
+[![License: MIT](https://img.shields.io/badge/License-MIT%20(Code)-F5B041?style=flat-square)](LICENSE)
+
+<p>
+  <a href="#screenshots">Screenshots</a> &nbsp;&middot;&nbsp;
+  <a href="#why-biascheck">Why BiasCheck</a> &nbsp;&middot;&nbsp;
+  <a href="#supported-groups-51-groups--350-idols">51 Groups</a> &nbsp;&middot;&nbsp;
+  <a href="#architecture">Architecture</a> &nbsp;&middot;&nbsp;
+  <a href="#benchmarks">Benchmarks</a> &nbsp;&middot;&nbsp;
+  <a href="#quick-start">Quick Start</a> &nbsp;&middot;&nbsp;
+  <a href="#privacy--license">Privacy</a>
+</p>
+
+<br />
+
+<img src="cws_assets/screenshot_1_pause_to_id.png" alt="BiasCheck Pause-to-ID on YouTube" width="100%" />
+
+</div>
 
 ---
 
-## Highlights
+## Why BiasCheck?
 
-- **51 K-Pop Groups · 350 Idols Built In** — 30 Girl Groups (including full 24-member `tripleS`), 1 Co-Ed (`ALLDAY PROJECT`), and 20 Boy Groups, each built from cross-stage solo fancams and visually audited.
-- **100% Offline & Private** — Every frame stays in your browser. Zero cloud APIs, zero external CDNs, zero image uploads. Only irreversible 512-dim mathematical centroids (`~19–113 KB` per group) are bundled.
-- **Pause-to-ID on YouTube (`Alt + I`)** — Click the BiasCheck button in the YouTube player bar or press `Alt + I` to pause and tag faces in `< 1s`. Press Play, seek, or hit `Esc` to clear overlays immediately.
-- **Closed-Set Accuracy + Hungarian Matching** — Self-cleaned single-centroid ArcFace embeddings paired with dummy-column Hungarian 1-to-1 assignment prevent duplicate labels and block backup dancers from stealing member slots.
-- **Honest Confidence UI** — Solid border (`NAME`) for high confidence (`≥ 0.40`), dashed border (`NAME?`) for medium confidence (`0.30–0.40`), and unmatched faces (`< 0.30`) hidden by default (toggleable under `Advanced → Show Unmatched Faces`).
-- **Dual On-Device Modes**:
-  - **HD (Best Accuracy)**: Opset-13 QDQ INT8 `det_10g + w600k_r50` (~46 MB) running on WASM SIMD (`~93–94%` accuracy on readable cross-era stage faces).
-  - **Lite (Ultra Fast)**: `det_500m + w600k_mbf` (~15 MB), WebGPU-accelerated with automatic WASM fallback for low-spec laptops.
-  - **Auto Memory Release**: Dedicated inference worker unloads ONNX sessions and closes the Offscreen Document after 3 minutes of inactivity (`0 MB` idle RAM).
-- **Hover Member Cards & Reaction Mode** — Hover any nameplate for Korean name, birth year, nationality, Top-2 scores, and `★ Set as Bias`. Toggle **Reaction Video Mode** for split-screen videos where the same member appears twice.
+K-Pop comeback stages are the ultimate face-blindness stress test: matching styling, sudden hair-color changes, bright stage filters, and 0.5-second camera cuts.
+
+Existing tools break down in two ways:
+- **Phone scanner apps** force you to pull out your phone and point it at your laptop screen, while searching noisy 1,700+ idol databases that misfire under stage makeup.
+- **Cloud / VLM backends** rack up GPU bills, struggle without reference faces, and upload your video frames to third-party servers.
+
+**BiasCheck solves this natively inside YouTube.** Press **`Alt + I`** (or click the viewfinder icon in the YouTube player bar) to pause on a crisp single frame. BiasCheck auto-detects the group from the video title—collapsing the search space to a tight **`5–24` member closed set**—and runs quantized ONNX face recognition **100% locally inside your browser**.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="cws_assets/screenshot_2_large_group.png" alt="Large Group Recognition" />
+      <p align="center"><b>Built for Huge Groups (Up to 24 Members)</b><br /><sub>Hungarian 1-to-1 matching prevents duplicate tags and blocks backup dancers.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="cws_assets/screenshot_3_hover_card.png" alt="Hover Member Card and Set as Bias" />
+      <p align="center"><b>Hover or Click Nameplates &amp; ★ Set as Bias</b><br /><sub>Korean name, birth year, nationality, Top-2 match scores &amp; local Bias list.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="cws_assets/screenshot_4_popup_offline.png" alt="100% Offline Extension Popup" />
+      <p align="center"><b>HD / Lite Modes &amp; 100% Offline Engine</b><br /><sub>Zero cloud APIs, zero CDNs, and automatic 0 MB RAM idle unload after 3 min.</sub></p>
+    </td>
+    <td width="50%">
+      <img src="cws_assets/screenshot_1_pause_to_id.png" alt="Pause-to-ID on YouTube" />
+      <p align="center"><b>Instant Pause-to-ID Inside YouTube</b><br /><sub>Clean frame capture, 1-click group switcher, and instant dismiss on Play / Esc.</sub></p>
+    </td>
+  </tr>
+</table>
+
+<sub>*Promotional screenshots feature original fictional stage visuals to respect real artists' image rights.*</sub>
+
+---
+
+## Key Features
+
+| Feature | How It Works |
+| :--- | :--- |
+| **Pause-to-ID (`Alt + I`)** | Auto-pauses visible YouTube Watch &amp; Shorts `<video>` players, extracts a clean frame (with automatic `captureVisibleTab` fallback for DRM), and renders letterbox-aware overlays that clear instantly on Play, Seek, or `Esc`. |
+| **Closed-Set 1-to-1 Matching** | Word-boundary-safe EN/KR/JP title detection locks onto the active group, then pairs faces via dummy-column Hungarian assignment so the same idol is never labeled twice and backup dancers never steal member slots. |
+| **Honest Confidence UI** | High confidence (`≥ 0.40`) renders solid `NAME`; medium (`0.30–0.40`) renders dashed `NAME?`; unmatched faces (`< 0.30`) stay hidden by default (toggleable via `Advanced → Show Unmatched Faces`). |
+| **Dual On-Device Modes** | **HD (Best Accuracy)**: Opset-13 QDQ INT8 (`det_10g + w600k_r50`) on WASM SIMD. **Lite (Ultra Fast)**: FP32 (`det_500m + w600k_mbf`) with WebGPU acceleration + automatic WASM fallback. |
+| **Zero-Friction UX** | Hover or click any nameplate for member bio &amp; **`★ Set as Bias`**; 1-click alphabetical group switcher in the top-left toast; **Reaction Video Mode** for split-screen videos; automatic `0 MB` RAM unload after 3 minutes idle. |
+| **100% Offline CWS Package** | Bundles local `onnxruntime-web` JSEP WASM/MJS, HD &amp; Lite models, and all 51 group centroids in a single **58.48 MB** ZIP (125 files) with zero external CDN requests. |
 
 ---
 
 ## Supported Groups (51 Groups · 350 Idols)
 
-| Category | Groups |
-| --- | --- |
-| **Girl Groups (30)** | `ILLIT`, `TUIDE`, `IVE`, `aespa`, `LE SSERAFIM`, `NewJeans`, `NMIXX`, `i-dle`, `BABYMONSTER`, `Hearts2Hearts`, `MEOVV`, `KiiiKiii`, `KISS OF LIFE`, `KATSEYE`, `TWICE`, `BLACKPINK`, `ITZY`, `Red Velvet`, `STAYC`, `izna`, `XG`, `FIFTY FIFTY`, `fromis_9`, `Kep1er`, `UNIS`, `NiziU`, `QWER`, `RESCENE`, `SAY MY NAME`, `tripleS` (S1–S24) |
-| **Co-Ed (1)** | `ALLDAY PROJECT` |
-| **Boy Groups (20)** | `Stray Kids`, `ENHYPEN`, `TXT`, `SEVENTEEN`, `BTS`, `ZEROBASEONE`, `RIIZE`, `BOYNEXTDOOR`, `TWS`, `NCT WISH`, `CORTIS`, `KickFlip`, `&TEAM`, `ATEEZ`, `TREASURE`, `THE BOYZ`, `P1Harmony`, `NCT DREAM`, `NCT 127`, `EXO` |
+All 51 groups are built from cross-broadcast solo fancams using self-cleaned 512-dim L2 unit centroids (~19–113 KB per group) and visually audited with zero mislabeled members.
+
+| Category | Count | Included Groups |
+| :--- | :---: | :--- |
+| **Girl Groups** | 30 | `ILLIT` · `TUIDE` · `IVE` · `aespa` · `LE SSERAFIM` · `NewJeans` · `NMIXX` · `i-dle` · `BABYMONSTER` · `Hearts2Hearts` · `MEOVV` · `KiiiKiii` · `KISS OF LIFE` · `KATSEYE` · `TWICE` · `BLACKPINK` · `ITZY` · `Red Velvet` · `STAYC` · `izna` · `XG` · `FIFTY FIFTY` · `fromis_9` · `Kep1er` · `UNIS` · `NiziU` · `QWER` · `RESCENE` · `SAY MY NAME` · `tripleS` *(S1–S24)* |
+| **Co-Ed** | 1 | `ALLDAY PROJECT` |
+| **Boy Groups** | 20 | `Stray Kids` · `ENHYPEN` · `TXT` · `SEVENTEEN` · `BTS` · `ZEROBASEONE` · `RIIZE` · `BOYNEXTDOOR` · `TWS` · `NCT WISH` · `CORTIS` · `KickFlip` · `&TEAM` · `ATEEZ` · `TREASURE` · `THE BOYZ` · `P1Harmony` · `NCT DREAM` · `NCT 127` · `EXO` |
 
 ---
 
-## Architecture (MV3 Four-Tier Isolation)
+## Architecture
 
-```text
-YouTube Page (Content Script — content.ts)
-  ├─ Auto-pauses visible #movie_player / Shorts <video>, draws clean frame (DRM/black-frame fallback: captureVisibleTab)
-  ├─ Detects group from title/channel (EN/KR/JP + word-boundary safe) & renders letterbox-aware overlays
-  ↓ chrome.runtime.sendMessage (20s timeout guard)
-Background Service Worker (service-worker.ts)
-  ├─ Manages lazy Offscreen Document lifecycle (auto-closes after 3 min idle)
-  ├─ Handles Alt+I shortcut, captureVisibleTab fallback, and telemetry persistence
-  ↓ chrome.runtime.sendMessage
-Offscreen Proxy (offscreen.ts)
-  ├─ Resolves local chrome.runtime.getURL paths for models, ORT WASM/MJS, and group galleries
-  ↓ Worker.postMessage (keeps extension UI / Popup 100% responsive)
-Dedicated Inference Worker (inference.worker.ts — onnxruntime-web JSEP)
-  ├─ Strict sequential session initialization + serialized runQueue (prevents Asyncify deadlocks)
-  ├─ Auto provider routing: INT8 HD → WASM SIMD; FP32 Lite → WebGPU (fallback WASM)
-  └─ SCRFD 640×640 detection → 5-point Umeyama alignment (OffscreenCanvas 112×112) → ArcFace 512-dim L2 → Hungarian 1-to-1 matching
+BiasCheck uses a **Chrome MV3 four-tier isolated architecture** so heavy ONNX inference never blocks YouTube playback, never freezes the extension Popup, and never touches YouTube's Content Security Policy:
+
+```mermaid
+flowchart TD
+    YT["<b>1. YouTube Page (Content Script)</b><br/>Auto-pause #movie_player / Shorts · Title group lock · Clean frame draw<br/>Letterbox &amp; ResizeObserver overlay · Hover/pinned mini-cards"]
+    SW["<b>2. Background Service Worker</b><br/>Serialized Offscreen lifecycle · inFlightCount lock · 3-min idle teardown<br/>Alt+I command · captureVisibleTab DRM fallback · Session telemetry"]
+    OFF["<b>3. Offscreen Document (Thin Proxy)</b><br/>Resolves local chrome.runtime.getURL paths for models, WASM &amp; galleries<br/>120s watchdog · Keeps extension main thread &amp; Popup 100% responsive"]
+    WKR["<b>4. Dedicated Web Worker (inference-worker.js)</b><br/>onnxruntime-web (JSEP) · Strict sequential det → rec init + runQueue<br/>Auto routing: INT8 HD → WASM SIMD | FP32 Lite → WebGPU / WASM<br/>SCRFD 640×640 → 5-pt Umeyama 112×112 → ArcFace 512-d → Hungarian 1-to-1"]
+
+    YT -- "chrome.runtime.sendMessage (20s timeout + cancel token)" --> SW
+    SW -- "chrome.runtime.sendMessage" --> OFF
+    OFF -- "Worker.postMessage" --> WKR
+    WKR -- "Identified faces + normalized coords + telemetry" --> YT
 ```
 
 ---
 
-## Local Development & Building
+## Benchmarks
+
+Zero-leakage cross-era benchmark on **ILLIT** (built strictly from Era A solo fancams, tested on 150 Era B stage frames across hair/makeup changes, using self-cleaned single centroids):
+
+| Model Tier | Disk Size | Gzip Size | Detection | Cross-Era Top-1 | Shared FP32 Gallery | 5-Face CPU (Multi / Single) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `det_10g + w600k_r50` *(FP32 Baseline)* | 182.4 MB | 167.8 MB | 150 / 150 | 89.3% | — | 130 ms / 292 ms |
+| **`HD: det_10g_int8 + w600k_r50_int8`** | **46.1 MB** | **36.3 MB** | **149 / 150** | **89.3%** *(~93–94% readable)* | **90.6%** | **94 ms / 280 ms** |
+| **`Lite: det_500m + w600k_mbf`** | **15.4 MB** | **14.3 MB** | **149 / 150** | **85.9%** | — | **20 ms / 36 ms** |
+
+- **78% smaller** than FP32 with **0% accuracy loss** via Opset-13 per-channel static QDQ INT8 quantization.
+- **Numeric parity verified**: TypeScript Umeyama 2D similarity warp, SCRFD anchor decoding, and Hungarian dummy-column matching match the Python/OpenCV/SciPy reference to `< 5e-6` (`13/13` Vitest checks).
+
+---
+
+## Quick Start
 
 ### Prerequisites
-- **Node.js** `>= 20` & **npm**
-- **Python** `>= 3.11` (for gallery building / model quantization) + `yt-dlp` & `ffmpeg`
+- **Node.js** `>= 20` &amp; **npm**
+- **Chrome** `>= 116` (`minimum_chrome_version: "116"`)
+- **Python** `>= 3.11`, `yt-dlp`, and `ffmpeg` *(only needed to regenerate ONNX models or build new group galleries)*
 
-### 1. Prepare Local ONNX Models (Gitignored)
-Pretrained ONNX model binaries are excluded from Git (`extension/public/models/` and `phase0/models/`). To populate them locally:
+### 1. Populate Local ONNX Models *(Gitignored)*
 
-1. Create a Python virtual environment and install dependencies:
-   ```bash
-   python3 -m venv .venv
-   .venv/bin/pip install insightface onnxruntime onnx onnxconverter-common opencv-python-headless numpy scipy pillow
-   ```
-2. Obtain the InsightFace **`buffalo_l`** (`det_10g.onnx`, `w600k_r50.onnx`) and **`buffalo_sc`** (`det_500m.onnx`, `w600k_mbf.onnx`) pretrained ONNX packs from [InsightFace releases](https://github.com/deepinsight/insightface/releases) (or via `insightface.app.FaceAnalysis`) and place them in:
-   - `phase0/models/buffalo_l/det_10g.onnx` & `w600k_r50.onnx`
-   - `phase0/models/buffalo_sc/det_500m.onnx` & `w600k_mbf.onnx`
-3. Quantize `buffalo_l` to Opset-13 QDQ INT8 (using calibration frames under `phase0/data/`) and copy the four final `.onnx` files (`det_500m.onnx`, `w600k_mbf.onnx`, `det_10g_int8_qdq.onnx`, `w600k_r50_int8_qdq.onnx`) into `extension/public/models/`:
-   ```bash
-   .venv/bin/python phase0/quantize_and_bench.py
-   .venv/bin/python phase0/export_extension_assets.py
-   ```
+Pretrained `.onnx` binaries are excluded from Git (`extension/public/models/` and `phase0/models/`).
 
-### 2. Typecheck, Test & Build Extension
+```bash
+python3 -m venv .venv
+.venv/bin/pip install insightface onnxruntime onnx onnxconverter-common opencv-python-headless numpy scipy pillow
+```
+
+Download InsightFace **`buffalo_l`** (`det_10g.onnx`, `w600k_r50.onnx`) and **`buffalo_sc`** (`det_500m.onnx`, `w600k_mbf.onnx`) from [InsightFace releases](https://github.com/deepinsight/insightface/releases) into `phase0/models/buffalo_l/` and `phase0/models/buffalo_sc/`, then quantize and export to `extension/public/models/`:
+
+```bash
+.venv/bin/python phase0/quantize_and_bench.py
+.venv/bin/python phase0/export_extension_assets.py
+```
+
+### 2. Typecheck, Test &amp; Package
+
 ```bash
 cd extension
 npm install
 
-# TypeScript check + Python <-> TS numeric parity unit tests (Umeyama, Hungarian, SCRFD, title detector)
+# TypeScript check + 13 Python <-> TS parity & 51-group gallery integrity tests
 npm run typecheck
 npm run test
 
-# Build full-offline extension into extension/dist/ and audit + package CWS ZIP (~58.5 MB)
+# Build full-offline extension into extension/dist/ + run CWS audit & package ZIP (58.48 MB)
 npm run package
 ```
 
 ### 3. Load in Chrome
-1. Open `chrome://extensions/` and enable **Developer mode**.
+
+1. Navigate to `chrome://extensions/` and toggle **Developer mode** on.
 2. Click **Load unpacked** and select `extension/dist/`.
-3. Open any K-Pop video on YouTube and press **`Alt + I`** (or click the BiasCheck icon in the player control bar).
+3. Open any K-Pop video on YouTube and press **`Alt + I`** (or click the BiasCheck viewfinder icon in the player bar).
 
 ---
 
 ## Adding a New Group
 
-BiasCheck includes a fully automated two-stage gallery builder (`scripts/add_group.py`):
+BiasCheck ships with a fully automated two-stage gallery CLI ([scripts/add_group.py](scripts/add_group.py)):
 
-1. Create `groups_config/<group_id>.json` (see any existing file in `groups_config/` as a template).
-2. Fetch 2 cross-broadcast 720p solo fancams per member and build both HD (`r50`) & Lite (`mbf`) self-cleaned centroids:
+1. Add a config JSON at `groups_config/<group_id>.json` (use any of the 51 existing files in `groups_config/` as a template).
+2. Fetch 2 cross-broadcast 720p solo fancams per member, build both HD &amp; Lite self-cleaned centroids, and auto-clean temporary videos:
 
 ```bash
 .venv/bin/python scripts/add_group.py --fetch groups_config/<group_id>.json
-.venv/bin/python scripts/add_group.py --build groups_config/<group_id>.json
+.venv/bin/python scripts/add_group.py --build --cleanup groups_config/<group_id>.json
 ```
 
-3. Visually inspect `data_groups/<group_id>/review_<group_id>.jpg` to verify zero mislabeled fancams, remove temporary videos (`rm -rf data_groups/*/videos`), and rebuild the extension with `npm --prefix extension run package`.
+3. Inspect `data_groups/<group_id>/review_<group_id>.jpg` (2 crops per source video per member) to confirm zero mix-ups, then run `npm --prefix extension run test && npm --prefix extension run package`.
 
 ---
 
-## Repository Layout
+## Project Structure
 
 ```text
 biascheck/
-├── extension/                 # Chrome MV3 extension (TypeScript + Vite + onnxruntime-web)
-│   ├── public/galleries/      # 51 group dual-model centroids + groups.json registry
-│   ├── public/icons/          # Anti-aliased PNG icons (16, 32, 48, 128px)
-│   ├── public/THIRD_PARTY_NOTICES.txt # Bundled OSS & model weight notices
-│   ├── scripts/               # build.mjs & package.mjs (CWS zero-CDN & eval audit + ZIP packager)
-│   ├── src/                   # background/, content/, offscreen/ (worker), popup/, shared/
-│   └── tests/                 # Vitest numeric parity suite + committed fixtures
-├── groups_config/             # Declarative member metadata & fancam search configs (51 groups)
-├── scripts/add_group.py       # Automated yt-dlp fancam discovery, self-cleaning & review sheet CLI
-├── phase0/                    # Cross-era ILLIT benchmark & Opset-13 QDQ INT8 quantization scripts
-├── LICENSE                    # MIT License (code only; excludes InsightFace non-commercial weights)
-├── PRIVACY.md                 # Chrome Web Store Privacy Policy (100% local, zero data collection)
-├── PRD.md                     # Product Requirements Document (v0.3)
-└── PROGRESS.md                # Single source of truth: Decision Log, benchmarks & roster metrics
+├── extension/                       # Chrome MV3 extension (TypeScript + Vite + onnxruntime-web)
+│   ├── public/
+│   │   ├── galleries/               # 51 groups × 2 models (102 centroid JSONs) + groups.json
+│   │   ├── icons/                   # 8× supersampled anti-aliased icons (16, 32, 48, 128px)
+│   │   ├── manifest.json            # MV3 manifest (Chrome 116+, YouTube-only host permission)
+│   │   └── THIRD_PARTY_NOTICES.txt  # Bundled OSS & pretrained model weight attributions
+│   ├── scripts/                     # build.mjs & package.mjs (zero-CDN / eval audit + ZIP packager)
+│   ├── src/                         # background/, content/, offscreen/ (worker), popup/, shared/
+│   └── tests/                       # Vitest numeric parity suite (13 tests) + committed fixtures
+├── groups_config/                   # Declarative metadata & fancam search configs (51 groups)
+├── scripts/add_group.py             # Automated fancam discovery, self-cleaning & review sheet CLI
+├── phase0/                          # Cross-era benchmark & Opset-13 QDQ INT8 quantization pipeline
+├── cws_assets/                      # Copyright-free 1280×800 screenshots, 440×280 promo & listing copy
+├── PRD.md                           # Product Requirements Document (v0.3)
+├── PROGRESS.md                      # Single source of truth: Decision Log, benchmarks & 51-group table
+├── PRIVACY.md                       # Chrome Web Store Privacy Policy
+└── LICENSE                          # MIT License (source code)
 ```
 
 ---
 
 ## Documentation
 
-- **[PRD.md](PRD.md)** — Product vision, user flow, architecture, and roadmap.
-- **[PROGRESS.md](PROGRESS.md)** — Authoritative Decision Log, Phase 0/0.5 accuracy & latency benchmarks, and 51-group gallery audit table.
-- **[PRIVACY.md](PRIVACY.md)** — Chrome Web Store Privacy Policy detailing local-only transient frame processing and zero data collection.
-- **[LICENSE](LICENSE)** & **[THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt)** — Source code MIT license and third-party / pretrained model attributions.
+| Document | Purpose |
+| :--- | :--- |
+| **[PRD.md](PRD.md)** | Product vision, user flow, architecture specification, and roadmap |
+| **[PROGRESS.md](PROGRESS.md)** | Authoritative Decision Log, Phase 0/0.5 benchmarks, and 51-group audit metrics |
+| **[PRIVACY.md](PRIVACY.md)** | Chrome Web Store Privacy Policy (100% local, zero data collection) |
+| **[cws_assets/CWS_LISTING.md](cws_assets/CWS_LISTING.md)** | Chrome Web Store copy, permission justifications, and reviewer notes |
 
 ---
 
-## Privacy & Model Attribution
+## Privacy &amp; License
 
-- **Zero Data Collection**: BiasCheck targets Chrome 116+ (`minimum_chrome_version: "116"`) and requests only `activeTab`, `offscreen`, `storage`, and `https://www.youtube.com/*`. No frames, biometrics, browsing history, or telemetry leave your device. See [PRIVACY.md](PRIVACY.md).
-- **License & Model Notice**: BiasCheck's source code is released under the [MIT License](LICENSE). The bundled ONNX weights (`det_10g`, `w600k_r50`, `det_500m`, `w600k_mbf`) are derived from [InsightFace](https://github.com/deepinsight/insightface) / WebFace600K pretrained models, which are explicitly excluded from the MIT License and restricted to **non-commercial research and personal use only**. Commercial monetization requires replacing these weights with commercially licensed or custom-trained face models. See [extension/public/THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt).
+- **Privacy First**: BiasCheck requests only `activeTab`, `offscreen`, `storage`, and `https://www.youtube.com/*`. Video frames are processed solely in volatile local browser memory and discarded immediately after labels render—zero servers, zero analytics, zero uploads. See [PRIVACY.md](PRIVACY.md).
+- **Source Code License**: Released under the [MIT License](LICENSE).
+- **Pretrained Model Attribution**: The bundled ONNX weights (`det_10g`, `w600k_r50`, `det_500m`, `w600k_mbf`) derive from [InsightFace](https://github.com/deepinsight/insightface) / WebFace600K pretrained models, which are explicitly excluded from the MIT License and restricted to **non-commercial research and personal use only**. Commercial monetization requires swapping in commercially licensed or custom-trained weights. See [extension/public/THIRD_PARTY_NOTICES.txt](extension/public/THIRD_PARTY_NOTICES.txt).

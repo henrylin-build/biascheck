@@ -1,7 +1,7 @@
 # BiasCheck — 開發進度與實驗紀錄 (PROGRESS)
 
 > **目前階段：** Phase 1.8 完成 — **51 / 51 隊（350 名偶像）v1 全數建庫上線**，準備進入 Phase 2（CWS 商店上架與社群引流）
-> **最後更新：** 2026-12-31
+> **最後更新：** 2027-01-01
 > **目前支援團體（51 隊，共 350 名偶像）：**
 > - 女團／混聲（31 隊）：`ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`、`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`、`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人）
 > - 男團（20 隊）：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`、`ZEROBASEONE`、`RIIZE`、`BOYNEXTDOOR`、`TWS`、`NCT WISH`、`CORTIS`、`KickFlip`、`&TEAM`、`ATEEZ`、`TREASURE`、`THE BOYZ`、`P1Harmony`、`NCT DREAM`、`NCT 127`、`EXO`
@@ -16,8 +16,8 @@
 | **Phase 0.5** | 模型量化與普通電腦效能評估 | ✅ 完成 | QDQ INT8 體積縮減 **78%**（167.8 MB → **36.3 MB Gzip**），準確率無損且可直接共用 FP32 向量庫 |
 | **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
 | **Phase 1.5** | CWS 上架清理 ＋ 獨立 Worker 防死鎖重構 | ✅ 完成 | 推論搬進獨立 `inference-worker.js`（標準 JSEP ＋ 循序載入，根治 Asyncify 死鎖與 Popup 凍結）；YouTube 隱藏播放器防呆與黑畫面降級；預設隱藏 `Unknown` 伴舞框；`npm run package` 零 CDN 審計通過（**57.82 MB** ZIP） |
-| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；離線 CWS ZIP 總計僅 **58.48 MB**（125 個實質檔案） |
-| **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | ⬜ 待開始 | Chrome Web Store 上架、2–4 FPS 綜藝名牌模式、Screen Time 鏡頭秒數統計腳本 |
+| **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；Vitest 擴充至 **13/13 全過**；離線 CWS ZIP 總計僅 **58.48 MB**（125 個實質檔案） |
+| **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | 🚧 上架送審中 | Repo 已轉 Public（公開 `PRIVACY.md` 就緒）、5 張無版權 CWS 商店圖與 `cws_assets/CWS_LISTING.md` 就緒；待審核通過後啟動 2–4 FPS 綜藝名牌模式與 Screen Time 鏡頭秒數統計 |
 
 ---
 
@@ -106,12 +106,14 @@
 | 項目 | 原始提案 / 問題 | 實測證據 / 發現 | 最終定案 |
 | --- | --- | --- | --- |
 | 影格擷取方式 | 全面使用 `captureVisibleTab()` | 截進 UI 控制列且 YouTube SPA 首頁預覽會藏著隱藏 `.html5-video-player` | 優先鎖定可見 `#movie_player`／Shorts 直接 `drawImage(<video>)`；黑畫面或 DRM 自動降級 `captureVisibleTab` |
-| 成員向量策略 | 多原型（3–5 群或 25 條向量） | 跨時期實測多原型放大負樣本誤判，單一自清庫質心全面勝出 | **自清庫單一質心（`centroid`）**，單團 18–42 KB |
+| 成員向量策略 | 多原型（3–5 群或 25 條向量） | 跨時期實測多原型放大負樣本誤判，單一自清庫質心全面勝出 | **自清庫單一質心（`centroid`）**，單團 18.8–112.8 KB（4–24 人） |
 | v1 發布策略 | 外置 CDN 下載模型 | CWS ZIP 上限 2 GB，全內建雙模型僅 ~58 MB，可主打 100% 離線 | v1 採 **全離線 ZIP**，同時於 `inference.worker.ts` 保留 `Cache API` 外置介面 |
 | ORT 死鎖與凍結 | `onnxruntime-web/webgpu` (`asyncify`) + `Promise.all` 跑在 Offscreen 主執行緒 | Asyncify 並發初始化死鎖導致 `Scanning...` 永久卡住且 Popup 無法開啟 | **獨立 `inference-worker.js`（標準 JSEP ＋ 嚴格循序載入）**；Auto 模式下 INT8 HD 走 WASM SIMD、FP32 Lite 優先 WebGPU；加 20s 超時保護 |
 | 伴舞未知標籤 | 預設顯示灰色 `Unknown` 框 | 伴舞多的舞台上灰框略顯干擾 | **預設隱藏 `Unknown` 框**（可於 Popup `Advanced` 手動開啟） |
 | 建庫加速 | 1080p 單線循序下載 | 6 隊需 18 分鐘 | **720p ＋ 雙線並行下載 ＋ 解析度自適應人臉門檻**，6 隊縮至 ~7 分鐘 |
-| CWS 合規與打包加固 | 缺少 `PRIVACY.md` / `LICENSE` / `THIRD_PARTY_NOTICES.txt`、`icon32.png`、`minimum_chrome_version`；128px 圖示鋸齒；`package.mjs` 檔數含目錄項且未掃描 `eval`/`new Function`；`parity.test.ts` 讀 gitignored 檔 | 上架前全面稽核揭露多項 CWS 退件與可重現性風險；且確認 Chromium `captureVisibleTab` 仍需保留 `activeTab` | 補齊 `PRIVACY.md`、`LICENSE`、`THIRD_PARTY_NOTICES.txt`；8x 超採樣重製 `icon{16,32,48,128}.png`（128px 含 16px 透明留白）；設定 `minimum_chrome_version: "116"` 並保留 `activeTab`、移除未使用 WAR `icons/*.png`；加固 `build.mjs`（全 `.js`/`.mjs` 清 CDN）與 `package.mjs`（實質檔數、`eval`/`new Function` 稽核）；刪除過期 `extension/dist.zip`；`parity.test.ts` 改讀入庫夾具 |
+| CWS 合規與打包加固 | 缺少 `PRIVACY.md` / `LICENSE` / `THIRD_PARTY_NOTICES.txt`、`icon32.png`、`minimum_chrome_version`；128px 圖示鋸齒；`package.mjs` 檔數含目錄項且未掃描 `eval`/`new Function`；`parity.test.ts` 讀 gitignored 檔 | 上架前全面稽核揭露多項 CWS 退件與可重現性風險；且確認 Chromium `captureVisibleTab` 仍需保留 `activeTab` | 補齊 `PRIVACY.md`、`LICENSE`、`THIRD_PARTY_NOTICES.txt`；8x 超採樣重製 `icon{16,32,48,128}.png`（128px 含 16px 透明留白）；設定 `minimum_chrome_version: "116"` 並保留 `activeTab`、移除未使用 WAR `icons/*.png`；加固 `build.mjs`（全 `.js`/`.mjs` 清 CDN）與 `package.mjs`（實質檔數、`eval`/`new Function` 稽核）；刪除過期 `extension/dist.zip`；`parity.test.ts` 改讀入庫夾具並擴至 13 項測試 |
+| 小卡 `ResizeObserver` 閃爍 | 滑鼠移上名牌時 `.bc-card` 只閃出 ~15% 半透明鬼影無法彈出 | `renderFacesOverlay` 每次重建 `ResizeObserver` 觸發首幀回呼，形成 60fps 無限重畫迴圈打斷 140ms 淡入 | 同組 `player`/`video` 只綁定一次 `ResizeObserver` 並比對 `observedSizeKey`；新增點擊名牌釘選小卡、`z-index` 提至 `62`（蓋過 YouTube 控制列） |
+| CWS 商店無版權圖文素材 | 真實韓團舞台截圖有肖像與廣播版權風險 | 需符合 CWS `1280×800` 與 `440×280` 無透明層（RGB）規範 | 以原創虛構舞台底圖 ＋ 實測 `det_10g` 精準對框合成 4 張 `1280×800` 截圖與 1 張 `440×280` Promo Tile，連同複製貼上文案存於 `cws_assets/`；Repo 轉 Public 提供公開 `PRIVACY.md` URL |
 
 ---
 
@@ -120,9 +122,8 @@
 ```bash
 # 1. 批次新增團體（先建立 groups_config/<id>.json）
 .venv/bin/python scripts/add_group.py --fetch groups_config/qwer.json groups_config/rescene.json
-.venv/bin/python scripts/add_group.py --build groups_config/qwer.json groups_config/rescene.json
-# 目視檢查 data_groups/<id>/review_<id>.jpg 確認無抓錯人，再清理暫存影片：
-rm -rf data_groups/*/videos
+.venv/bin/python scripts/add_group.py --build --cleanup groups_config/qwer.json groups_config/rescene.json
+# 目視檢查 data_groups/<id>/review_<id>.jpg 確認無抓錯人（加 --cleanup 會自動清除暫存影片）
 
 # 2. 型別檢查 + Python 對拍單元測試 + CWS 審計打包 ZIP
 npm --prefix extension run typecheck && npm --prefix extension run test && npm --prefix extension run package

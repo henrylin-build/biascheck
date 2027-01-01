@@ -1,7 +1,7 @@
 # BiasCheck — Product Requirements Document (PRD)
 
 > **版本：** v0.3（與 Phase 1.5 獨立 Worker 防死鎖重構、v1 全離線 CWS 打包策略及 Phase 1.8 51 隊滿編現況同步定稿）
-> **最後更新：** 2026-12-31
+> **最後更新：** 2027-01-01
 > **產品形態：** YouTube 原生 Chrome Extension（Manifest V3）＋ 全自動多團建庫管線
 > **⚠️ 單一真實來源規則：** 實作細節與架構定案若有衝突，**一律以 [PROGRESS.md](PROGRESS.md) 的 Decision Log 為準**；後續微調僅需維護 `PROGRESS.md`。
 
@@ -63,7 +63,7 @@ K-Pop 團體（特別是四、五代男女團）高度統一的妝造（臥蠶�
 - [x] **51 隊主力團庫建置與自動化管線**：`scripts/add_group.py`（720p 雙線並行抓取 ＋ 解析度自適應人臉門檻 ＋ 短名/子字串詞邊界防誤擋）已完成第一版全數 **51 隊（30 女團 ＋ 1 混聲 `ALLDAY PROJECT` ＋ 20 男團，共 350 名偶像，含 24 人 `tripleS`）** 建庫並逐一通過人工縮圖審核零抓錯。
 
 ### Phase 2（商店上架、留存升級與未來選配 — 規劃中）
-- [ ] **Chrome Web Store v1 正式上架**：使用已通過零 CDN 與 `eval`/`new Function` 稽核的全離線 ZIP（58.48 MB，125 個實質檔案）送審上架（[PRIVACY.md](PRIVACY.md)、[LICENSE](LICENSE) 與 `THIRD_PARTY_NOTICES.txt` 已就緒，待補齊商店截圖與宣傳圖）。
+- [ ] **Chrome Web Store v1 正式上架**：使用已通過零 CDN 與 `eval`/`new Function` 稽核的全離線 ZIP（58.48 MB，125 個實質檔案）送審上架（Repo 已轉 Public，[PRIVACY.md](PRIVACY.md)、[LICENSE](LICENSE)、`THIRD_PARTY_NOTICES.txt` 與 `cws_assets/` 5 張無版權圖文素材均已就緒）。
 - [ ] **新團／回歸擴充與跨團合作舞台合併**：持續新增 51 隊以外的新出道／回歸團；標題同時命中兩團時動態合併兩團質心做單次閉集比對。
 - [ ] **低頻 Live 名牌模式（Beta，2–4 FPS）**：專為團體訪談／綜藝設計，採「輕量追蹤＋每秒辨識＋多幀投票＋超時自動熔斷降頻」，確保 8GB 普通筆電絕不卡死。
 - [ ] **社群內容引流引擎（Screen Time 統計）**：離線 CLI 批次跑新歌 MV / 打歌舞台的精準鏡頭秒數分配圖，用於 Threads / X / Reels 自然導流。
@@ -95,7 +95,7 @@ YouTube 頁面 (Content Script, IIFE)
 ```
 
 ### 5.2 關鍵演算法定案（經 Phase 0 實證）
-- **自清庫單一質心（Self-Cleaned Centroid）取代多原型（Multi-prototype）**：經 150 幀跨時期實測，剔除離群幀後將 20–30 張多角度向量做 L2 平均，準確率與 Margin 全面勝過 `kmeans_3/5` 與 `all_max`，且單團向量體積僅 **23–33 KB**。
+- **自清庫單一質心（Self-Cleaned Centroid）取代多原型（Multi-prototype）**：經 150 幀跨時期實測，剔除離群幀後將 20–30 張多角度向量做 L2 平均，準確率與 Margin 全面勝過 `kmeans_3/5` 與 `all_max`，且單團向量體積僅 **18.8–112.8 KB**（視 4–24 人數而定）。
 - **靜態 QDQ INT8 量化（Opset 13 per-channel）**：`det_10g + w600k_r50` 從 182.4 MB 壓至 46.1 MB（Gzip **36.3 MB**），跨時期準確率 **無損（89.3% / 共用 FP32 庫達 90.6%）**，且與 FP32 向量庫直接相容（餘弦保真度 `0.9837`），全平台只需維護一套 FP32 建庫向量。
 - **Dummy 欄位匈牙利去重**：在 `N × M` 相似度矩陣右側補 `N` 個數值為 `threshold` 的虛擬未知欄，確保低於門檻的伴舞或模糊臉絕不會搶佔成員名額或扭曲其他人的配對。
 
