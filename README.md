@@ -62,8 +62,8 @@ Existing tools break down in two ways:
       <p align="center"><b>HD / Lite Modes &amp; 100% Offline Engine</b><br /><sub>Zero cloud APIs, zero CDNs, and automatic 0 MB RAM idle unload after 3 min.</sub></p>
     </td>
     <td width="50%">
-      <img src="cws_assets/screenshot_1_pause_to_id.png" alt="Pause-to-ID on YouTube" />
-      <p align="center"><b>Instant Pause-to-ID Inside YouTube</b><br /><sub>Clean frame capture, 1-click group switcher, and instant dismiss on Play / Esc.</sub></p>
+      <img src="cws_assets/screenshot_5_shorts_cross_group.png" alt="YouTube Shorts & Cross-Group Cha Support" />
+      <p align="center"><b>YouTube Shorts &amp; Cross-Group Cha Support</b><br /><sub>Native BiasID button, auto-merged groups, same-group colors &amp; anti-overlap tags.</sub></p>
     </td>
   </tr>
 </table>

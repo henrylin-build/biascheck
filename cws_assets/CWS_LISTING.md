@@ -13,6 +13,7 @@ Ready-to-paste fields for the [Chrome Web Store Developer Dashboard](https://chr
   2. `cws_assets/screenshot_2_large_group.png`
   3. `cws_assets/screenshot_3_hover_card.png`
   4. `cws_assets/screenshot_4_popup_offline.png`
+  5. `cws_assets/screenshot_5_shorts_cross_group.png`
 - **Small Promo Tile (`440×280` RGB PNG, no alpha)**:
   - `cws_assets/promo_small_440x280.png`
 
