@@ -10,7 +10,7 @@
 [![Groups & Idols](https://img.shields.io/badge/Roster-51%20Groups%20%C2%B7%20350%20Idols-EC6CB9?style=flat-square)](#supported-groups-51-groups--350-idols)
 [![100% Offline](https://img.shields.io/badge/Inference-100%25%20Offline%20%C2%B7%20%240%20Server-2ECC71?style=flat-square)](#architecture)
 [![ONNX Runtime Web](https://img.shields.io/badge/ONNX%20Runtime%20Web-WASM%20SIMD%20%2F%20WebGPU-5BC0EB?style=flat-square)](#benchmarks)
-[![Tests](https://img.shields.io/badge/Vitest%20Parity-13%2F13%20Passing-A78BFA?style=flat-square)](extension/tests/parity.test.ts)
+[![Tests](https://img.shields.io/badge/Vitest%20Parity-17%2F17%20Passing-A78BFA?style=flat-square)](extension/tests/parity.test.ts)
 [![License: MIT](https://img.shields.io/badge/License-MIT%20(Code)-F5B041?style=flat-square)](LICENSE)
 
 <p>
@@ -76,12 +76,13 @@ Existing tools break down in two ways:
 
 | Feature | How It Works |
 | :--- | :--- |
-| **Pause-to-ID (`Alt + I`)** | Auto-pauses visible YouTube Watch &amp; Shorts `<video>` players, extracts a clean frame (with automatic `captureVisibleTab` fallback for DRM), and renders letterbox-aware overlays that clear instantly on Play, Seek, or `Esc`. |
-| **Closed-Set 1-to-1 Matching** | Word-boundary-safe EN/KR/JP title detection locks onto the active group, then pairs faces via dummy-column Hungarian assignment so the same idol is never labeled twice and backup dancers never steal member slots. |
+| **Pause-to-ID (`Alt + I`)** | Auto-pauses visible YouTube Watch &amp; Shorts `<video>` players (native player bar icon on Watch + circular **`BiasID`** button in the Shorts action bar), extracts a clean frame (with automatic `captureVisibleTab` fallback for DRM), and renders overlays that clear instantly on Play, Seek, Shorts swipe, or `Esc`. |
+| **Closed-Set &amp; Cross-Group "Cha" Matching** | Word-boundary-safe EN/KR/JP title, hashtag, `@handle`, and Shorts sound detection auto-locks single groups or merges **2–4 groups** on cross-group dance challenges. On Shorts, a lazy **All-51-Groups cross-group fallback** (`< 1 ms` / `700 KB` RAM) rescues guest idols automatically, with manual **`All 51 Groups (Cross-Group / Cha)`** selection in Popup &amp; Toast. |
+| **Same-Group Colors &amp; Anti-Overlap Pills** | Single-group frames use per-member colors; multi-group frames automatically unify colors per group with tinted group badges. `pillLayout.ts` staggers crowded narrow-screen Shorts &amp; large-group pills above/below or in clean leader-line tiers with zero overlap. |
 | **Honest Confidence UI** | High confidence (`≥ 0.40`) renders solid `NAME`; medium (`0.30–0.40`) renders dashed `NAME?`; unmatched faces (`< 0.30`) stay hidden by default (toggleable via `Advanced → Show Unmatched Faces`). |
 | **Dual On-Device Modes** | **HD (Best Accuracy)**: Opset-13 QDQ INT8 (`det_10g + w600k_r50`) on WASM SIMD. **Lite (Ultra Fast)**: FP32 (`det_500m + w600k_mbf`) with WebGPU acceleration + automatic WASM fallback. |
-| **Zero-Friction UX** | Hover or click any nameplate for member bio &amp; **`★ Set as Bias`**; 1-click alphabetical group switcher in the top-left toast; **Reaction Video Mode** for split-screen videos; automatic `0 MB` RAM unload after 3 minutes idle. |
-| **100% Offline CWS Package** | Bundles local `onnxruntime-web` JSEP WASM/MJS, HD &amp; Lite models, and all 51 group centroids in a single **58.48 MB** ZIP (125 files) with zero external CDN requests. |
+| **Zero-Friction UX** | Hover or click any nameplate for member bio &amp; per-group **`★ Set as Bias`**; 1-click group &amp; All-51-Groups switcher in the toast; **Reaction Video Mode** for split-screen videos; automatic `0 MB` RAM unload after 3 minutes idle. |
+| **100% Offline CWS Package** | Bundles local `onnxruntime-web` JSEP WASM/MJS, HD &amp; Lite models, and all 51 group centroids in a single **58.49 MB** ZIP (125 files) with zero external CDN requests. |
 
 ---
 
@@ -103,10 +104,10 @@ BiasCheck uses a **Chrome MV3 four-tier isolated architecture** so heavy ONNX in
 
 ```mermaid
 flowchart TD
-    YT["<b>1. YouTube Page (Content Script)</b><br/>Auto-pause #movie_player / Shorts · Title group lock · Clean frame draw<br/>Letterbox &amp; ResizeObserver overlay · Hover/pinned mini-cards"]
-    SW["<b>2. Background Service Worker</b><br/>Serialized Offscreen lifecycle · inFlightCount lock · 3-min idle teardown<br/>Alt+I command · captureVisibleTab DRM fallback · Session telemetry"]
+    YT["<b>1. YouTube Page (Content Script)</b><br/>Watch &amp; Shorts BiasID button · Multi-group title/hashtag/audio lock<br/>Anti-overlap pill layout · Group-unified colors · Hover/pinned mini-cards"]
+    SW["<b>2. Background Service Worker</b><br/>Serialized Offscreen lifecycle · inFlightCount lock · 3-min idle teardown<br/>Alt+I command · captureVisibleTab DRM fallback · Sanitized settings"]
     OFF["<b>3. Offscreen Document (Thin Proxy)</b><br/>Resolves local chrome.runtime.getURL paths for models, WASM &amp; galleries<br/>120s watchdog · Keeps extension main thread &amp; Popup 100% responsive"]
-    WKR["<b>4. Dedicated Web Worker (inference-worker.js)</b><br/>onnxruntime-web (JSEP) · Strict sequential det → rec init + runQueue<br/>Auto routing: INT8 HD → WASM SIMD | FP32 Lite → WebGPU / WASM<br/>SCRFD 640×640 → 5-pt Umeyama 112×112 → ArcFace 512-d → Hungarian 1-to-1"]
+    WKR["<b>4. Dedicated Web Worker (inference-worker.js)</b><br/>onnxruntime-web (JSEP) · Strict sequential det → rec init + runQueue<br/>Auto routing: INT8 HD → WASM SIMD | FP32 Lite → WebGPU / WASM<br/>SCRFD 640×640 → Umeyama 112×112 → ArcFace 512-d → Multi-Group / Lazy 51-Group Matcher"]
 
     YT -- "chrome.runtime.sendMessage (20s timeout + cancel token)" --> SW
     SW -- "chrome.runtime.sendMessage" --> OFF
@@ -127,7 +128,7 @@ Zero-leakage cross-era benchmark on **ILLIT** (built strictly from Era A solo fa
 | **`Lite: det_500m + w600k_mbf`** | **15.4 MB** | **14.3 MB** | **149 / 150** | **85.9%** | — | **20 ms / 36 ms** |
 
 - **78% smaller** than FP32 with **0% accuracy loss** via Opset-13 per-channel static QDQ INT8 quantization.
-- **Numeric parity verified**: TypeScript Umeyama 2D similarity warp, SCRFD anchor decoding, and Hungarian dummy-column matching match the Python/OpenCV/SciPy reference to `< 5e-6` (`13/13` Vitest checks).
+- **Numeric parity verified**: TypeScript Umeyama 2D similarity warp, SCRFD anchor decoding, multi-group / cross-group Hungarian matching, and anti-overlap pill layout match the Python/OpenCV/SciPy reference to `< 5e-6` (`17/17` Vitest checks).
 
 ---
 
@@ -160,11 +161,11 @@ Download InsightFace **`buffalo_l`** (`det_10g.onnx`, `w600k_r50.onnx`) and **`b
 cd extension
 npm install
 
-# TypeScript check + 13 Python <-> TS parity & 51-group gallery integrity tests
+# TypeScript check + 17 Python <-> TS parity, Shorts/Cha & 51-group gallery integrity tests
 npm run typecheck
 npm run test
 
-# Build full-offline extension into extension/dist/ + run CWS audit & package ZIP (58.48 MB)
+# Build full-offline extension into extension/dist/ + run CWS audit & package ZIP (58.49 MB)
 npm run package
 ```
 
@@ -203,13 +204,13 @@ biascheck/
 │   │   ├── manifest.json            # MV3 manifest (Chrome 116+, YouTube-only host permission)
 │   │   └── THIRD_PARTY_NOTICES.txt  # Bundled OSS & pretrained model weight attributions
 │   ├── scripts/                     # build.mjs & package.mjs (zero-CDN / eval audit + ZIP packager)
-│   ├── src/                         # background/, content/, offscreen/ (worker), popup/, shared/
-│   └── tests/                       # Vitest numeric parity suite (13 tests) + committed fixtures
+│   ├── src/                         # background/, content/, offscreen/ (worker), popup/, shared/ (incl. pillLayout.ts)
+│   └── tests/                       # Vitest parity, multi-group Cha & layout suite (17 tests) + fixtures
 ├── groups_config/                   # Declarative metadata & fancam search configs (51 groups)
 ├── scripts/add_group.py             # Automated fancam discovery, self-cleaning & review sheet CLI
 ├── phase0/                          # Cross-era benchmark & Opset-13 QDQ INT8 quantization pipeline
 ├── cws_assets/                      # Copyright-free 1280×800 screenshots, 440×280 promo & listing copy
-├── PRD.md                           # Product Requirements Document (v0.3)
+├── PRD.md                           # Product Requirements Document (v0.4)
 ├── PROGRESS.md                      # Single source of truth: Decision Log, benchmarks & 51-group table
 ├── PRIVACY.md                       # Chrome Web Store Privacy Policy
 └── LICENSE                          # MIT License (source code)

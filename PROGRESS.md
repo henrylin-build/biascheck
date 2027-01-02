@@ -1,7 +1,7 @@
 # BiasCheck — 開發進度與實驗紀錄 (PROGRESS)
 
-> **目前階段：** Phase 1.8 完成 — **51 / 51 隊（350 名偶像）v1 全數建庫上線**，準備進入 Phase 2（CWS 商店上架與社群引流）
-> **最後更新：** 2027-01-01
+> **目前階段：** Phase 1.9 完成 — **51 隊（350 名偶像）v1 滿編 ＋ YouTube Shorts 原生支援 ＋ 跨團 Cha 自動辨識與名牌防重疊**，準備進入 Phase 2（CWS 商店上架與社群引流）
+> **最後更新：** 2027-01-02
 > **目前支援團體（51 隊，共 350 名偶像）：**
 > - 女團／混聲（31 隊）：`ILLIT`、`TUIDE`、`IVE`、`ALLDAY PROJECT`、`aespa`、`LE SSERAFIM`、`NewJeans`、`NMIXX`、`i-dle`、`BABYMONSTER`、`Hearts2Hearts`、`MEOVV`、`KiiiKiii`、`KISS OF LIFE`、`KATSEYE`、`TWICE`、`BLACKPINK`、`ITZY`、`Red Velvet`、`STAYC`、`izna`、`XG`、`FIFTY FIFTY`、`fromis_9`、`Kep1er`、`UNIS`、`NiziU`、`QWER`、`RESCENE`、`SAY MY NAME`、`tripleS`（24 人）
 > - 男團（20 隊）：`Stray Kids`、`ENHYPEN`、`TXT`、`SEVENTEEN`、`BTS`、`ZEROBASEONE`、`RIIZE`、`BOYNEXTDOOR`、`TWS`、`NCT WISH`、`CORTIS`、`KickFlip`、`&TEAM`、`ATEEZ`、`TREASURE`、`THE BOYZ`、`P1Harmony`、`NCT DREAM`、`NCT 127`、`EXO`
@@ -17,6 +17,7 @@
 | **Phase 1** | Chrome MV3 Extension MVP | ✅ 完成 | TypeScript + Vite + `onnxruntime-web`；Vitest 6/6 數值對拍通過；YouTube 實機實測準確率達標 |
 | **Phase 1.5** | CWS 上架清理 ＋ 獨立 Worker 防死鎖重構 | ✅ 完成 | 推論搬進獨立 `inference-worker.js`（標準 JSEP ＋ 循序載入，根治 Asyncify 死鎖與 Popup 凍結）；YouTube 隱藏播放器防呆與黑畫面降級；預設隱藏 `Unknown` 伴舞框；`npm run package` 零 CDN 審計通過（**57.82 MB** ZIP） |
 | **Phase 1.8** | 51 隊第一版建庫（30 女 + 混聲 + 20 男） | ✅ 完成 (51/51) | **全部 51 隊、350 名偶像全數建庫完成並通過人工縮圖審核零抓錯**（含 24 人 `tripleS`）；Vitest 擴充至 **13/13 全過**；離線 CWS ZIP 總計僅 **58.48 MB**（125 個實質檔案） |
+| **Phase 1.9** | YouTube Shorts 原生支援、跨團 Cha 辨識與名牌防重疊 | ✅ 完成 | Shorts 右側動作列原生 `BiasID` 按鈕 ＋ 滑動換片自動清理；`detectGroupsFromTitle` 多團合併 ＋ Shorts 預設懶載入 51 團全庫補搜（5 臉 `< 0.6 ms`、`700 KB` 快取）；多團同色分組與 `pillLayout.ts` 窄畫面名牌錯開；`/swarm audit` 全數 High/Medium 修復並擴充 Vitest 至 **17/17 全過**；CWS ZIP **58.49 MB** |
 | **Phase 2** | 商店上架、Live 訪談模式與社群內容引流 | 🚧 上架送審中 | Repo 已轉 Public（公開 `PRIVACY.md` 就緒）、5 張無版權 CWS 商店圖與 `cws_assets/CWS_LISTING.md` 就緒；待審核通過後啟動 2–4 FPS 綜藝名牌模式與 Screen Time 鏡頭秒數統計 |
 
 ---
@@ -95,9 +96,9 @@
 | `sc_mbf` (FP32 Lite) | 15.4 MB | 14.3 MB | 149/150 | 85.9% | — | +0.133 | 20 ms / 36 ms |
 
 ### Chrome Web Store 離線打包狀態（`npm --prefix extension run package`）
-- **輸出檔**：`extension/release/biascheck-v0.1.0.zip`（**58.48 MB**，**125 個實質檔案**（已過濾目錄項），含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + **51 團 350 人雙向量庫** + `icon{16,32,48,128}.png` + `THIRD_PARTY_NOTICES.txt`；已刪除過期 `extension/dist.zip`）
-- **合規與安全稽核**：`manifest.json` 設定 `minimum_chrome_version: "116"`、保留 `activeTab`（`captureVisibleTab` 必需）、收斂 `web_accessible_resources` 僅開放 `galleries/groups.json`；`build.mjs` 掃描全部 `.js`/`.mjs` 清除 jsdelivr 殘留；`package.mjs` 驗證零外部 CDN、零自研腳本 `eval()`/`new Function()`（並註記 `onnxruntime-web` JSEP Emscripten embind 字串供 CWS 審查備註）、`icon32.png` 與 `THIRD_PARTY_NOTICES.txt`；根目錄補齊 `PRIVACY.md` 與 `LICENSE`（明列排除 InsightFace 非商用權重）。
-- **實機驗收**：已在真實 YouTube TUIDE 遠景多人舞台（含戴帽伴舞）驗證，6/6 可見成員精準框出，兩名伴舞完美擋在門檻外未搶佔空缺團員名額。
+- **輸出檔**：`extension/release/biascheck-v0.2.0.zip`（**58.49 MB**，**125 個實質檔案**（已過濾目錄項），含本地 ORT JSEP WASM/MJS + `inference-worker.js` + HD & Lite 雙模型 + **51 團 350 人雙向量庫** + `icon{16,32,48,128}.png` + `THIRD_PARTY_NOTICES.txt`）
+- **合規與安全稽核**：`manifest.json` 設定 `minimum_chrome_version: "116"`、保留 `activeTab`（`captureVisibleTab` 必需）、收斂 `web_accessible_resources` 僅開放 `galleries/groups.json`；`build.mjs` 掃描全部 `.js`/`.mjs` 清除 jsdelivr 殘留；`package.mjs` 驗證零外部 CDN、所有 manifest 入口檔存在、零自研腳本 `eval()`/`new Function()`（並限制 `onnxruntime-web` JSEP Emscripten embind 白名單上限為 `1/1x`）、`icon32.png` 與 `THIRD_PARTY_NOTICES.txt`；根目錄補齊 `PRIVACY.md` 與 `LICENSE`（明列排除 InsightFace 非商用權重）。
+- **實機驗收**：已在真實 YouTube 長影片多人舞台（TUIDE 6/6 成員精準框出、伴舞擋在門檻外）與 YouTube Shorts 3 團合跳 Cha（TUIDE + MEOVV + RESCENE 5/5 成員跨團命中＋同團配色＋防重疊排布）完成實機驗證。
 
 ---
 
@@ -114,6 +115,9 @@
 | CWS 合規與打包加固 | 缺少 `PRIVACY.md` / `LICENSE` / `THIRD_PARTY_NOTICES.txt`、`icon32.png`、`minimum_chrome_version`；128px 圖示鋸齒；`package.mjs` 檔數含目錄項且未掃描 `eval`/`new Function`；`parity.test.ts` 讀 gitignored 檔 | 上架前全面稽核揭露多項 CWS 退件與可重現性風險；且確認 Chromium `captureVisibleTab` 仍需保留 `activeTab` | 補齊 `PRIVACY.md`、`LICENSE`、`THIRD_PARTY_NOTICES.txt`；8x 超採樣重製 `icon{16,32,48,128}.png`（128px 含 16px 透明留白）；設定 `minimum_chrome_version: "116"` 並保留 `activeTab`、移除未使用 WAR `icons/*.png`；加固 `build.mjs`（全 `.js`/`.mjs` 清 CDN）與 `package.mjs`（實質檔數、`eval`/`new Function` 稽核）；刪除過期 `extension/dist.zip`；`parity.test.ts` 改讀入庫夾具並擴至 13 項測試 |
 | 小卡 `ResizeObserver` 閃爍 | 滑鼠移上名牌時 `.bc-card` 只閃出 ~15% 半透明鬼影無法彈出 | `renderFacesOverlay` 每次重建 `ResizeObserver` 觸發首幀回呼，形成 60fps 無限重畫迴圈打斷 140ms 淡入 | 同組 `player`/`video` 只綁定一次 `ResizeObserver` 並比對 `observedSizeKey`；新增點擊名牌釘選小卡、`z-index` 提至 `62`（蓋過 YouTube 控制列） |
 | CWS 商店無版權圖文素材 | 真實韓團舞台截圖有肖像與廣播版權風險 | 需符合 CWS `1280×800` 與 `440×280` 無透明層（RGB）規範 | 以原創虛構舞台底圖 ＋ 實測 `det_10g` 精準對框合成 4 張 `1280×800` 截圖與 1 張 `440×280` Promo Tile，連同複製貼上文案存於 `cws_assets/`；Repo 轉 Public 提供公開 `PRIVACY.md` URL |
+| YouTube Shorts 原生支援 | Shorts 無 `#movie_player .ytp-right-controls`、`#player-container` 有 `overflow: hidden` 且標題常僅有 emoji／Hashtag／原聲標籤 | Overlay 掛在 `.html5-video-player` 內會被 `ytd-reel-player-overlay-renderer` 攔截點擊與裁切；滾動換片複用 `<video>` 易殘留舊框 | 右側動作列注入圓形 `BiasID` 按鈕（含 FAB 降級）；Overlay 與 Toast 改掛高於 `ytd-reel-player-overlay-renderer` 之 `overlayHost` 並攔截 pointer 事件；監聽 `emptied`/`loadedmetadata` 與節流 `MutationObserver` 即時清框；補抓 Shorts Hashtag、`@handle` 與原聲標籤 |
+| 跨團 Cha（2–3+ 團）辨識與全庫補搜 | 單團模式遇 3 團合跳會因標題平手歸零；實測 51 團有 13 組撞名藝名，且客串成員（如 IVE WONYOUNG 對 ILLIT MINJU 達 `0.452`）會搶佔主場空位；NCT `HAECHAN` 跨分隊相似度僅 `0.550` | 5 臉比對全庫 350 人僅 `0.55 ms`、`700 KB` Float32 記憶體；分隊家族 `canonicalId` 可準確區分 `nct_*` 同人與 `nmixx`/`triples` 同名 `JIWOO` | `detectGroupsFromTitle()` 自動合併 2–4 團；`MultiGroupMatcher` 採 `(groupId, member)` 複合鍵 ＋ `canonicalId` 同人保護 ＋ Top-K Hungarian 剪枝；Shorts 預設開啟懶載入 51 團補搜（高門檻 `0.42`/`0.50` ＋ Margin `>= 0.05` ＋ `+0.12` 壓倒性覆寫與主場空位回收）；下拉選單新增 `All 51 Groups (Cross-Group / Cha)` |
+| 多團配色與窄畫面名牌防重疊 | 跨團時每人各自代表色會在不同團之間撞色；9:16 窄畫面 5 人並排時名牌互相壓疊，且小卡繼承 `white-space: nowrap` 溢出 | 實機 3 團 5 人 Shorts 截圖驗證同團同色與上下錯開可大幅提升可讀性 | 畫面命中 2+ 團時改套 `MULTI_GROUP_PALETTE` 同團同色（含 `.bc-group-tag` 著色）；新增 `pillLayout.ts` 自動水平收邊、優先翻至臉框另一側、超密集隊形分層抬高並附 `--bc-stem-x` 細引導線；小卡改為自動換行並依最終座標獨立調整展開方向 |
 
 ---
 
