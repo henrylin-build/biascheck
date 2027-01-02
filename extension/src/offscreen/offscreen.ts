@@ -85,6 +85,8 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage, _sender, sendResponse
       baseUrl: chrome.runtime.getURL(''),
       imageDataUrl: msg.imageDataUrl,
       groupId: msg.groupId,
+      groupIds: msg.groupIds,
+      crossGroupFallback: msg.crossGroupFallback,
       settings: msg.settings,
       captureMethod: msg.captureMethod,
       cropRect: msg.cropRect,

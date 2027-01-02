@@ -1,7 +1,9 @@
 import {
   DEFAULT_SETTINGS,
+  type ExecutionProviderMode,
   type ExtensionSettings,
   type IdentifyResponse,
+  type ModelTier,
   type RuntimeMessage,
 } from '../shared/types';
 
@@ -20,9 +22,49 @@ function isYouTubeUrl(url?: string): boolean {
   }
 }
 
+function clampFinite(value: unknown, fallback: number, min: number, max: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(min, Math.min(max, value));
+}
+
 async function getSettings(): Promise<ExtensionSettings> {
   const stored = await chrome.storage.local.get('biascheckSettings');
-  return { ...DEFAULT_SETTINGS, ...(stored.biascheckSettings ?? {}) };
+  const raw = (stored.biascheckSettings ?? {}) as Partial<ExtensionSettings>;
+  const merged: ExtensionSettings = { ...DEFAULT_SETTINGS, ...raw };
+
+  const threshold = clampFinite(merged.threshold, DEFAULT_SETTINGS.threshold, 0.05, 0.95);
+  const highThreshold = Math.max(
+    threshold,
+    clampFinite(merged.highThreshold, DEFAULT_SETTINGS.highThreshold, 0.05, 0.99)
+  );
+  const modelTier: ModelTier =
+    merged.modelTier === 'hd' || merged.modelTier === 'lite'
+      ? merged.modelTier
+      : DEFAULT_SETTINGS.modelTier;
+  const providerMode: ExecutionProviderMode =
+    merged.providerMode === 'auto' ||
+    merged.providerMode === 'webgpu' ||
+    merged.providerMode === 'wasm'
+      ? merged.providerMode
+      : DEFAULT_SETTINGS.providerMode;
+
+  return {
+    ...merged,
+    selectedGroupId:
+      typeof merged.selectedGroupId === 'string' && merged.selectedGroupId.trim()
+        ? merged.selectedGroupId
+        : DEFAULT_SETTINGS.selectedGroupId,
+    modelTier,
+    providerMode,
+    allowDuplicates: Boolean(merged.allowDuplicates),
+    showUnknown: Boolean(merged.showUnknown),
+    threshold,
+    highThreshold,
+    biases:
+      merged.biases && typeof merged.biases === 'object' && !Array.isArray(merged.biases)
+        ? merged.biases
+        : {},
+  };
 }
 
 async function ensureOffscreenDocument(): Promise<void> {
@@ -81,7 +123,10 @@ async function sendToOffscreenWithRetry(message: RuntimeMessage): Promise<Identi
     return (await chrome.runtime.sendMessage(message)) as IdentifyResponse;
   } catch (err) {
     const errMsg = err instanceof Error ? err.message : String(err);
-    if (!errMsg.includes('Receiving end does not exist')) {
+    const isTransientOffscreenError =
+      errMsg.includes('Receiving end does not exist') ||
+      errMsg.includes('The message port closed before a response was received');
+    if (!isTransientOffscreenError) {
       throw err;
     }
     // Offscreen module script may still be registering onMessage right after createDocument()
@@ -129,6 +174,8 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage, sender, sendResponse)
       videoWidth: msg.videoWidth,
       videoHeight: msg.videoHeight,
       groupId: msg.groupId,
+      groupIds: msg.groupIds,
+      crossGroupFallback: msg.crossGroupFallback,
       captureMethod: msg.captureMethod,
       cropRect: msg.cropRect,
     })
@@ -153,6 +200,8 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage, sender, sendResponse)
           videoWidth: msg.videoWidth,
           videoHeight: msg.videoHeight,
           groupId: msg.groupId,
+          groupIds: msg.groupIds,
+          crossGroupFallback: msg.crossGroupFallback,
           captureMethod: 'visible-tab',
           cropRect: msg.cropRect,
         })

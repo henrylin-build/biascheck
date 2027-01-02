@@ -8,17 +8,24 @@
  */
 
 import * as ort from 'onnxruntime-web';
-import { ClosedSetMatcher } from '../shared/matcher';
+import {
+  applyCrossGroupFallback,
+  galleryToMultiGroupEntries,
+  MultiGroupMatcher,
+  type MultiGroupEntry,
+  type MultiGroupMatchOutcome,
+} from '../shared/matcher';
 import { decodeScrfdOutputs, rgbaToNchwFloat32 } from '../shared/scrfd';
-import type {
-  CropRect,
-  ExecutionProviderMode,
-  ExtensionSettings,
-  GalleryJson,
-  GroupsRegistry,
-  IdentifiedFace,
-  IdentifyResponse,
-  ModelTier,
+import {
+  ALL_GROUPS_ID,
+  type CropRect,
+  type ExecutionProviderMode,
+  type ExtensionSettings,
+  type GalleryJson,
+  type GroupsRegistry,
+  type IdentifiedFace,
+  type IdentifyResponse,
+  type ModelTier,
 } from '../shared/types';
 import { alignFaceToImageData } from '../shared/umeyama';
 
@@ -45,6 +52,8 @@ export interface WorkerIdentifyRequest {
   baseUrl: string;
   imageDataUrl: string;
   groupId: string;
+  groupIds?: string[];
+  crossGroupFallback?: boolean;
   settings: ExtensionSettings;
   captureMethod: 'video-canvas' | 'visible-tab';
   cropRect?: CropRect;
@@ -65,7 +74,9 @@ interface LoadedEngine {
 let ortConfigured = false;
 let engine: LoadedEngine | null = null;
 let registryCache: GroupsRegistry | null = null;
-const galleryCache = new Map<string, ClosedSetMatcher>();
+let registryPromise: Promise<GroupsRegistry> | null = null;
+const groupEntriesCache = new Map<string, MultiGroupEntry[]>();
+const allEntriesCache = new Map<ModelTier, Promise<MultiGroupEntry[]>>();
 let idleTimer: number | null = null;
 let inFlightCount = 0;
 
@@ -114,7 +125,7 @@ function armIdleTimer() {
   }, IDLE_UNLOAD_MS);
 }
 
-async function releaseEngine() {
+async function releaseSessions() {
   const current = engine;
   engine = null;
   if (!current) return;
@@ -129,6 +140,12 @@ async function releaseEngine() {
   } catch {
     // Ignore release error
   }
+}
+
+async function releaseEngine() {
+  await releaseSessions();
+  groupEntriesCache.clear();
+  allEntriesCache.clear();
 }
 
 async function loadModelBuffer(baseUrl: string, relPath: string): Promise<Uint8Array> {
@@ -227,7 +244,7 @@ async function ensureEngine(
   }
 
   const t0 = performance.now();
-  await releaseEngine();
+  await releaseSessions();
 
   const files = MODEL_FILES[tier];
 
@@ -263,22 +280,30 @@ async function ensureEngine(
 
 async function getRegistry(baseUrl: string): Promise<GroupsRegistry> {
   if (registryCache) return registryCache;
+  if (registryPromise) return registryPromise;
   const normBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  const resp = await fetch(`${normBase}galleries/groups.json`);
-  if (!resp.ok) {
-    throw new Error(`Failed to load groups registry (${resp.status})`);
-  }
-  registryCache = (await resp.json()) as GroupsRegistry;
-  return registryCache;
+  registryPromise = (async () => {
+    const resp = await fetch(`${normBase}galleries/groups.json`);
+    if (!resp.ok) {
+      throw new Error(`Failed to load groups registry (${resp.status})`);
+    }
+    const parsed = (await resp.json()) as GroupsRegistry;
+    registryCache = parsed;
+    return parsed;
+  })().catch((err) => {
+    registryPromise = null;
+    throw err;
+  });
+  return registryPromise;
 }
 
-async function getMatcher(
+async function getGroupEntries(
   baseUrl: string,
   groupId: string,
   tier: ModelTier
-): Promise<ClosedSetMatcher> {
+): Promise<MultiGroupEntry[]> {
   const key = `${groupId}:${tier}`;
-  const cached = galleryCache.get(key);
+  const cached = groupEntriesCache.get(key);
   if (cached) return cached;
 
   const reg = await getRegistry(baseUrl);
@@ -292,9 +317,38 @@ async function getMatcher(
     throw new Error(`Failed to load gallery for ${groupId} (${resp.status})`);
   }
   const json = (await resp.json()) as GalleryJson;
-  const matcher = new ClosedSetMatcher(json);
-  galleryCache.set(key, matcher);
-  return matcher;
+  const entries = galleryToMultiGroupEntries(json, group);
+  groupEntriesCache.set(key, entries);
+  return entries;
+}
+
+async function getMultiGroupEntries(
+  baseUrl: string,
+  groupIds: readonly string[],
+  tier: ModelTier
+): Promise<MultiGroupEntry[]> {
+  const lists = await Promise.all(groupIds.map((gid) => getGroupEntries(baseUrl, gid, tier)));
+  return lists.flat();
+}
+
+function getAllGroupEntries(baseUrl: string, tier: ModelTier): Promise<MultiGroupEntry[]> {
+  const existing = allEntriesCache.get(tier);
+  if (existing) return existing;
+
+  const promise = (async () => {
+    const reg = await getRegistry(baseUrl);
+    return getMultiGroupEntries(
+      baseUrl,
+      reg.groups.map((g) => g.id),
+      tier
+    );
+  })().catch((err) => {
+    allEntriesCache.delete(tier);
+    throw err;
+  });
+
+  allEntriesCache.set(tier, promise);
+  return promise;
 }
 
 async function decodeImageToCanvas(
@@ -349,8 +403,20 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
   try {
     configureOrt(req.baseUrl);
 
-    const [matcher, frameCanvas] = await Promise.all([
-      getMatcher(req.baseUrl, req.groupId, req.settings.modelTier),
+    const isAllGroups = req.groupId === ALL_GROUPS_ID;
+    let targetGroupIds: string[] = [];
+    if (!isAllGroups) {
+      const filtered =
+        req.groupIds && req.groupIds.length > 0
+          ? Array.from(new Set(req.groupIds.filter((id) => id && id !== ALL_GROUPS_ID)))
+          : [];
+      targetGroupIds = filtered.length > 0 ? filtered : [req.groupId];
+    }
+
+    const [primaryEntries, frameCanvas] = await Promise.all([
+      isAllGroups
+        ? getAllGroupEntries(req.baseUrl, req.settings.modelTier)
+        : getMultiGroupEntries(req.baseUrl, targetGroupIds, req.settings.modelTier),
       decodeImageToCanvas(req.imageDataUrl, req.cropRect),
     ]);
     const { engine: eng, loadMs } = await ensureEngine(
@@ -417,6 +483,8 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
           provider: eng.activeProvider,
           modelTier: eng.tier,
           groupId: req.groupId,
+          groupIds: isAllGroups ? undefined : targetGroupIds,
+          crossGroupHits: 0,
           detMs,
           recMs: 0,
           totalMs: Math.round(performance.now() - totalStart),
@@ -447,12 +515,58 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
     }
     const recMs = Math.round(performance.now() - recStart);
 
-    // 3. Closed-Set Cosine + Hungarian Matching (matcher normalizes embeddings internally)
-    const matches = matcher.matchFaces(embeddings, {
-      threshold: req.settings.threshold,
-      highThreshold: req.settings.highThreshold,
-      allowDuplicates: req.settings.allowDuplicates,
-    });
+    // 3. Closed-Set / Multi-Group Matching + Optional Lazy All-Groups Cross-Group Fallback
+    let matches: MultiGroupMatchOutcome[];
+    let crossGroupHits = 0;
+
+    if (isAllGroups) {
+      const allMatcher = new MultiGroupMatcher(primaryEntries);
+      matches = allMatcher.matchFaces(embeddings, {
+        threshold: Math.max(req.settings.threshold + 0.10, 0.40),
+        highThreshold: Math.max(req.settings.highThreshold + 0.08, 0.48),
+        allowDuplicates: req.settings.allowDuplicates,
+        minMargin: 0.05,
+        topKPrune: 10,
+      });
+    } else {
+      const primaryMatcher = new MultiGroupMatcher(primaryEntries);
+      matches = primaryMatcher.matchFaces(embeddings, {
+        threshold: req.settings.threshold,
+        highThreshold: req.settings.highThreshold,
+        allowDuplicates: req.settings.allowDuplicates,
+      });
+
+      if (req.crossGroupFallback) {
+        const overrideMargin = 0.12;
+        const needsFallback = matches.some(
+          (m) => m.member === null || m.score + overrideMargin <= 1.0
+        );
+        if (needsFallback) {
+          try {
+            const allEntries = await getAllGroupEntries(req.baseUrl, req.settings.modelTier);
+            const fbRes = applyCrossGroupFallback(
+              embeddings,
+              matches,
+              primaryEntries,
+              allEntries,
+              {
+                threshold: req.settings.threshold,
+                highThreshold: req.settings.highThreshold,
+                allowDuplicates: req.settings.allowDuplicates,
+                overrideMargin,
+              }
+            );
+            matches = fbRes.matches;
+            crossGroupHits = fbRes.crossGroupHits;
+          } catch (err) {
+            console.warn(
+              '[BiasCheck Worker] Cross-group fallback failed, keeping Stage 1 matches:',
+              err
+            );
+          }
+        }
+      }
+    }
 
     const faces: IdentifiedFace[] = detected.map((f, idx) => {
       const m = matches[idx];
@@ -468,10 +582,12 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
         detScore: Number(f.score.toFixed(3)),
         facePx: Math.round(Math.min(x2 - x1, y2 - y1)),
         member: m.member,
+        groupId: m.groupId,
         score: Number(m.score.toFixed(3)),
         confidence: m.confidence,
         topCandidates: m.topCandidates.map((c) => ({
           member: c.member,
+          groupId: c.groupId,
           score: Number(c.score.toFixed(3)),
         })),
       };
@@ -484,6 +600,8 @@ async function handleIdentify(req: WorkerIdentifyRequest): Promise<IdentifyRespo
         provider: eng.activeProvider,
         modelTier: eng.tier,
         groupId: req.groupId,
+        groupIds: isAllGroups ? undefined : targetGroupIds,
+        crossGroupHits,
         detMs,
         recMs,
         totalMs: Math.round(performance.now() - totalStart),

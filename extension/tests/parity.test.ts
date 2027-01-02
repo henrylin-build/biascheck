@@ -1,9 +1,24 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { detectGroupFromTitle } from '../src/shared/groups';
+import { detectGroupFromTitle, detectGroupsFromTitle } from '../src/shared/groups';
 import { linearSumAssignment } from '../src/shared/hungarian';
-import { ClosedSetMatcher, cosineDot, l2Normalize } from '../src/shared/matcher';
+import {
+  applyCrossGroupFallback,
+  buildMemberCanonicalId,
+  ClosedSetMatcher,
+  cosineDot,
+  galleryToMultiGroupEntries,
+  l2Normalize,
+  matchWithCrossGroupFallback,
+  MultiGroupMatcher,
+  type MultiGroupEntry,
+} from '../src/shared/matcher';
+import {
+  computeInitialPillLeft,
+  computePillPlacements,
+  type PillLayoutInput,
+} from '../src/shared/pillLayout';
 import { decodeScrfdOutputs, nms, rgbaToNchwFloat32 } from '../src/shared/scrfd';
 import type { DetectedFace } from '../src/shared/scrfd';
 import type { GalleryJson, GroupsRegistry } from '../src/shared/types';
@@ -430,6 +445,366 @@ describe('BiasCheck TS <-> Python Phase 0 Numeric Parity', () => {
     expect(detectGroupFromTitle('2 Baddies Official MV', syntheticRegistry)?.id).toBe('group_b');
   });
 
+  it('YouTube Shorts auto-detector handles hashtags, @handles, sound attribution, and K-Pop Shorts terms without false positives', () => {
+    const registry: GroupsRegistry = JSON.parse(readFileSync(GROUPS_PATH, 'utf-8'));
+
+    // Shorts K-Pop challenge terms corroborate ambiguous group keywords
+    expect(detectGroupFromTitle('TWICE 챌린지 🎀', registry)?.id).toBe('twice');
+    expect(detectGroupFromTitle('TXT Dance Challenge 🔥', registry)?.id).toBe('txt');
+    expect(detectGroupFromTitle('STAYC 비하인드 🫶', registry)?.id).toBe('stayc');
+    expect(detectGroupFromTitle('Magnetic 챌린지', registry)?.id).toBe('illit');
+
+    // Underscore-separated & compact hashtags / @handles
+    expect(detectGroupFromTitle('POV ✨', registry, '@LE_SSERAFIM')?.id).toBe('le_sserafim');
+    expect(detectGroupFromTitle('Dance break', registry, '', '#Stray_Kids #SKZ')?.id).toBe(
+      'stray_kids'
+    );
+    expect(detectGroupFromTitle('New vibe', registry, '', '#alldayproject')?.id).toBe(
+      'allday_project'
+    );
+
+    // Emoji-only Shorts on official group channels (even with ambiguous group names)
+    expect(detectGroupFromTitle('🎀✨', registry, '@TWICE')?.id).toBe('twice');
+    expect(detectGroupFromTitle('🔥', registry, '@TXT_bighit')?.id).toBe('txt');
+    expect(detectGroupFromTitle('💫', registry, '@STAYC_official')?.id).toBe('stayc');
+    expect(detectGroupFromTitle('👑', registry, '@weareoneEXO')?.id).toBe('exo');
+    expect(detectGroupFromTitle('💙', registry, '@TWS_PLEDIS')?.id).toBe('tws');
+
+    // Minimal title with Shorts sound/audio attribution passed via extraContext
+    expect(
+      detectGroupFromTitle('cute moment 🥹', registry, 'Random Fan', 'Original sound - Magnetic ILLIT')
+        ?.id
+    ).toBe('illit');
+
+    // Non-K-Pop Shorts with #shorts or generic words must still return null
+    const nonKpopShorts = [
+      'Twice a Day Workout #shorts',
+      'Behind The Scenes (BTS) #shorts',
+      'Red Velvet Cake Recipe #shorts',
+      'TWS Earbuds Unboxing #shorts',
+      '24 Hour Treasure Hunt Challenge #shorts',
+    ];
+    for (const title of nonKpopShorts) {
+      expect(detectGroupFromTitle(title, registry), `Expected null for "${title}"`).toBeNull();
+    }
+  });
+
+  it('detectGroupsFromTitle extracts 2–3+ groups on cross-group Cha videos while keeping single-group and song-tie precision', () => {
+    const registry: GroupsRegistry = JSON.parse(readFileSync(GROUPS_PATH, 'utf-8'));
+
+    // 3-group dance challenge Shorts
+    const threeGroups = detectGroupsFromTitle('#ILLIT #IVE #aespa 챌린지', registry).map(
+      (g) => g.id
+    );
+    expect(new Set(threeGroups)).toEqual(new Set(['illit', 'ive', 'aespa']));
+
+    // 3-group challenge mixing ambiguous ASCII group names (TWICE, TXT) + ITZY
+    const threeMixed = detectGroupsFromTitle('TWICE x TXT x ITZY 챌린지', registry).map(
+      (g) => g.id
+    );
+    expect(new Set(threeMixed)).toEqual(new Set(['twice', 'txt', 'itzy']));
+
+    // Cross-group Korean member pairs
+    const memberPairs = detectGroupsFromTitle('민주 원희 x 카리나 윈터 챌린지', registry).map(
+      (g) => g.id
+    );
+    expect(new Set(memberPairs)).toEqual(new Set(['illit', 'aespa']));
+
+    // Incidental ambiguous Korean word ("레벨") must NOT pollute aespa into multi-group
+    expect(detectGroupsFromTitle('[직캠] 에스파 넥스트 레벨', registry).map((g) => g.id)).toEqual([
+      'aespa',
+    ]);
+
+    // English member-pair Cha with K-Pop context detects both groups
+    const enMemberPairs = detectGroupsFromTitle(
+      'MINJU WONHEE x KARINA WINTER Dance Challenge',
+      registry
+    ).map((g) => g.id);
+    expect(new Set(enMemberPairs)).toEqual(new Set(['illit', 'aespa']));
+
+    // Higher-scoring group is NOT dropped by incidental "(BTS)" or "Behind The Scenes"
+    expect(
+      detectGroupsFromTitle('BLACKPINK Pink Venom MV - BTS (Behind The Scenes)', registry).map(
+        (g) => g.id
+      )
+    ).toEqual(['blackpink']);
+    expect(
+      detectGroupsFromTitle('Supernova Official MV (BTS)', registry).map((g) => g.id)
+    ).toEqual(['aespa']);
+    expect(
+      detectGroupsFromTitle('KARINA WINTER Next Level Official Stage (BTS)', registry).map(
+        (g) => g.id
+      )
+    ).toEqual(['aespa']);
+
+    // Compact tags with trailing emoji, single-word official tags, extraContext @handle, and host priority
+    expect(
+      detectGroupsFromTitle('New vibe', registry, '', '#alldayproject🔥').map((g) => g.id)
+    ).toEqual(['allday_project']);
+    expect(
+      detectGroupsFromTitle('Challenge', registry, '', '#ENHYPENofficial').map((g) => g.id)
+    ).toEqual(['enhypen']);
+    expect(
+      detectGroupsFromTitle('🔥', registry, 'SM Channel', '@weareoneEXO').map((g) => g.id)
+    ).toEqual(['exo']);
+    const hostPrioritized = detectGroupsFromTitle(
+      'Dance Challenge',
+      registry,
+      '@SEVENTEEN',
+      '#TWICE #ITZY #NMIXX #aespa #ILLIT',
+      4
+    ).map((g) => g.id);
+    expect(hostPrioritized).toHaveLength(4);
+    expect(hostPrioritized[0]).toBe('seventeen');
+
+    // Non-K-Pop titles with common English words return []
+    const extraNonKpop = [
+      'How to Kickflip in 5 Minutes',
+      'Ive never seen anything like this #shorts',
+      'Trying on New Jeans Haul',
+      'Twice a Day Workout #shorts',
+      'Behind The Scenes (BTS) #shorts',
+    ];
+    for (const title of extraNonKpop) {
+      expect(detectGroupsFromTitle(title, registry), `Expected [] for "${title}"`).toEqual([]);
+    }
+
+    // All 51 groups still detected via production detectGroupsFromTitle
+    for (const group of registry.groups) {
+      const enIds = detectGroupsFromTitle(`${group.displayName} Official MV`, registry).map(
+        (g) => g.id
+      );
+      expect(enIds, `EN title for ${group.id}`).toContain(group.id);
+    }
+
+    // Ambiguous song-only tie still returns empty array
+    const syntheticRegistry: GroupsRegistry = {
+      version: 1,
+      groups: [
+        {
+          id: 'group_a',
+          displayName: 'GroupA',
+          koreanName: '그룹에이',
+          keywords: ['groupa'],
+          songKeywords: ['deja vu'],
+          galleries: { hd: 'a_r50.json', lite: 'a_mbf.json' },
+          members: [],
+        },
+        {
+          id: 'group_b',
+          displayName: 'GroupB',
+          koreanName: '그룹비',
+          keywords: ['groupb'],
+          songKeywords: ['deja vu'],
+          galleries: { hd: 'b_r50.json', lite: 'b_mbf.json' },
+          members: [],
+        },
+      ],
+    };
+    expect(detectGroupsFromTitle('Deja Vu Official MV', syntheticRegistry)).toEqual([]);
+  });
+
+  it('MultiGroupMatcher & cross-group fallback resolve 3-group Cha, duplicate stageNames, HAECHAN/MARK sub-units, slot-stealing, reclamation, and margin guards', () => {
+    const registry: GroupsRegistry = JSON.parse(readFileSync(GROUPS_PATH, 'utf-8'));
+    const allEntries: MultiGroupEntry[] = [];
+    const byKey = new Map<string, Float32Array>();
+
+    for (const g of registry.groups) {
+      const gal: GalleryJson = JSON.parse(
+        readFileSync(resolve(EXTENSION_PUBLIC, g.galleries.hd), 'utf-8')
+      );
+      const entries = galleryToMultiGroupEntries(gal, g);
+      for (const e of entries) {
+        allEntries.push(e);
+        byKey.set(`${e.groupId}::${e.member}`, e.centroid);
+      }
+    }
+
+    // 0. Canonical IDs link NCT sub-unit MARK & HAECHAN without colliding NMIXX/tripleS JIWOO
+    const dreamHaechanEntry = allEntries.find(
+      (e) => e.groupId === 'nct_dream' && e.member === 'HAECHAN'
+    )!;
+    const nct127HaechanEntry = allEntries.find(
+      (e) => e.groupId === 'nct_127' && e.member === 'HAECHAN'
+    )!;
+    expect(dreamHaechanEntry.canonicalId).toBe(nct127HaechanEntry.canonicalId);
+    const nmixxJiwooEntry = allEntries.find(
+      (e) => e.groupId === 'nmixx' && e.member === 'JIWOO'
+    )!;
+    const triplesJiwooEntry = allEntries.find(
+      (e) => e.groupId === 'triples' && e.member === 'JIWOO'
+    )!;
+    expect(nmixxJiwooEntry.canonicalId).not.toBe(triplesJiwooEntry.canonicalId);
+
+    // 1. Duplicate stage names in same frame (IVE YUJIN + Kep1er YUJIN) never collide
+    const iveYujin = byKey.get('ive::YUJIN')!;
+    const kep1erYujin = byKey.get('kep1er::YUJIN')!;
+    const dupEntries = allEntries.filter((e) => e.groupId === 'ive' || e.groupId === 'kep1er');
+    const dupRes = new MultiGroupMatcher(dupEntries).matchFaces([iveYujin, kep1erYujin]);
+    expect(dupRes[0]).toMatchObject({ groupId: 'ive', member: 'YUJIN', confidence: 'high' });
+    expect(dupRes[1]).toMatchObject({ groupId: 'kep1er', member: 'YUJIN', confidence: 'high' });
+
+    // 2. 3-group Cha where title only mentions ILLIT -> Stage 1 matches ILLIT WONHEE,
+    //    Stage 2 decisive override rescues IVE WONYOUNG & aespa KARINA from all 350 idols
+    const illitEntries = allEntries.filter((e) => e.groupId === 'illit');
+    const wonhee = byKey.get('illit::WONHEE')!;
+    const wonyoung = byKey.get('ive::WONYOUNG')!;
+    const karina = byKey.get('aespa::KARINA')!;
+    const chaRes = matchWithCrossGroupFallback(
+      [wonhee, wonyoung, karina],
+      illitEntries,
+      allEntries,
+      { threshold: 0.30, highThreshold: 0.40, allowDuplicates: false }
+    );
+    expect(chaRes.crossGroupHits).toBe(2);
+    expect(chaRes.matches[0]).toMatchObject({ groupId: 'illit', member: 'WONHEE' });
+    expect(chaRes.matches[1]).toMatchObject({ groupId: 'ive', member: 'WONYOUNG' });
+    expect(chaRes.matches[2]).toMatchObject({ groupId: 'aespa', member: 'KARINA' });
+
+    // 3. Non-tautological HAECHAN midpoint query (dot(dream)≈0.46, dot(127)≈0.45, margin<0.05)
+    //    must NOT be rejected by minMargin thanks to canonicalId sub-unit matching
+    const midpointDir = l2Normalize(
+      new Float32Array(
+        dreamHaechanEntry.centroid.map((v, i) => 0.51 * v + 0.49 * nct127HaechanEntry.centroid[i])
+      )
+    );
+    // Blend with an orthogonal noise direction so dot(dream) ≈ 0.465 (< highThreshold 0.48)
+    const orth = new Float32Array(512);
+    orth[0] = 1;
+    const proj = cosineDot(orth, midpointDir);
+    for (let i = 0; i < 512; i++) orth[i] -= proj * midpointDir[i];
+    const orthUnit = l2Normalize(orth);
+    const curDotDream = cosineDot(midpointDir, dreamHaechanEntry.centroid);
+    const alpha = 0.465 / curDotDream;
+    const beta = Math.sqrt(Math.max(0, 1 - alpha * alpha));
+    const haechanQuery = l2Normalize(
+      new Float32Array(midpointDir.map((v, i) => alpha * v + beta * orthUnit[i]))
+    );
+    const haechanAllRes = new MultiGroupMatcher(allEntries).matchFaces([haechanQuery], {
+      threshold: 0.40,
+      highThreshold: 0.48,
+      minMargin: 0.05,
+      topKPrune: 10,
+    });
+    expect(haechanAllRes[0].member).toBe('HAECHAN');
+
+    // Stage 2 sub-unit guard: primary nct_dream::HAECHAN is NOT overridden to nct_127::HAECHAN
+    const nctDreamEntries = allEntries.filter((e) => e.groupId === 'nct_dream');
+    const haechanStage2 = matchWithCrossGroupFallback(
+      [nct127HaechanEntry.centroid],
+      nctDreamEntries,
+      allEntries,
+      { threshold: 0.30, highThreshold: 0.40, allowDuplicates: false }
+    );
+    expect(haechanStage2.crossGroupHits).toBe(0);
+    expect(haechanStage2.matches[0]).toMatchObject({ groupId: 'nct_dream', member: 'HAECHAN' });
+
+    // 4. Stage 2 slot-stealing prevention: strong host F0 cannot steal guest G1 from real guest F1
+    const hostEntries: MultiGroupEntry[] = [
+      { groupId: 'host', member: 'H1', centroid: new Float32Array([1, 0, 0, 0]) },
+    ];
+    const guestEntries: MultiGroupEntry[] = [
+      ...hostEntries,
+      { groupId: 'guest', member: 'G1', centroid: new Float32Array([0, 1, 0, 0]) },
+    ];
+    // F0: host=0.72, guest=0.55 (un-overridable since 0.55 < 0.72 + 0.12); F1: host=0.10, guest=0.52
+    const f0 = l2Normalize(new Float32Array([0.72, 0.55, Math.sqrt(1 - 0.72 ** 2 - 0.55 ** 2), 0]));
+    const f1 = l2Normalize(new Float32Array([0.10, 0.52, 0, Math.sqrt(1 - 0.10 ** 2 - 0.52 ** 2)]));
+    const noStealRes = matchWithCrossGroupFallback([f0, f1], hostEntries, guestEntries, {
+      threshold: 0.30,
+      highThreshold: 0.40,
+      allowDuplicates: false,
+    });
+    expect(noStealRes.crossGroupHits).toBe(1);
+    expect(noStealRes.matches[0]).toMatchObject({ groupId: 'host', member: 'H1' });
+    expect(noStealRes.matches[1]).toMatchObject({ groupId: 'guest', member: 'G1' });
+
+    // 5. Stage 2 decisive override + host slot reclamation + Stage 2 topCandidates preservation
+    const recPrimary: MultiGroupEntry[] = [
+      { groupId: 'host', member: 'H1', centroid: new Float32Array([1, 0, 0, 0, 0]) },
+    ];
+    const recAll: MultiGroupEntry[] = [
+      ...recPrimary,
+      { groupId: 'guest', member: 'G1', centroid: new Float32Array([0, 1, 0, 0, 0]) },
+      { groupId: 'guest2', member: 'G2', centroid: new Float32Array([0, 0, 1, 0, 0]) },
+    ];
+    // Guest F0 steals H1 in Stage 1 (0.45 > displaced host F1's 0.40), then Stage 2 overrides F0 -> G1 (0.80)
+    const guestStealer = l2Normalize(
+      new Float32Array([0.45, 0.80, 0, Math.sqrt(1 - 0.45 ** 2 - 0.80 ** 2), 0])
+    );
+    const displacedHost = l2Normalize(
+      new Float32Array([0.40, 0, 0, 0, Math.sqrt(1 - 0.40 ** 2)])
+    );
+    // Unmatched bystander F2 scores 0.05 on H1, 0.35 on G2 (< 0.42 fallbackThreshold)
+    const bystander = l2Normalize(
+      new Float32Array([0.05, 0, 0.35, 0, Math.sqrt(1 - 0.05 ** 2 - 0.35 ** 2)])
+    );
+    const recStage1 = new MultiGroupMatcher(recPrimary).matchFaces(
+      [guestStealer, displacedHost, bystander],
+      { threshold: 0.30, highThreshold: 0.40, allowDuplicates: false }
+    );
+    expect(recStage1[0].member).toBe('H1');
+    expect(recStage1[1].member).toBeNull();
+    const recFinal = applyCrossGroupFallback(
+      [guestStealer, displacedHost, bystander],
+      recStage1,
+      recPrimary,
+      recAll,
+      { threshold: 0.30, highThreshold: 0.40, allowDuplicates: false }
+    );
+    expect(recFinal.crossGroupHits).toBe(1);
+    expect(recFinal.matches[0]).toMatchObject({ groupId: 'guest', member: 'G1' });
+    expect(recFinal.matches[1]).toMatchObject({ groupId: 'host', member: 'H1' });
+    expect(recFinal.matches[2].member).toBeNull();
+    expect(recFinal.matches[2].topCandidates[0]).toMatchObject({ groupId: 'guest2', member: 'G2' });
+
+    // 6. Post-Hungarian minMargin ignores already-claimed entries & downgrades high-score small-margin to medium
+    const marginEntries: MultiGroupEntry[] = [
+      { groupId: 'g1', member: 'A', centroid: new Float32Array([1, 0, 0, 0]) },
+      { groupId: 'g2', member: 'B', centroid: new Float32Array([0, 1, 0, 0]) },
+      { groupId: 'g3', member: 'C', centroid: new Float32Array([0, 0, 1, 0]) },
+    ];
+    const faceA = l2Normalize(new Float32Array([0.85, 0.10, 0, Math.sqrt(1 - 0.85 ** 2 - 0.10 ** 2)]));
+    const faceB = l2Normalize(new Float32Array([0.49, 0.47, 0.10, Math.sqrt(1 - 0.49 ** 2 - 0.47 ** 2 - 0.10 ** 2)]));
+    const resolvedMargin = new MultiGroupMatcher(marginEntries).matchFaces([faceA, faceB], {
+      threshold: 0.40,
+      highThreshold: 0.48,
+      minMargin: 0.05,
+    });
+    expect(resolvedMargin[0]).toMatchObject({ member: 'A', confidence: 'high' });
+    expect(resolvedMargin[1]).toMatchObject({ member: 'B' });
+
+    // High-score small-margin in allowDuplicates downgrades to 'medium' instead of 'high'
+    const highSmallMargin = l2Normalize(
+      new Float32Array([0.55, 0.52, 0, Math.sqrt(1 - 0.55 ** 2 - 0.52 ** 2)])
+    );
+    const dupGuard = new MultiGroupMatcher(marginEntries).matchFaces([highSmallMargin], {
+      threshold: 0.42,
+      highThreshold: 0.50,
+      allowDuplicates: true,
+      minMargin: 0.05,
+    });
+    expect(dupGuard[0]).toMatchObject({ member: 'A', confidence: 'medium' });
+
+    // Borderline ambiguous face (margin < minMargin and score < highThreshold) is rejected
+    const z = Math.sqrt(1 - 0.45 * 0.45 - 0.43 * 0.43);
+    const ambiguousEmb = new Float32Array([0.45, 0.43, 0, z]);
+    const guardRes = new MultiGroupMatcher(marginEntries).matchFaces([ambiguousEmb], {
+      threshold: 0.42,
+      highThreshold: 0.50,
+      minMargin: 0.05,
+    });
+    expect(guardRes[0].member).toBeNull();
+    expect(guardRes[0].confidence).toBe('unknown');
+
+    // Sanity check buildMemberCanonicalId helper directly
+    expect(
+      buildMemberCanonicalId('nct_dream', { stageName: 'MARK', koreanName: '마크', birthYear: 1999 })
+    ).toBe(
+      buildMemberCanonicalId('nct_127', { stageName: 'MARK', koreanName: '마크', birthYear: 1999 })
+    );
+  });
+
   it('rgbaToNchwFloat32 converts RGBA to NCHW RGB with exact SCRFD and ArcFace normalization', () => {
     // 2x1 image: pixel0 = (255, 127, 0, 255), pixel1 = (0, 128, 255, 128)
     const rgba = new Uint8ClampedArray([255, 127, 0, 255, 0, 128, 255, 128]);
@@ -558,5 +933,103 @@ describe('BiasCheck TS <-> Python Phase 0 Numeric Parity', () => {
 
     // Malformed output count throws
     expect(() => decodeScrfdOutputs([t.s8, t.s16], 640, 640, 1.0)).toThrow(/Expected 9/i);
+  });
+
+  it('computePillPlacements staggers crowded 5-person, 7-person, 2-row Watch, pillarboxed, and short-viewport layouts with zero overlap', () => {
+    const shortsBounds = { left: 0, top: 0, right: 380, bottom: 676 };
+
+    const checkLayout = (
+      items: PillLayoutInput[],
+      placements: ReturnType<typeof computePillPlacements>,
+      bounds: { left: number; top: number; right: number; bottom: number },
+      isShorts: boolean,
+      assertFaceClearance = true
+    ) => {
+      const safeTop = bounds.top + (isShorts ? 98 : 44);
+      const safeBottom = bounds.bottom - (isShorts ? 128 : 44);
+      for (let i = 0; i < placements.length; i++) {
+        const r = placements[i].finalPillRect;
+        expect(r.left).toBeGreaterThanOrEqual(bounds.left + 6);
+        expect(r.right).toBeLessThanOrEqual(bounds.right - 6);
+        if (safeTop <= safeBottom) {
+          expect(r.top).toBeGreaterThanOrEqual(safeTop);
+          expect(r.bottom).toBeLessThanOrEqual(safeBottom);
+        }
+        if (placements[i].stemX !== null) {
+          expect(placements[i].stemX!).toBeGreaterThanOrEqual(0);
+          expect(placements[i].stemX!).toBeLessThanOrEqual(items[i].w);
+        }
+        for (let j = i + 1; j < placements.length; j++) {
+          const rj = placements[j].finalPillRect;
+          const ox = Math.max(0, Math.min(r.right, rj.right) - Math.max(r.left, rj.left));
+          const oy = Math.max(0, Math.min(r.bottom, rj.bottom) - Math.max(r.top, rj.top));
+          expect(ox * oy, `Pill ${i} and Pill ${j} should not overlap`).toBe(0);
+        }
+        if (assertFaceClearance) {
+          for (let f = 0; f < items.length; f++) {
+            if (f === i) continue;
+            const fi = items[f];
+            const ox = Math.max(0, Math.min(r.right, fi.x1 + fi.w) - Math.max(r.left, fi.x1));
+            const oy = Math.max(0, Math.min(r.bottom, fi.y1 + fi.h) - Math.max(r.top, fi.y1));
+            expect(ox * oy, `Pill ${i} should not cover face ${f}`).toBe(0);
+          }
+        }
+      }
+    };
+
+    // 0. computeInitialPillLeft parity
+    expect(computeInitialPillLeft(2, 40, 100, 'left', shortsBounds)).toBe(8);
+    expect(computeInitialPillLeft(338, 40, 100, 'right', shortsBounds)).toBe(272);
+    expect(computeInitialPillLeft(170, 40, 100, 'center', shortsBounds)).toBe(140);
+
+    // 1. 5-person row (mirrors real 3-group Shorts screenshot)
+    const fiveFaces: PillLayoutInput[] = [
+      { x1: 44, y1: 280, w: 46, h: 52, pillW: 112, pillH: 22, initialFlipped: false, initialPillLeft: 44 },
+      { x1: 102, y1: 290, w: 46, h: 52, pillW: 102, pillH: 22, initialFlipped: false, initialPillLeft: 74 },
+      { x1: 168, y1: 296, w: 46, h: 52, pillW: 106, pillH: 22, initialFlipped: false, initialPillLeft: 138 },
+      { x1: 236, y1: 294, w: 46, h: 52, pillW: 96, pillH: 22, initialFlipped: false, initialPillLeft: 211 },
+      { x1: 304, y1: 274, w: 46, h: 52, pillW: 104, pillH: 22, initialFlipped: false, initialPillLeft: 290 },
+    ];
+    const p5 = computePillPlacements(fiveFaces, shortsBounds, true);
+    checkLayout(fiveFaces, p5, shortsBounds, true);
+    expect(p5.some((p) => p.flipped)).toBe(true);
+
+    // 2. 7-person ultra-dense row triggers tiered lifting while still achieving zero overlap
+    const sevenFaces: PillLayoutInput[] = Array.from({ length: 7 }, (_, idx) => {
+      const x1 = 18 + idx * 48;
+      return {
+        x1,
+        y1: 290,
+        w: 38,
+        h: 44,
+        pillW: 104,
+        pillH: 22,
+        initialFlipped: false,
+        initialPillLeft: x1 + 19 - 52,
+      };
+    });
+    const p7 = computePillPlacements(sevenFaces, shortsBounds, true);
+    checkLayout(sevenFaces, p7, shortsBounds, true);
+    expect(p7.some((p) => p.lift > 0)).toBe(true);
+
+    // 3. 2-row Watch stage (pillarboxed bounds) keeps top-row pills clear of bottom-row faces
+    const watchBounds = { left: 80, top: 20, right: 920, bottom: 500 };
+    const twoRowFaces: PillLayoutInput[] = [
+      { x1: 220, y1: 150, w: 50, h: 58, pillW: 92, pillH: 24, initialFlipped: false, initialPillLeft: 199 },
+      { x1: 280, y1: 150, w: 50, h: 58, pillW: 92, pillH: 24, initialFlipped: false, initialPillLeft: 259 },
+      { x1: 250, y1: 228, w: 50, h: 58, pillW: 92, pillH: 24, initialFlipped: false, initialPillLeft: 229 },
+    ];
+    const pWatch = computePillPlacements(twoRowFaces, watchBounds, false);
+    checkLayout(twoRowFaces, pWatch, watchBounds, false);
+
+    // 4. Very short viewport (< 226px) degrades safely with finite outputs
+    const tinyBounds = { left: 0, top: 0, right: 320, bottom: 180 };
+    const pTiny = computePillPlacements(
+      [{ x1: -10, y1: 70, w: 40, h: 40, pillW: 96, pillH: 22, initialFlipped: false, initialPillLeft: -38 }],
+      tinyBounds,
+      true
+    );
+    expect(Number.isFinite(pTiny[0].dx)).toBe(true);
+    expect(pTiny[0].finalPillRect.left).toBeGreaterThanOrEqual(6);
   });
 });

@@ -2,6 +2,9 @@ export type ModelTier = 'hd' | 'lite';
 export type ExecutionProviderMode = 'auto' | 'webgpu' | 'wasm';
 export type ConfidenceTier = 'high' | 'medium' | 'unknown';
 
+export const ALL_GROUPS_ID = '__all__';
+export const MULTI_GROUPS_ID = '__multi__';
+
 export interface MemberMeta {
   stageName: string;
   koreanName: string;
@@ -35,7 +38,7 @@ export interface GalleryJson {
 }
 
 export interface ExtensionSettings {
-  selectedGroupId: string; // 'auto' or specific group id e.g. 'illit'
+  selectedGroupId: string; // 'auto', ALL_GROUPS_ID ('__all__'), or specific group id e.g. 'illit'
   modelTier: ModelTier;
   providerMode: ExecutionProviderMode;
   allowDuplicates: boolean; // Useful for split-screen Reaction videos
@@ -58,6 +61,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
 
 export interface CandidateScore {
   member: string;
+  groupId?: string;
   score: number;
 }
 
@@ -70,6 +74,7 @@ export interface IdentifiedFace {
   detScore: number;
   facePx: number;
   member: string | null;
+  groupId?: string | null;
   score: number;
   confidence: ConfidenceTier;
   topCandidates: CandidateScore[];
@@ -79,6 +84,8 @@ export interface InferenceTelemetry {
   provider: 'webgpu' | 'wasm';
   modelTier: ModelTier;
   groupId: string;
+  groupIds?: string[];
+  crossGroupHits?: number;
   detMs: number;
   recMs: number;
   totalMs: number;
@@ -93,6 +100,16 @@ export interface IdentifyResponse {
   error?: string;
   faces: IdentifiedFace[];
   telemetry?: InferenceTelemetry;
+}
+
+export interface ActivePageInfoResponse {
+  ok: boolean;
+  error?: string;
+  isYouTubeWatch: boolean;
+  isShorts?: boolean;
+  title: string;
+  detectedGroupId: string | null;
+  detectedGroupName: string | null;
 }
 
 export interface CropRect {
@@ -110,12 +127,16 @@ export type RuntimeMessage =
       videoWidth: number;
       videoHeight: number;
       groupId: string;
+      groupIds?: string[];
+      crossGroupFallback?: boolean;
       captureMethod: 'video-canvas' | 'visible-tab';
       cropRect?: CropRect;
     }
   | {
       type: 'CAPTURE_TAB_AND_IDENTIFY';
       groupId: string;
+      groupIds?: string[];
+      crossGroupFallback?: boolean;
       cropRect: CropRect;
       videoWidth: number;
       videoHeight: number;
@@ -126,6 +147,8 @@ export type RuntimeMessage =
       videoWidth: number;
       videoHeight: number;
       groupId: string;
+      groupIds?: string[];
+      crossGroupFallback?: boolean;
       settings: ExtensionSettings;
       captureMethod: 'video-canvas' | 'visible-tab';
       cropRect?: CropRect;

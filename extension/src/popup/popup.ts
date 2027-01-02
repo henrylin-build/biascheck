@@ -1,5 +1,7 @@
 import {
+  ALL_GROUPS_ID,
   DEFAULT_SETTINGS,
+  type ActivePageInfoResponse,
   type ExecutionProviderMode,
   type ExtensionSettings,
   type GroupConfig,
@@ -25,6 +27,7 @@ let settingsWriteQueue: Promise<void> = Promise.resolve();
 let loadedGroups: GroupConfig[] = [];
 let defaultGroupName = 'Auto';
 let activeTabState: ActiveTabState = 'non-youtube';
+let isShortsTab = false;
 let detectedGroupName: string | null = null;
 let tabStatusError: string | null = null;
 
@@ -95,21 +98,26 @@ function updatePageStatus() {
     return;
   }
   if (activeTabState === 'no-video') {
-    pageStatusEl.textContent = 'Open a YouTube video page to identify members.';
+    pageStatusEl.textContent = 'Open a YouTube video or Shorts page to identify members.';
     identifyBtn.disabled = true;
     return;
   }
 
   identifyBtn.disabled = false;
+  const surface = isShortsTab ? 'YouTube Shorts' : 'YouTube';
   const selectedId = groupSelect.value;
-  if (selectedId !== 'auto') {
+  if (selectedId === ALL_GROUPS_ID) {
+    pageStatusEl.textContent = `Target: All ${loadedGroups.length} Groups (Cha) — Ready on ${surface}`;
+  } else if (selectedId !== 'auto') {
     const manualGroup = loadedGroups.find((g) => g.id === selectedId);
     const name = manualGroup ? manualGroup.displayName : selectedId;
-    pageStatusEl.textContent = `Target: ${name} — Ready on YouTube`;
+    pageStatusEl.textContent = `Target: ${name} — Ready on ${surface}`;
   } else if (detectedGroupName) {
-    pageStatusEl.textContent = `Auto-detected: ${detectedGroupName} — Ready on YouTube`;
+    pageStatusEl.textContent = `Auto-detected: ${detectedGroupName} — Ready on ${surface}`;
+  } else if (isShortsTab) {
+    pageStatusEl.textContent = `Auto (All ${loadedGroups.length} Groups Cha mode) — Ready on ${surface}`;
   } else {
-    pageStatusEl.textContent = `Auto (default: ${defaultGroupName}) — Ready on YouTube`;
+    pageStatusEl.textContent = `Auto (default: ${defaultGroupName}) — Ready on ${surface}`;
   }
 }
 
@@ -126,6 +134,11 @@ async function init() {
 
     groupCountBadge.textContent = `${registry.groups.length} ${registry.groups.length === 1 ? 'Group' : 'Groups'}`;
 
+    const allOpt = document.createElement('option');
+    allOpt.value = ALL_GROUPS_ID;
+    allOpt.textContent = `All ${registry.groups.length} Groups (Cross-Group / Cha)`;
+    groupSelect.appendChild(allOpt);
+
     const sortedGroups = [...registry.groups].sort((a, b) =>
       a.displayName.localeCompare(b.displayName)
     );
@@ -138,7 +151,7 @@ async function init() {
 
     // 2. Restore saved settings (validate selectedGroupId against current options)
     const settings = await loadSettings();
-    const validGroupIds = new Set(['auto', ...registry.groups.map((g) => g.id)]);
+    const validGroupIds = new Set(['auto', ALL_GROUPS_ID, ...registry.groups.map((g) => g.id)]);
     const restoredGroupId = validGroupIds.has(settings.selectedGroupId)
       ? settings.selectedGroupId
       : 'auto';
@@ -163,9 +176,9 @@ async function init() {
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     if (tab?.id && isYouTubeUrl(tab.url)) {
       try {
-        const info = await chrome.tabs.sendMessage(tab.id, {
+        const info = (await chrome.tabs.sendMessage(tab.id, {
           type: 'GET_ACTIVE_PAGE_INFO',
-        } satisfies RuntimeMessage);
+        } satisfies RuntimeMessage)) as ActivePageInfoResponse | undefined;
         if (info?.ok === false) {
           activeTabState = 'error';
           tabStatusError = info.error
@@ -173,9 +186,11 @@ async function init() {
             : 'BiasCheck could not inspect this YouTube page.';
         } else if (info?.isYouTubeWatch) {
           activeTabState = 'ready';
+          isShortsTab = Boolean(info.isShorts);
           detectedGroupName = info.detectedGroupName ?? null;
         } else {
           activeTabState = 'no-video';
+          isShortsTab = Boolean(info?.isShorts);
         }
       } catch {
         activeTabState = 'needs-reload';
@@ -206,6 +221,7 @@ async function init() {
     identifyBtn.addEventListener('click', async () => {
       if (!tab?.id) return;
       try {
+        await settingsWriteQueue;
         await chrome.tabs.sendMessage(tab.id, {
           type: 'TRIGGER_IDENTIFY_FROM_POPUP',
         } satisfies RuntimeMessage);

@@ -10,9 +10,9 @@ const releaseDir = resolve(root, 'release');
 
 const ALLOWED_PERMISSIONS = new Set(['activeTab', 'offscreen', 'storage']);
 const ALLOWED_HOSTS = new Set(['https://www.youtube.com/*']);
-const KNOWN_ORT_GLUE_FILES = new Set([
-  'inference-worker.js',
-  'ort/ort-wasm-simd-threaded.jsep.mjs',
+const KNOWN_ORT_GLUE_MAX_NEW_FN = new Map([
+  ['inference-worker.js', 1],
+  ['ort/ort-wasm-simd-threaded.jsep.mjs', 1],
 ]);
 const ALLOWED_URL_PATTERNS = [
   /^https:\/\/www\.youtube\.com\/\*?$/,
@@ -65,9 +65,33 @@ function auditDist() {
     'icons/icon48.png',
     'icons/icon128.png',
     'THIRD_PARTY_NOTICES.txt',
+    'offscreen.html',
   ]) {
     if (!existsSync(resolve(dist, requiredAsset))) {
       failures.push(`Missing required CWS asset in dist/: ${requiredAsset}`);
+    }
+  }
+
+  // Verify manifest-referenced entrypoints and web_accessible_resources exist in dist/
+  const manifestEntrypoints = new Set();
+  if (manifest.action?.default_popup) {
+    manifestEntrypoints.add(manifest.action.default_popup);
+  }
+  if (manifest.background?.service_worker) {
+    manifestEntrypoints.add(manifest.background.service_worker);
+  }
+  for (const cs of manifest.content_scripts ?? []) {
+    for (const jsFile of cs.js ?? []) manifestEntrypoints.add(jsFile);
+    for (const cssFile of cs.css ?? []) manifestEntrypoints.add(cssFile);
+  }
+  for (const war of manifest.web_accessible_resources ?? []) {
+    for (const res of war.resources ?? []) {
+      if (!res.includes('*')) manifestEntrypoints.add(res);
+    }
+  }
+  for (const entrypoint of manifestEntrypoints) {
+    if (!existsSync(resolve(dist, entrypoint))) {
+      failures.push(`Missing manifest-referenced asset in dist/: ${entrypoint}`);
     }
   }
 
@@ -154,10 +178,17 @@ function auditDist() {
         dynamicCodeHits.push(`${rel} contains eval( (${evalCount}x)`);
       }
       if (newFnCount > 0) {
-        if (KNOWN_ORT_GLUE_FILES.has(rel)) {
-          ortEmbindNotes.push(`${rel} (${newFnCount}x Emscripten embind string in onnxruntime-web JSEP glue)`);
+        const maxAllowed = KNOWN_ORT_GLUE_MAX_NEW_FN.get(rel);
+        if (maxAllowed !== undefined && newFnCount <= maxAllowed) {
+          ortEmbindNotes.push(
+            `${rel} (${newFnCount}/${maxAllowed}x Emscripten embind string in onnxruntime-web JSEP glue)`
+          );
         } else {
-          dynamicCodeHits.push(`${rel} contains new Function( (${newFnCount}x)`);
+          dynamicCodeHits.push(
+            maxAllowed !== undefined
+              ? `${rel} contains new Function( (${newFnCount}x, max allowed ORT glue is ${maxAllowed}x)`
+              : `${rel} contains new Function( (${newFnCount}x)`
+          );
         }
       }
     }

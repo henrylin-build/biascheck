@@ -1,6 +1,15 @@
-import { detectGroupFromTitle } from '../shared/groups';
+import { detectGroupsFromTitle } from '../shared/groups';
 import {
+  computeInitialPillLeft,
+  computePillPlacements,
+  type PillAlign,
+  type PillLayoutInput,
+} from '../shared/pillLayout';
+import {
+  ALL_GROUPS_ID,
   DEFAULT_SETTINGS,
+  MULTI_GROUPS_ID,
+  type ActivePageInfoResponse,
   type CropRect,
   type ExtensionSettings,
   type GroupConfig,
@@ -13,23 +22,39 @@ import {
 
 const OVERLAY_ID = 'biascheck-overlay-root';
 const BUTTON_ID = 'biascheck-player-btn';
+const SHORTS_BUTTON_WRAP_ID = 'biascheck-shorts-btn-wrap';
+const SHORTS_BUTTON_ID = 'biascheck-shorts-btn';
 const TOAST_ID = 'biascheck-toast';
 const SAFE_HEX_COLOR_RE = /^#[0-9a-fA-F]{3,8}$/;
+const MULTI_GROUP_PALETTE = [
+  '#f472b6', // Pink
+  '#38bdf8', // Sky
+  '#34d399', // Emerald
+  '#fbbf24', // Amber
+  '#a78bfa', // Violet
+  '#fb7185', // Coral
+  '#2dd4bf', // Teal
+  '#f97316', // Orange
+];
 
 let registry: GroupsRegistry | null = null;
 let lastRenderedFaces: IdentifiedFace[] = [];
-let lastRenderedGroup: GroupConfig | null = null;
+let lastRenderedGroups: GroupConfig[] = [];
+let lastRenderedIsShorts = false;
 let activeScanId = 0;
 let inFlightScanId: number | null = null;
 let renderSeq = 0;
 let repositionRafId: number | null = null;
 let toastDismissTimer: number | null = null;
 let injectThrottleTimer: number | null = null;
+let mutationCheckTimer: number | null = null;
+let lastKnownUrl = location.href;
+let lastActiveShortsReel: HTMLElement | null = null;
 
 let boundVideo: HTMLVideoElement | null = null;
 let boundVideoClearHandler: (() => void) | null = null;
 let overlayResizeObserver: ResizeObserver | null = null;
-let observedPlayerEl: HTMLElement | null = null;
+let observedHostEl: HTMLElement | null = null;
 let observedVideoEl: HTMLVideoElement | null = null;
 let observedSizeKey = '';
 
@@ -59,7 +84,10 @@ async function getSettings(): Promise<ExtensionSettings> {
   return { ...DEFAULT_SETTINGS, ...(res.biascheckSettings ?? {}) };
 }
 
-function saveBiasToggle(groupId: string, stageName: string): Promise<boolean> {
+function saveBiasToggle(
+  groupId: string,
+  stageName: string
+): Promise<{ added: boolean; biases: string[] }> {
   return enqueueSettingsWrite(async () => {
     const settings = await getSettings();
     const current = new Set(settings.biases[groupId] ?? []);
@@ -70,9 +98,10 @@ function saveBiasToggle(groupId: string, stageName: string): Promise<boolean> {
       current.add(stageName);
       added = true;
     }
-    settings.biases = { ...settings.biases, [groupId]: Array.from(current) };
+    const biases = Array.from(current);
+    settings.biases = { ...settings.biases, [groupId]: biases };
     await chrome.storage.local.set({ biascheckSettings: settings });
-    return added;
+    return { added, biases };
   });
 }
 
@@ -80,6 +109,10 @@ function stopPlayerEventPropagation(el: HTMLElement) {
   const stop = (e: Event) => e.stopPropagation();
   el.addEventListener('click', stop);
   el.addEventListener('mousedown', stop);
+  el.addEventListener('mouseup', stop);
+  el.addEventListener('pointerdown', stop);
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('touchstart', stop, { passive: true });
   el.addEventListener('dblclick', stop);
   el.addEventListener('keydown', (e: KeyboardEvent) => {
     if (e.key !== 'Escape') {
@@ -132,35 +165,88 @@ function isInlinePreviewPlayer(el: HTMLElement): boolean {
   return el.id === 'inline-preview-player' || Boolean(el.closest('#inline-preview-player'));
 }
 
-function getVideoAndPlayer(): { video: HTMLVideoElement; player: HTMLElement } | null {
-  const isShorts = location.pathname.startsWith('/shorts/');
+function isShortsPage(): boolean {
+  return location.pathname.startsWith('/shorts/');
+}
+
+function getActiveShortsRenderer(): HTMLElement | null {
+  const active = document.querySelector<HTMLElement>('ytd-reel-video-renderer[is-active]');
+  if (active && getVisibleViewportArea(active) > 0) {
+    return active;
+  }
+  let best: { el: HTMLElement; area: number } | null = null;
+  for (const reel of document.querySelectorAll<HTMLElement>('ytd-reel-video-renderer')) {
+    const area = getVisibleViewportArea(reel);
+    if (area > 0 && (!best || area > best.area)) {
+      best = { el: reel, area };
+    }
+  }
+  return best?.el ?? active ?? null;
+}
+
+function getShortsOverlayHost(player: HTMLElement, activeReel: HTMLElement | null): HTMLElement {
+  const reel = activeReel ?? player.closest<HTMLElement>('ytd-reel-video-renderer');
+  if (reel && window.getComputedStyle(reel).position !== 'static') {
+    return reel;
+  }
+  const overlayEl = reel?.querySelector<HTMLElement>('#overlay');
+  if (overlayEl && window.getComputedStyle(overlayEl).position !== 'static') {
+    return overlayEl;
+  }
+  return player;
+}
+
+interface PlayerContext {
+  video: HTMLVideoElement;
+  player: HTMLElement;
+  overlayHost: HTMLElement;
+  isShorts: boolean;
+}
+
+function getVideoAndPlayer(): PlayerContext | null {
+  const isShorts = isShortsPage();
   const isWatch = location.pathname.startsWith('/watch');
+  const activeReel = isShorts ? getActiveShortsRenderer() : null;
   const candidates: HTMLElement[] = [];
 
+  const addCandidate = (el: HTMLElement | null | undefined) => {
+    if (el && !candidates.includes(el)) candidates.push(el);
+  };
+
   if (isShorts) {
-    const activeShort = document.querySelector<HTMLElement>(
-      'ytd-reel-video-renderer[is-active] .html5-video-player'
+    addCandidate(
+      activeReel?.querySelector<HTMLElement>(
+        '#shorts-player.html5-video-player, .html5-video-player'
+      )
     );
-    if (activeShort) candidates.push(activeShort);
+    addCandidate(
+      document.querySelector<HTMLElement>('#shorts-player.html5-video-player, #shorts-player')
+    );
   } else {
-    const mainPlayer = document.querySelector<HTMLElement>('#movie_player.html5-video-player');
-    if (mainPlayer) candidates.push(mainPlayer);
-    const activeShort = document.querySelector<HTMLElement>(
-      'ytd-reel-video-renderer[is-active] .html5-video-player'
+    addCandidate(document.querySelector<HTMLElement>('#movie_player.html5-video-player'));
+    addCandidate(
+      document.querySelector<HTMLElement>('ytd-reel-video-renderer[is-active] .html5-video-player')
     );
-    if (activeShort && !candidates.includes(activeShort)) candidates.push(activeShort);
   }
 
   for (const el of document.querySelectorAll<HTMLElement>('.html5-video-player')) {
-    if (!candidates.includes(el)) candidates.push(el);
+    addCandidate(el);
   }
 
   let best: { video: HTMLVideoElement; player: HTMLElement; score: number } | null = null;
   for (const player of candidates) {
     if ((isWatch || isShorts) && isInlinePreviewPlayer(player)) continue;
     if (isShorts) {
-      const reel = player.closest('ytd-reel-video-renderer');
-      if (reel && !reel.hasAttribute('is-active')) continue;
+      const reel = player.closest<HTMLElement>('ytd-reel-video-renderer');
+      if (!reel && player.id !== 'shorts-player') {
+        continue;
+      }
+      if (reel && activeReel && reel !== activeReel && !reel.hasAttribute('is-active')) {
+        continue;
+      }
+      if (reel && !activeReel && !reel.hasAttribute('is-active')) {
+        continue;
+      }
     }
 
     const visibleArea = getVisibleViewportArea(player);
@@ -178,23 +264,63 @@ function getVideoAndPlayer(): { video: HTMLVideoElement; player: HTMLElement } |
       best = { video, player, score };
     }
   }
-  return best ? { video: best.video, player: best.player } : null;
+  if (!best) return null;
+
+  const overlayHost = isShorts ? getShortsOverlayHost(best.player, activeReel) : best.player;
+  return {
+    video: best.video,
+    player: best.player,
+    overlayHost,
+    isShorts,
+  };
 }
 
-function getYouTubeTitleAndChannel(): { title: string; channel: string } {
+function getYouTubeTitleAndChannel(): { title: string; channel: string; extraContext: string } {
   const fallbackTitle = document.title.replace(/\s*-\s*YouTube$/, '').trim();
 
-  if (location.pathname.startsWith('/shorts/')) {
-    const activeReel = document.querySelector<HTMLElement>('ytd-reel-video-renderer[is-active]');
+  if (isShortsPage()) {
+    const activeReel = getActiveShortsRenderer();
     const titleEl = activeReel?.querySelector<HTMLElement>(
-      'h2.ytShortsVideoTitleViewModelShortsVideoTitle, .ytShortsVideoTitleViewModelShortsVideoTitle, h2.title yt-formatted-string, ytd-reel-player-header-renderer h2, #overlay h2'
+      'h2.ytShortsVideoTitleViewModelShortsVideoTitle, .ytShortsVideoTitleViewModelShortsVideoTitle, yt-shorts-video-title-view-model h2, h2.title yt-formatted-string, ytd-reel-player-header-renderer h2, #overlay h2'
     );
     const channelEl = activeReel?.querySelector<HTMLElement>(
-      'yt-reel-channel-bar-view-model a, .ytReelChannelBarViewModelChannelName a, ytd-channel-name a, #channel-name a'
+      'yt-reel-channel-bar-view-model a, .ytReelChannelBarViewModelChannelName a, yt-reel-channel-bar-view-model span.yt-core-attributed-string, ytd-channel-name a, #channel-name a'
     );
+
+    const extraParts = new Set<string>();
+    if (activeReel) {
+      // Capture Shorts channel @handle from href if different from displayed text
+      const handleLink = activeReel.querySelector<HTMLAnchorElement>(
+        'yt-reel-channel-bar-view-model a[href^="/@"], a[href^="/@"]'
+      );
+      const handleHref = handleLink?.getAttribute('href')?.split(/[/?#]/)[1];
+      if (handleHref) extraParts.add(handleHref);
+
+      // Capture hashtags rendered inside the Shorts title/description area
+      for (const tagEl of activeReel.querySelectorAll<HTMLElement>('a[href*="/hashtag/"]')) {
+        const tagText = tagEl.textContent?.trim();
+        if (tagText) extraParts.add(tagText);
+      }
+
+      // Capture Shorts sound / original audio attribution (e.g. "Magnetic - ILLIT")
+      const soundSelectors = [
+        'reel-sound-metadata-view-model',
+        '.ytReelSoundMetadataViewModelMarqueeContainer',
+        'ytd-reel-player-overlay-renderer #pivot-button',
+        'a[href*="/source/"]',
+      ];
+      for (const sel of soundSelectors) {
+        const soundEl = activeReel.querySelector<HTMLElement>(sel);
+        const soundText =
+          soundEl?.getAttribute('aria-label')?.trim() || soundEl?.textContent?.trim();
+        if (soundText) extraParts.add(soundText);
+      }
+    }
+
     return {
       title: titleEl?.textContent?.trim() || fallbackTitle,
       channel: channelEl?.textContent?.trim() || '',
+      extraContext: Array.from(extraParts).join(' '),
     };
   }
 
@@ -209,7 +335,7 @@ function getYouTubeTitleAndChannel(): { title: string; channel: string } {
     document.querySelector<HTMLElement>('#owner #channel-name a') ??
     document.querySelector<HTMLElement>('#upload-info #channel-name a');
   const channel = channelEl?.textContent?.trim() || '';
-  return { title, channel };
+  return { title, channel, extraContext: '' };
 }
 
 interface RenderedVideoBox {
@@ -223,13 +349,13 @@ interface RenderedVideoBox {
 
 function computeRenderedVideoBox(
   video: HTMLVideoElement,
-  player: HTMLElement
+  host: HTMLElement
 ): RenderedVideoBox | null {
   const vRect = video.getBoundingClientRect();
   if (vRect.width <= 0 || vRect.height <= 0 || video.videoWidth <= 0 || video.videoHeight <= 0) {
     return null;
   }
-  const pRect = player.getBoundingClientRect();
+  const hRect = host.getBoundingClientRect();
 
   const videoAspect = video.videoWidth / video.videoHeight;
   const boxAspect = vRect.width / vRect.height;
@@ -265,8 +391,8 @@ function computeRenderedVideoBox(
   }
 
   return {
-    left: vRect.left - pRect.left + offsetX,
-    top: vRect.top - pRect.top + offsetY,
+    left: vRect.left - hRect.left + offsetX,
+    top: vRect.top - hRect.top + offsetY,
     width: renderW,
     height: renderH,
     viewportLeft: vRect.left + offsetX,
@@ -320,10 +446,10 @@ function captureVideoFrameDataUrl(video: HTMLVideoElement): {
   return { dataUrl, width: w, height: h };
 }
 
-function computeObservedSizeKey(video: HTMLVideoElement, player: HTMLElement): string {
-  const pr = player.getBoundingClientRect();
+function computeObservedSizeKey(video: HTMLVideoElement, host: HTMLElement): string {
+  const hr = host.getBoundingClientRect();
   const vr = video.getBoundingClientRect();
-  return `${Math.round(pr.width)}x${Math.round(pr.height)}|${Math.round(vr.width)}x${Math.round(vr.height)}`;
+  return `${Math.round(hr.width)}x${Math.round(hr.height)}|${Math.round(vr.width)}x${Math.round(vr.height)}|${Math.round(vr.left - hr.left)},${Math.round(vr.top - hr.top)}`;
 }
 
 function stopOverlayResizeObserver() {
@@ -331,35 +457,108 @@ function stopOverlayResizeObserver() {
     overlayResizeObserver.disconnect();
     overlayResizeObserver = null;
   }
-  observedPlayerEl = null;
+  observedHostEl = null;
   observedVideoEl = null;
   observedSizeKey = '';
 }
 
-function startOverlayResizeObserver(video: HTMLVideoElement, player: HTMLElement) {
+function startOverlayResizeObserver(video: HTMLVideoElement, host: HTMLElement) {
   if (typeof ResizeObserver === 'undefined') return;
-  const currentKey = computeObservedSizeKey(video, player);
+  const currentKey = computeObservedSizeKey(video, host);
   if (
     overlayResizeObserver &&
-    observedPlayerEl === player &&
+    observedHostEl === host &&
     observedVideoEl === video
   ) {
     observedSizeKey = currentKey;
     return;
   }
   stopOverlayResizeObserver();
-  observedPlayerEl = player;
+  observedHostEl = host;
   observedVideoEl = video;
   observedSizeKey = currentKey;
   overlayResizeObserver = new ResizeObserver(() => {
-    const nextKey = computeObservedSizeKey(video, player);
+    const nextKey = computeObservedSizeKey(video, host);
     if (nextKey === observedSizeKey) return;
     observedSizeKey = nextKey;
     repositionOverlay();
   });
-  overlayResizeObserver.observe(player);
-  if (video !== player) {
+  overlayResizeObserver.observe(host);
+  if (video !== host) {
     overlayResizeObserver.observe(video);
+  }
+}
+
+interface VisibleVideoBounds {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  width: number;
+  height: number;
+}
+
+function computeVisibleVideoBounds(
+  video: HTMLVideoElement,
+  host: HTMLElement
+): VisibleVideoBounds {
+  const hRect = host.getBoundingClientRect();
+  const vRect = video.getBoundingClientRect();
+  const left = Math.max(0, vRect.left - hRect.left);
+  const top = Math.max(0, vRect.top - hRect.top);
+  const right = Math.min(hRect.width, vRect.right - hRect.left);
+  const bottom = Math.min(hRect.height, vRect.bottom - hRect.top);
+  const width = Math.max(0, right - left);
+  const height = Math.max(0, bottom - top);
+  if (width < 40 || height < 40) {
+    return {
+      left: 0,
+      top: 0,
+      right: hRect.width,
+      bottom: hRect.height,
+      width: hRect.width,
+      height: hRect.height,
+    };
+  }
+  return { left, top, right, bottom, width, height };
+}
+
+function positionShortsToast(
+  toast: HTMLElement,
+  video: HTMLVideoElement,
+  host: HTMLElement
+) {
+  const bounds = computeVisibleVideoBounds(video, host);
+  toast.style.left = `${bounds.left + 12}px`;
+  toast.style.top = `${bounds.top + 56}px`;
+  toast.style.maxWidth = `${Math.max(180, bounds.width - 24)}px`;
+}
+
+function positionShortsFab(
+  fab: HTMLElement,
+  video: HTMLVideoElement,
+  host: HTMLElement
+) {
+  const bounds = computeVisibleVideoBounds(video, host);
+  fab.style.left = `${Math.max(12, bounds.right - 56)}px`;
+  fab.style.top = `${bounds.top + 56}px`;
+}
+
+function repositionShortsChrome(pair?: PlayerContext | null) {
+  if (!isShortsPage() && !lastRenderedIsShorts) return;
+  const activeToast = document.getElementById(TOAST_ID);
+  const activeFab = document.querySelector<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}.bc-shorts-fab`);
+  const hasShortsToast = Boolean(activeToast && activeToast.classList.contains('bc-toast-shorts'));
+  if (!hasShortsToast && !activeFab) return;
+
+  const ctx = pair ?? getVideoAndPlayer();
+  if (!ctx) return;
+
+  if (hasShortsToast && activeToast) {
+    positionShortsToast(activeToast, ctx.video, ctx.overlayHost);
+  }
+  if (activeFab) {
+    positionShortsFab(activeFab, ctx.video, ctx.overlayHost);
   }
 }
 
@@ -369,6 +568,9 @@ function clearToast() {
     toastDismissTimer = null;
   }
   document.querySelectorAll(`#${TOAST_ID}`).forEach((el) => el.remove());
+  if (lastRenderedFaces.length === 0) {
+    stopOverlayResizeObserver();
+  }
 }
 
 function clearOverlayDom() {
@@ -379,7 +581,8 @@ function clearOverlayDom() {
   }
   stopOverlayResizeObserver();
   lastRenderedFaces = [];
-  lastRenderedGroup = null;
+  lastRenderedGroups = [];
+  lastRenderedIsShorts = false;
   document.querySelectorAll(`#${OVERLAY_ID}`).forEach((el) => el.remove());
 }
 
@@ -390,19 +593,27 @@ function clearOverlay() {
 }
 
 function showToast(
-  player: HTMLElement,
+  host: HTMLElement,
   text: string,
   variant: 'info' | 'error' | 'loading' = 'info',
   groupSwitcher?: {
     groups: GroupConfig[];
     activeGroupId: string;
+    multiLabel?: string;
     onSwitch: (groupId: string) => void;
+  },
+  shortsLayout?: {
+    isShorts: boolean;
+    video: HTMLVideoElement;
   }
 ) {
   clearToast();
+  const isShorts = Boolean(shortsLayout?.isShorts);
   const toast = document.createElement('div');
   toast.id = TOAST_ID;
-  toast.className = `bc-toast bc-toast-${variant}`;
+  toast.className = isShorts
+    ? `bc-toast bc-toast-${variant} bc-toast-shorts`
+    : `bc-toast bc-toast-${variant}`;
   toast.setAttribute('role', variant === 'error' ? 'alert' : 'status');
   toast.setAttribute('aria-live', variant === 'error' ? 'assertive' : 'polite');
   stopPlayerEventPropagation(toast);
@@ -412,6 +623,21 @@ function showToast(
     select.className = 'bc-toast-select';
     select.title = 'Switch target group & re-identify';
     select.setAttribute('aria-label', 'Switch target K-Pop group and re-identify');
+
+    if (groupSwitcher.multiLabel && groupSwitcher.activeGroupId === MULTI_GROUPS_ID) {
+      const multiOpt = document.createElement('option');
+      multiOpt.value = MULTI_GROUPS_ID;
+      multiOpt.textContent = groupSwitcher.multiLabel;
+      multiOpt.selected = true;
+      select.appendChild(multiOpt);
+    }
+
+    const allOpt = document.createElement('option');
+    allOpt.value = ALL_GROUPS_ID;
+    allOpt.textContent = `All ${groupSwitcher.groups.length} Groups (Cha)`;
+    if (groupSwitcher.activeGroupId === ALL_GROUPS_ID) allOpt.selected = true;
+    select.appendChild(allOpt);
+
     const sortedGroups = [...groupSwitcher.groups].sort((a, b) =>
       a.displayName.localeCompare(b.displayName)
     );
@@ -424,12 +650,14 @@ function showToast(
     }
     select.addEventListener('change', (e) => {
       e.stopPropagation();
+      if (select.value === MULTI_GROUPS_ID) return;
       groupSwitcher.onSwitch(select.value);
     });
     toast.appendChild(select);
   }
 
   const span = document.createElement('span');
+  span.className = 'bc-toast-text';
   span.textContent = text;
   toast.appendChild(span);
 
@@ -448,17 +676,30 @@ function showToast(
     toast.appendChild(closeBtn);
   }
 
-  player.appendChild(toast);
+  if (isShorts && shortsLayout) {
+    positionShortsToast(toast, shortsLayout.video, host);
+    startOverlayResizeObserver(shortsLayout.video, host);
+  }
+
+  host.appendChild(toast);
   if (variant === 'error') {
     toastDismissTimer = window.setTimeout(() => {
       toastDismissTimer = null;
       toast.remove();
+      if (lastRenderedFaces.length === 0) {
+        stopOverlayResizeObserver();
+      }
     }, 4500);
   }
 }
 
-function syncBiasUIForGroup(biasNames: Set<string>) {
+function formatPillAriaLabel(baseLabel: string, isBias: boolean): string {
+  return `${baseLabel}${isBias ? ', my bias' : ''} — inspect member details`;
+}
+
+function syncBiasUIForGroup(groupId: string, biasNames: Set<string>) {
   document.querySelectorAll<HTMLElement>(`#${OVERLAY_ID} .bc-face-box`).forEach((frameEl) => {
+    if (frameEl.dataset.groupId && frameEl.dataset.groupId !== groupId) return;
     const memberName = frameEl.dataset.member;
     if (!memberName) return;
     const isBias = biasNames.has(memberName);
@@ -471,6 +712,10 @@ function syncBiasUIForGroup(biasNames: Set<string>) {
       biasBtn.setAttribute('aria-pressed', String(isBias));
     }
     if (pill) {
+      const baseAriaLabel = pill.dataset.baseAriaLabel;
+      if (baseAriaLabel) {
+        pill.setAttribute('aria-label', formatPillAriaLabel(baseAriaLabel, isBias));
+      }
       const existingStar = pill.querySelector('.bc-bias-star');
       if (isBias && !existingStar) {
         const s = document.createElement('span');
@@ -492,17 +737,19 @@ function syncBiasUIForGroup(biasNames: Set<string>) {
 
 async function renderFacesOverlay(
   faces: IdentifiedFace[],
-  group: GroupConfig,
+  primaryGroups: GroupConfig[],
   video: HTMLVideoElement,
-  player: HTMLElement,
+  host: HTMLElement,
+  isShorts = false,
   animate = true
 ) {
   const myRenderSeq = ++renderSeq;
   lastRenderedFaces = faces;
-  lastRenderedGroup = group;
+  lastRenderedGroups = primaryGroups;
+  lastRenderedIsShorts = isShorts;
 
-  const settings = await getSettings();
-  if (myRenderSeq !== renderSeq || !video.isConnected || !player.isConnected) {
+  const [settings, reg] = await Promise.all([getSettings(), loadRegistry()]);
+  if (myRenderSeq !== renderSeq || !video.isConnected || !host.isConnected) {
     return;
   }
 
@@ -514,19 +761,95 @@ async function renderFacesOverlay(
     return;
   }
 
-  const box = computeRenderedVideoBox(video, player);
+  const box = computeRenderedVideoBox(video, host);
   if (!box) {
     stopOverlayResizeObserver();
     return;
   }
 
-  const pRect = player.getBoundingClientRect();
-  const biases = new Set(settings.biases[group.id] ?? []);
-  const memberMap = new Map<string, MemberMeta>(group.members.map((m) => [m.stageName, m]));
+  const hRect = host.getBoundingClientRect();
+  const bounds: VisibleVideoBounds = isShorts
+    ? computeVisibleVideoBounds(video, host)
+    : {
+        left: 0,
+        top: 0,
+        right: hRect.width,
+        bottom: hRect.height,
+        width: hRect.width,
+        height: hRect.height,
+      };
+
+  const groupById = new Map<string, GroupConfig>(reg.groups.map((g) => [g.id, g]));
+  const memberMaps = new Map<string, Map<string, MemberMeta>>();
+  const getMemberMeta = (g?: GroupConfig, stageName?: string | null): MemberMeta | undefined => {
+    if (!g || !stageName) return undefined;
+    let map = memberMaps.get(g.id);
+    if (!map) {
+      map = new Map(g.members.map((m) => [m.stageName, m]));
+      memberMaps.set(g.id, map);
+    }
+    return map.get(stageName);
+  };
+
+  const biasSetsByGroup = new Map<string, Set<string>>();
+  const getBiasSet = (groupId: string): Set<string> => {
+    let set = biasSetsByGroup.get(groupId);
+    if (!set) {
+      set = new Set(settings.biases[groupId] ?? []);
+      biasSetsByGroup.set(groupId, set);
+    }
+    return set;
+  };
+
+  const matchedGroupIds = new Set<string>();
+  const orderedMatchedGroupIds: string[] = [];
+  for (const face of visibleFaces) {
+    const resolvedId = face.groupId ?? primaryGroups[0]?.id;
+    if (face.member && resolvedId && !matchedGroupIds.has(resolvedId)) {
+      matchedGroupIds.add(resolvedId);
+      orderedMatchedGroupIds.push(resolvedId);
+    }
+  }
+  const isMultiGroupFrame = matchedGroupIds.size > 1;
+  const showGroupBadge =
+    isMultiGroupFrame ||
+    primaryGroups.length !== 1 ||
+    Array.from(matchedGroupIds).some((id) => id !== primaryGroups[0]?.id);
+
+  // In multi-group frames, assign one distinct color per group so members of the
+  // same group share a consistent color instead of colliding per-member colors.
+  const groupColorMap = new Map<string, string>();
+  if (isMultiGroupFrame) {
+    const primaryOrder = new Map(primaryGroups.map((g, idx) => [g.id, idx]));
+    const sortedGroupIds = [...orderedMatchedGroupIds].sort((a, b) => {
+      const pa = primaryOrder.get(a) ?? Number.MAX_SAFE_INTEGER;
+      const pb = primaryOrder.get(b) ?? Number.MAX_SAFE_INTEGER;
+      if (pa !== pb) return pa - pb;
+      return a.localeCompare(b);
+    });
+    sortedGroupIds.forEach((gid, idx) => {
+      groupColorMap.set(gid, MULTI_GROUP_PALETTE[idx % MULTI_GROUP_PALETTE.length]);
+    });
+  }
 
   const root = document.createElement('div');
   root.id = OVERLAY_ID;
-  root.className = animate ? 'bc-overlay-root' : 'bc-overlay-root bc-no-animate';
+  const classes = ['bc-overlay-root'];
+  if (isShorts) classes.push('bc-shorts');
+  if (!animate) classes.push('bc-no-animate');
+  root.className = classes.join(' ');
+
+  const renderedPills: {
+    frameEl: HTMLElement;
+    pill: HTMLElement;
+    card: HTMLElement;
+    x1: number;
+    y1: number;
+    w: number;
+    h: number;
+    align: PillAlign;
+    initialFlipped: boolean;
+  }[] = [];
 
   for (const face of visibleFaces) {
     const x1 = box.left + face.nx1 * box.width;
@@ -534,34 +857,58 @@ async function renderFacesOverlay(
     const w = (face.nx2 - face.nx1) * box.width;
     const h = (face.ny2 - face.ny1) * box.height;
 
-    const meta = face.member ? memberMap.get(face.member) : undefined;
+    const faceGroup =
+      (face.groupId ? groupById.get(face.groupId) : undefined) ?? primaryGroups[0];
+    const meta = getMemberMeta(faceGroup, face.member);
+    const groupColor = faceGroup ? groupColorMap.get(faceGroup.id) : undefined;
     const color =
-      meta?.color && SAFE_HEX_COLOR_RE.test(meta.color) ? meta.color : '#94a3b8';
-    const isBias = face.member ? biases.has(face.member) : false;
+      meta && isMultiGroupFrame && groupColor
+        ? groupColor
+        : meta?.color && SAFE_HEX_COLOR_RE.test(meta.color)
+          ? meta.color
+          : '#94a3b8';
+    const isBias =
+      face.member && faceGroup ? getBiasSet(faceGroup.id).has(face.member) : false;
 
     const frameEl = document.createElement('div');
     frameEl.className = `bc-face-box bc-conf-${face.confidence}`;
-    if (meta) {
+    if (meta && faceGroup) {
       frameEl.dataset.member = meta.stageName;
+      frameEl.dataset.groupId = faceGroup.id;
     }
     frameEl.style.left = `${x1}px`;
     frameEl.style.top = `${y1}px`;
     frameEl.style.width = `${w}px`;
     frameEl.style.height = `${h}px`;
     frameEl.style.setProperty('--bc-color', color);
-    frameEl.style.setProperty('--bc-x1', `${x1}px`);
-    frameEl.style.setProperty('--bc-x2', `${x1 + w}px`);
-    frameEl.style.setProperty('--bc-player-w', `${pRect.width}px`);
+    frameEl.style.setProperty('--bc-x1', `${x1 - bounds.left}px`);
+    frameEl.style.setProperty('--bc-x2', `${x1 + w - bounds.left}px`);
+    frameEl.style.setProperty('--bc-player-w', `${bounds.width}px`);
 
-    const spaceBelow = pRect.height - (y1 + h);
-    if (y1 < 140 && spaceBelow > y1) {
-      frameEl.classList.add('bc-flip-below');
+    let initialFlipped = false;
+    if (isShorts) {
+      const spaceAbove = y1 - (bounds.top + 52);
+      const spaceBelow = bounds.bottom - 130 - (y1 + h);
+      if (spaceAbove < 95 && spaceBelow > spaceAbove) {
+        initialFlipped = true;
+        frameEl.classList.add('bc-flip-below');
+      }
+    } else {
+      const spaceBelow = bounds.height - (y1 + h);
+      if (y1 < 140 && spaceBelow > y1) {
+        initialFlipped = true;
+        frameEl.classList.add('bc-flip-below');
+      }
     }
 
-    const centerX = x1 + w / 2;
-    if (centerX < 115) {
+    const relCenterX = x1 + w / 2 - bounds.left;
+    const edgePad = isShorts ? Math.min(95, bounds.width * 0.28) : 115;
+    let align: PillAlign = 'center';
+    if (relCenterX < edgePad) {
+      align = 'left';
       frameEl.classList.add('bc-align-left');
-    } else if (centerX > pRect.width - 115) {
+    } else if (relCenterX > bounds.width - edgePad) {
+      align = 'right';
       frameEl.classList.add('bc-align-right');
     }
 
@@ -570,15 +917,30 @@ async function renderFacesOverlay(
     pill.className = 'bc-pill';
     pill.tabIndex = 0;
     pill.setAttribute('role', 'button');
+    pill.setAttribute('aria-expanded', 'false');
     stopPlayerEventPropagation(pill);
-    pill.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement | null)?.closest('.bc-card')) return;
+    const togglePillPin = () => {
       const willPin = !pill.classList.contains('bc-card-pinned');
       document
         .querySelectorAll<HTMLElement>(`#${OVERLAY_ID} .bc-pill.bc-card-pinned`)
-        .forEach((other) => other.classList.remove('bc-card-pinned'));
+        .forEach((other) => {
+          other.classList.remove('bc-card-pinned');
+          other.setAttribute('aria-expanded', 'false');
+        });
       if (willPin) {
         pill.classList.add('bc-card-pinned');
+        pill.setAttribute('aria-expanded', 'true');
+      }
+    };
+    pill.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement | null)?.closest('.bc-card')) return;
+      togglePillPin();
+    });
+    pill.addEventListener('keydown', (e: KeyboardEvent) => {
+      if (e.target !== pill) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        togglePillPin();
       }
     });
 
@@ -588,15 +950,21 @@ async function renderFacesOverlay(
         : face.confidence === 'medium'
           ? `${face.member}?`
           : face.member;
-    pill.setAttribute(
-      'aria-label',
-      `${labelText}${isBias ? ', my bias' : ''} — inspect member details`
-    );
+    const baseAriaLabel = `${faceGroup && showGroupBadge ? `${faceGroup.displayName} ` : ''}${labelText}`;
+    pill.dataset.baseAriaLabel = baseAriaLabel;
+    pill.setAttribute('aria-label', formatPillAriaLabel(baseAriaLabel, isBias));
 
     const dot = document.createElement('span');
     dot.className = 'bc-dot';
     dot.setAttribute('aria-hidden', 'true');
     pill.appendChild(dot);
+
+    if (showGroupBadge && faceGroup && meta) {
+      const groupTag = document.createElement('span');
+      groupTag.className = 'bc-group-tag';
+      groupTag.textContent = faceGroup.displayName;
+      pill.appendChild(groupTag);
+    }
 
     const nameSpan = document.createElement('span');
     nameSpan.className = 'bc-name';
@@ -631,22 +999,32 @@ async function renderFacesOverlay(
 
     const sub = document.createElement('div');
     sub.className = 'bc-card-sub';
-    sub.textContent = meta
-      ? `${group.displayName} • ${meta.birthYear} • ${meta.nationality} • ${(face.score * 100).toFixed(0)}%`
-      : `Low confidence (${(face.score * 100).toFixed(0)}%) • ${face.facePx}px`;
+    sub.textContent =
+      meta && faceGroup
+        ? `${faceGroup.displayName} • ${meta.birthYear} • ${meta.nationality} • ${(face.score * 100).toFixed(0)}%`
+        : `Low confidence (${(face.score * 100).toFixed(0)}%) • ${face.facePx}px`;
     card.appendChild(sub);
 
     if (face.topCandidates.length > 0) {
       const cands = document.createElement('div');
       cands.className = 'bc-card-cands';
+      const distinctCandGroups = new Set(
+        face.topCandidates.slice(0, 2).map((c) => c.groupId).filter(Boolean)
+      );
+      const includeCandGroup = showGroupBadge || distinctCandGroups.size > 1;
       cands.textContent = face.topCandidates
         .slice(0, 2)
-        .map((c) => `${c.member} ${(c.score * 100).toFixed(0)}%`)
+        .map((c) => {
+          const cg = c.groupId ? groupById.get(c.groupId)?.displayName : undefined;
+          const label = includeCandGroup && cg ? `${c.member} (${cg})` : c.member;
+          return `${label} ${(c.score * 100).toFixed(0)}%`;
+        })
         .join('  /  ');
       card.appendChild(cands);
     }
 
-    if (meta) {
+    if (meta && faceGroup) {
+      const targetGroupId = faceGroup.id;
       const biasBtn = document.createElement('button');
       biasBtn.type = 'button';
       biasBtn.className = `bc-bias-btn ${isBias ? 'active' : ''}`;
@@ -655,13 +1033,8 @@ async function renderFacesOverlay(
       biasBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
         try {
-          const nowBias = await saveBiasToggle(group.id, meta.stageName);
-          if (nowBias) {
-            biases.add(meta.stageName);
-          } else {
-            biases.delete(meta.stageName);
-          }
-          syncBiasUIForGroup(biases);
+          const { biases } = await saveBiasToggle(targetGroupId, meta.stageName);
+          syncBiasUIForGroup(targetGroupId, new Set(biases));
         } catch {
           // Ignore storage error if extension context was invalidated
         }
@@ -672,16 +1045,99 @@ async function renderFacesOverlay(
     pill.appendChild(card);
     frameEl.appendChild(pill);
     root.appendChild(frameEl);
+    renderedPills.push({ frameEl, pill, card, x1, y1, w, h, align, initialFlipped });
   }
 
-  player.appendChild(root);
-  startOverlayResizeObserver(video, player);
+  host.appendChild(root);
+
+  if (renderedPills.length > 0) {
+    const layoutInputs: PillLayoutInput[] = renderedPills.map((item) => {
+      const pillW = item.pill.offsetWidth || 84;
+      const pillH = item.pill.offsetHeight || 24;
+      const initialPillLeft = computeInitialPillLeft(item.x1, item.w, pillW, item.align, bounds);
+      return {
+        x1: item.x1,
+        y1: item.y1,
+        w: item.w,
+        h: item.h,
+        pillW,
+        pillH,
+        initialFlipped: item.initialFlipped,
+        initialPillLeft,
+      };
+    });
+
+    const placements = computePillPlacements(layoutInputs, bounds, isShorts);
+    const CARD_GAP = 8;
+    const CARD_MARGIN = 6;
+    const safeCardLeft = bounds.left + CARD_MARGIN;
+    const safeCardRight = bounds.right - CARD_MARGIN;
+    const horizOverflow = (left: number, right: number) =>
+      Math.max(0, safeCardLeft - left) + Math.max(0, right - safeCardRight);
+
+    for (let i = 0; i < renderedPills.length; i++) {
+      const { frameEl, card, align } = renderedPills[i];
+      const p = placements[i];
+      frameEl.classList.toggle('bc-flip-below', p.flipped);
+      if (p.lift > 0) {
+        frameEl.style.setProperty('--bc-pill-lift', `${p.lift}px`);
+        if (p.stemX !== null) {
+          frameEl.classList.add('bc-pill-shifted');
+          frameEl.style.setProperty('--bc-stem-x', `${p.stemX}px`);
+        }
+      }
+      if (p.dx !== 0) {
+        frameEl.style.setProperty('--bc-pill-dx', `${p.dx}px`);
+      }
+
+      // Position .bc-card independently based on final post-stagger pill rect so it never clips
+      const cardW = card.offsetWidth || (isShorts ? 210 : 220);
+      const cardH = card.offsetHeight || 135;
+      const spaceAbove = p.finalPillRect.top - (bounds.top + CARD_MARGIN);
+      const spaceBelow = bounds.bottom - CARD_MARGIN - p.finalPillRect.bottom;
+      const neededH = cardH + CARD_GAP;
+
+      if (!p.flipped && spaceAbove < neededH && spaceBelow > spaceAbove) {
+        card.classList.add('bc-card-flip-below');
+      } else if (p.flipped && spaceBelow < neededH && spaceAbove > spaceBelow) {
+        card.classList.add('bc-card-flip-above');
+      }
+
+      const pillCenterX = (p.finalPillRect.left + p.finalPillRect.right) / 2;
+      const centerOver = horizOverflow(pillCenterX - cardW / 2, pillCenterX + cardW / 2);
+      const leftOver = horizOverflow(p.finalPillRect.left, p.finalPillRect.left + cardW);
+      const rightOver = horizOverflow(p.finalPillRect.right - cardW, p.finalPillRect.right);
+
+      if (align === 'left') {
+        if (leftOver > 0 && rightOver < leftOver) {
+          card.classList.add('bc-card-align-right');
+        }
+      } else if (align === 'right') {
+        if (rightOver > 0 && leftOver < rightOver) {
+          card.classList.add('bc-card-align-left');
+        }
+      } else if (centerOver > 0) {
+        if (leftOver <= rightOver && leftOver < centerOver) {
+          card.classList.add('bc-card-align-left');
+        } else if (rightOver < centerOver) {
+          card.classList.add('bc-card-align-right');
+        }
+      }
+    }
+  }
+
+  if (isShorts) {
+    repositionShortsChrome({ video, player: host, overlayHost: host, isShorts });
+  }
+  startOverlayResizeObserver(video, host);
 }
 
 function unbindVideoAutoClear() {
   if (boundVideo && boundVideoClearHandler) {
     boundVideo.removeEventListener('play', boundVideoClearHandler);
     boundVideo.removeEventListener('seeked', boundVideoClearHandler);
+    boundVideo.removeEventListener('emptied', boundVideoClearHandler);
+    boundVideo.removeEventListener('loadedmetadata', boundVideoClearHandler);
   }
   boundVideo = null;
   boundVideoClearHandler = null;
@@ -697,6 +1153,8 @@ function bindVideoAutoClear(video: HTMLVideoElement) {
   };
   video.addEventListener('play', boundVideoClearHandler);
   video.addEventListener('seeked', boundVideoClearHandler);
+  video.addEventListener('emptied', boundVideoClearHandler);
+  video.addEventListener('loadedmetadata', boundVideoClearHandler);
 }
 
 function remapCroppedFaces(
@@ -726,13 +1184,15 @@ async function triggerIdentify(overrideGroupId?: string) {
   const pair = getVideoAndPlayer();
   if (!pair) return;
 
-  const { video, player } = pair;
+  const { video, player, overlayHost, isShorts } = pair;
+  const shortsLayout = { isShorts, video };
   bindVideoAutoClear(video);
 
   const myScanId = ++activeScanId;
   inFlightScanId = myScanId;
 
-  const isStale = () => myScanId !== activeScanId || !video.isConnected || !video.paused;
+  const isStale = () =>
+    myScanId !== activeScanId || !video.isConnected || !overlayHost.isConnected || !video.paused;
 
   try {
     // Pause playback so we inspect a crisp static frame
@@ -746,28 +1206,63 @@ async function triggerIdentify(overrideGroupId?: string) {
     const settings = await getSettings();
     if (isStale()) return;
 
-    const { title, channel } = getYouTubeTitleAndChannel();
+    const { title, channel, extraContext } = getYouTubeTitleAndChannel();
 
-    let group: GroupConfig | null = null;
-    if (overrideGroupId) {
-      group = reg.groups.find((g) => g.id === overrideGroupId) ?? null;
+    let isAllGroupsMode = false;
+    let primaryGroups: GroupConfig[] = [];
+
+    if (overrideGroupId === ALL_GROUPS_ID) {
+      isAllGroupsMode = true;
+    } else if (overrideGroupId) {
+      const g = reg.groups.find((item) => item.id === overrideGroupId);
+      if (g) primaryGroups = [g];
+    } else if (settings.selectedGroupId === ALL_GROUPS_ID) {
+      isAllGroupsMode = true;
+    } else if (settings.selectedGroupId !== 'auto') {
+      const g = reg.groups.find((item) => item.id === settings.selectedGroupId);
+      if (g) primaryGroups = [g];
+    } else {
+      const detected = detectGroupsFromTitle(title, reg, channel, extraContext, 4);
+      if (detected.length > 0) {
+        primaryGroups = detected;
+      } else if (isShorts) {
+        // On Shorts with no group keywords in title/channel, search all 51 groups automatically
+        isAllGroupsMode = true;
+      } else {
+        primaryGroups = [reg.groups[0]];
+      }
     }
-    if (!group && settings.selectedGroupId !== 'auto') {
-      group = reg.groups.find((g) => g.id === settings.selectedGroupId) ?? null;
+
+    if (!isAllGroupsMode && primaryGroups.length === 0) {
+      primaryGroups = [reg.groups[0]];
     }
-    if (!group) {
-      group = detectGroupFromTitle(title, reg, channel) ?? reg.groups[0];
-    }
+
+    const targetGroupId = isAllGroupsMode ? ALL_GROUPS_ID : primaryGroups[0].id;
+    const targetGroupIds = isAllGroupsMode ? undefined : primaryGroups.map((g) => g.id);
+    // Shorts defaults to lazy cross-group fallback so 2-3 group cha videos work even when
+    // only the host channel's group appears in the title/metadata
+    const crossGroupFallback = isShorts && !isAllGroupsMode;
+
+    const multiLabel =
+      primaryGroups.length > 1 ? primaryGroups.map((g) => g.displayName).join(' + ') : undefined;
+    const scanTargetLabel = isAllGroupsMode
+      ? `All ${reg.groups.length} Groups`
+      : multiLabel ?? primaryGroups[0].displayName;
 
     const switcher = {
       groups: reg.groups,
-      activeGroupId: group.id,
+      activeGroupId: isAllGroupsMode
+        ? ALL_GROUPS_ID
+        : primaryGroups.length > 1
+          ? MULTI_GROUPS_ID
+          : primaryGroups[0].id,
+      multiLabel,
       onSwitch: (newGroupId: string) => {
         triggerIdentify(newGroupId);
       },
     };
 
-    showToast(player, `Scanning (${group.displayName})...`, 'loading');
+    showToast(overlayHost, `Scanning (${scanTargetLabel})...`, 'loading', undefined, shortsLayout);
 
     const sendWithTimeout = (msg: RuntimeMessage, timeoutMs = 20000): Promise<IdentifyResponse> =>
       new Promise((resolve, reject) => {
@@ -816,19 +1311,33 @@ async function triggerIdentify(overrideGroupId?: string) {
         imageDataUrl: frame.dataUrl,
         videoWidth: frame.width,
         videoHeight: frame.height,
-        groupId: group.id,
+        groupId: targetGroupId,
+        groupIds: targetGroupIds,
+        crossGroupFallback,
         captureMethod: 'video-canvas',
       });
     } else {
       usedVisibleTab = true;
-      const box = computeRenderedVideoBox(video, player);
+      const box = computeRenderedVideoBox(video, overlayHost);
       if (!box) {
         throw new Error('Unable to measure video player bounds');
       }
-      const visLeft = Math.max(0, box.viewportLeft);
-      const visTop = Math.max(0, box.viewportTop);
-      const visRight = Math.min(window.innerWidth, box.viewportLeft + box.width);
-      const visBottom = Math.min(window.innerHeight, box.viewportTop + box.height);
+      const vRect = video.getBoundingClientRect();
+      const pRect = player.getBoundingClientRect();
+      const visLeft = Math.max(0, box.viewportLeft, vRect.left, pRect.left);
+      const visTop = Math.max(0, box.viewportTop, vRect.top, pRect.top);
+      const visRight = Math.min(
+        window.innerWidth,
+        box.viewportLeft + box.width,
+        vRect.right,
+        pRect.right
+      );
+      const visBottom = Math.min(
+        window.innerHeight,
+        box.viewportTop + box.height,
+        vRect.bottom,
+        pRect.bottom
+      );
       const visW = visRight - visLeft;
       const visH = visBottom - visTop;
       if (visW < 16 || visH < 16) {
@@ -844,25 +1353,35 @@ async function triggerIdentify(overrideGroupId?: string) {
         height: Math.round(visH * dpr),
       };
 
-      // Hide loading toast during screenshot capture so it is not baked into the image
-      const toastEl = document.getElementById(TOAST_ID);
-      if (toastEl) {
-        toastEl.style.visibility = 'hidden';
-        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      // Hide BiasCheck UI during screenshot capture so previous overlays never bake into re-scans
+      const hiddenEls: { el: HTMLElement; prevVisibility: string }[] = [];
+      for (const el of document.querySelectorAll<HTMLElement>(
+        `#${TOAST_ID}, #${OVERLAY_ID}, .bc-shorts-fab`
+      )) {
+        hiddenEls.push({ el, prevVisibility: el.style.visibility });
+        el.style.visibility = 'hidden';
       }
-      if (isStale()) return;
 
       try {
+        if (hiddenEls.length > 0) {
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
+        if (isStale()) return;
+
         response = await sendWithTimeout({
           type: 'CAPTURE_TAB_AND_IDENTIFY',
-          groupId: group.id,
+          groupId: targetGroupId,
+          groupIds: targetGroupIds,
+          crossGroupFallback,
           cropRect,
           videoWidth: cropRect.width,
           videoHeight: cropRect.height,
         });
       } finally {
-        if (toastEl && toastEl.isConnected) {
-          toastEl.style.visibility = '';
+        for (const { el, prevVisibility } of hiddenEls) {
+          if (el.isConnected) {
+            el.style.visibility = prevVisibility;
+          }
         }
       }
     }
@@ -870,6 +1389,9 @@ async function triggerIdentify(overrideGroupId?: string) {
     if (isStale()) return;
 
     if (!response?.ok) {
+      if (overrideGroupId) {
+        clearOverlayDom();
+      }
       const errText = response?.error ?? 'Unknown error';
       if (
         usedVisibleTab &&
@@ -878,14 +1400,15 @@ async function triggerIdentify(overrideGroupId?: string) {
           errText.toLowerCase().includes('permission'))
       ) {
         showToast(
-          player,
+          overlayHost,
           'DRM-protected video — press Alt+I or click the BiasCheck toolbar icon',
           'error',
-          switcher
+          switcher,
+          shortsLayout
         );
         return;
       }
-      showToast(player, `BiasCheck error: ${errText}`, 'error', switcher);
+      showToast(overlayHost, `BiasCheck error: ${errText}`, 'error', switcher, shortsLayout);
       return;
     }
 
@@ -903,36 +1426,57 @@ async function triggerIdentify(overrideGroupId?: string) {
 
     if (faces.length === 0) {
       clearOverlayDom();
-      showToast(player, 'No clear faces detected in this frame', 'info', switcher);
+      showToast(
+        overlayHost,
+        'No clear faces detected in this frame',
+        'info',
+        switcher,
+        shortsLayout
+      );
       return;
     }
 
-    await renderFacesOverlay(faces, group, video, player, true);
+    await renderFacesOverlay(faces, primaryGroups, video, overlayHost, isShorts, true);
     if (isStale()) {
       clearOverlayDom();
       return;
     }
 
     const t = response.telemetry;
-    const identifiedCount = faces.filter((f) => f.member !== null).length;
+    const identifiedFaces = faces.filter((f) => f.member !== null);
+    const identifiedCount = identifiedFaces.length;
+    const matchedGroupsCount = new Set(
+      identifiedFaces.map((f) => f.groupId ?? primaryGroups[0]?.id).filter(Boolean)
+    ).size;
     const modeTag = t ? (t.modelTier === 'hd' ? 'HD' : 'Lite') : '';
     const memberWord = identifiedCount === 1 ? 'member' : 'members';
-    const prefix = reg.groups.length > 1 ? '' : `${group.displayName} • `;
+    const prefix = reg.groups.length > 1 ? '' : `${scanTargetLabel} • `;
+    const crossTag =
+      matchedGroupsCount > 1
+        ? ` (${matchedGroupsCount} groups)`
+        : t?.crossGroupHits && t.crossGroupHits > 0
+          ? ' (cross-group)'
+          : '';
     const summaryText =
       identifiedCount === 0
-        ? settings.showUnknown
-          ? `${prefix}No ${group.displayName} members matched (${faces.length} other)`
-          : `${prefix}No ${group.displayName} members matched (${faces.length} other — enable Advanced → Show Unmatched Faces)`
-        : `${prefix}${identifiedCount} ${memberWord} found${modeTag ? ` • ${modeTag}` : ''}`;
-    showToast(player, summaryText, 'info', switcher);
+        ? isShorts
+          ? `${prefix}No match (${faces.length} other)`
+          : settings.showUnknown
+            ? `${prefix}No ${scanTargetLabel} members matched (${faces.length} other)`
+            : `${prefix}No ${scanTargetLabel} members matched (${faces.length} other — enable Advanced → Show Unmatched Faces)`
+        : `${prefix}${identifiedCount} ${memberWord}${crossTag}${modeTag ? ` • ${modeTag}` : ''}`;
+    showToast(overlayHost, summaryText, 'info', switcher, shortsLayout);
   } catch (err) {
-    if (myScanId !== activeScanId || !video.isConnected) return;
+    if (myScanId !== activeScanId || !video.isConnected || !overlayHost.isConnected) return;
+    if (overrideGroupId) {
+      clearOverlayDom();
+    }
     const rawMsg = err instanceof Error ? err.message : String(err);
     const friendlyMsg =
       rawMsg.includes('Extension context invalidated') || !chrome.runtime?.id
         ? 'BiasCheck updated — refresh this YouTube tab to reconnect.'
         : `BiasCheck failed: ${rawMsg}`;
-    showToast(player, friendlyMsg, 'error');
+    showToast(overlayHost, friendlyMsg, 'error', undefined, shortsLayout);
   } finally {
     if (inFlightScanId === myScanId) {
       inFlightScanId = null;
@@ -975,7 +1519,110 @@ function createScanIconSvg(): SVGSVGElement {
   return svg;
 }
 
+function findShortsActionBar(activeReel: HTMLElement): HTMLElement | null {
+  return (
+    activeReel.querySelector<HTMLElement>('reel-action-bar-view-model') ??
+    activeReel.querySelector<HTMLElement>('#actions') ??
+    activeReel.querySelector<HTMLElement>('.action-container')
+  );
+}
+
+function injectShortsButton() {
+  if (!isShortsPage()) {
+    document.querySelectorAll<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`).forEach((el) => el.remove());
+    return;
+  }
+
+  const activeReel = getActiveShortsRenderer();
+  if (!activeReel) {
+    document.querySelectorAll<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`).forEach((el) => el.remove());
+    return;
+  }
+
+  const actionBar = findShortsActionBar(activeReel);
+  if (actionBar) {
+    document.querySelectorAll<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`).forEach((existing) => {
+      if (!actionBar.contains(existing) || existing.classList.contains('bc-shorts-fab')) {
+        existing.remove();
+      }
+    });
+    if (actionBar.querySelector(`#${SHORTS_BUTTON_WRAP_ID}`)) return;
+
+    const wrap = document.createElement('div');
+    wrap.id = SHORTS_BUTTON_WRAP_ID;
+    wrap.className = 'bc-shorts-action';
+    stopPlayerEventPropagation(wrap);
+
+    const btn = document.createElement('button');
+    btn.id = SHORTS_BUTTON_ID;
+    btn.type = 'button';
+    btn.className = 'bc-shorts-action-btn';
+    btn.title = 'BiasCheck: Pause & Identify Members (Alt+I)';
+    btn.setAttribute('aria-label', 'BiasCheck: Identify K-Pop Members');
+    btn.appendChild(createScanIconSvg());
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      triggerIdentify();
+    });
+
+    const label = document.createElement('span');
+    label.className = 'bc-shorts-action-label';
+    label.textContent = 'BiasID';
+    label.setAttribute('aria-hidden', 'true');
+
+    wrap.appendChild(btn);
+    wrap.appendChild(label);
+    actionBar.prepend(wrap);
+    return;
+  }
+
+  // Fallback floating button if YouTube Shorts changes its action-bar DOM structure
+  const pair = getVideoAndPlayer();
+  if (!pair || !pair.isShorts) {
+    document.querySelectorAll<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`).forEach((el) => el.remove());
+    return;
+  }
+
+  const host = pair.overlayHost;
+  document.querySelectorAll<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`).forEach((existing) => {
+    if (!host.contains(existing)) {
+      existing.remove();
+    }
+  });
+  const existingFab = host.querySelector<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`);
+  if (existingFab) {
+    positionShortsFab(existingFab, pair.video, host);
+    return;
+  }
+
+  const wrap = document.createElement('div');
+  wrap.id = SHORTS_BUTTON_WRAP_ID;
+  wrap.className = 'bc-shorts-action bc-shorts-fab';
+  stopPlayerEventPropagation(wrap);
+
+  positionShortsFab(wrap, pair.video, host);
+
+  const btn = document.createElement('button');
+  btn.id = SHORTS_BUTTON_ID;
+  btn.type = 'button';
+  btn.className = 'bc-shorts-action-btn';
+  btn.title = 'BiasCheck: Pause & Identify Members (Alt+I)';
+  btn.setAttribute('aria-label', 'BiasCheck: Identify K-Pop Members');
+  btn.appendChild(createScanIconSvg());
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    triggerIdentify();
+  });
+
+  wrap.appendChild(btn);
+  host.appendChild(wrap);
+}
+
 function injectPlayerButton() {
+  injectShortsButton();
+
   const controls = document.querySelector<HTMLElement>('#movie_player .ytp-right-controls');
 
   // Remove any stray buttons injected outside #movie_player (e.g. #inline-preview-player)
@@ -1003,25 +1650,39 @@ function injectPlayerButton() {
   controls.prepend(btn);
 }
 
-// Re-position overlay cleanly on resize / fullscreen / theater toggle (rAF-throttled)
+// Re-position overlay and Shorts chrome cleanly on resize / fullscreen / theater toggle (rAF-throttled)
 function repositionOverlay() {
-  if (lastRenderedFaces.length === 0 || !lastRenderedGroup) return;
+  const hasFaces = lastRenderedFaces.length > 0;
+  const hasShortsChrome =
+    (isShortsPage() || lastRenderedIsShorts) &&
+    Boolean(
+      document.querySelector(`#${TOAST_ID}.bc-toast-shorts`) ||
+        document.querySelector(`#${SHORTS_BUTTON_WRAP_ID}.bc-shorts-fab`)
+    );
+  if (!hasFaces && !hasShortsChrome) return;
   if (repositionRafId !== null) return;
   repositionRafId = requestAnimationFrame(() => {
     repositionRafId = null;
-    if (lastRenderedFaces.length === 0 || !lastRenderedGroup) return;
     const pair = getVideoAndPlayer();
     if (!pair) return;
-    renderFacesOverlay(lastRenderedFaces, lastRenderedGroup, pair.video, pair.player, false).catch(
-      () => {}
-    );
+    if (lastRenderedFaces.length > 0) {
+      renderFacesOverlay(
+        lastRenderedFaces,
+        lastRenderedGroups,
+        pair.video,
+        pair.overlayHost,
+        pair.isShorts || lastRenderedIsShorts,
+        false
+      ).catch(() => {});
+    }
+    repositionShortsChrome(pair);
   });
 }
 
 // Live-sync showUnknown and biases changes from popup or other tabs onto open overlays
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName !== 'local' || !changes.biascheckSettings) return;
-  if (lastRenderedFaces.length === 0 || !lastRenderedGroup) return;
+  if (lastRenderedFaces.length === 0) return;
 
   const oldSettings: ExtensionSettings = {
     ...DEFAULT_SETTINGS,
@@ -1037,14 +1698,23 @@ chrome.storage.onChanged.addListener((changes, areaName) => {
     return;
   }
 
-  const groupId = lastRenderedGroup.id;
-  const oldBiases = oldSettings.biases[groupId] ?? [];
-  const newBiases = newSettings.biases[groupId] ?? [];
-  const biasesChanged =
-    oldBiases.length !== newBiases.length ||
-    oldBiases.some((name, idx) => name !== newBiases[idx]);
-  if (biasesChanged) {
-    syncBiasUIForGroup(new Set(newBiases));
+  const activeGroupIds = new Set<string>();
+  document.querySelectorAll<HTMLElement>(`#${OVERLAY_ID} .bc-face-box`).forEach((el) => {
+    if (el.dataset.groupId) activeGroupIds.add(el.dataset.groupId);
+  });
+  for (const g of lastRenderedGroups) {
+    activeGroupIds.add(g.id);
+  }
+
+  for (const groupId of activeGroupIds) {
+    const oldBiases = oldSettings.biases[groupId] ?? [];
+    const newBiases = newSettings.biases[groupId] ?? [];
+    const biasesChanged =
+      oldBiases.length !== newBiases.length ||
+      oldBiases.some((name, idx) => name !== newBiases[idx]);
+    if (biasesChanged) {
+      syncBiasUIForGroup(groupId, new Set(newBiases));
+    }
   }
 });
 
@@ -1058,25 +1728,29 @@ chrome.runtime.onMessage.addListener((msg: RuntimeMessage, _sender, sendResponse
   if (msg.type === 'GET_ACTIVE_PAGE_INFO') {
     loadRegistry()
       .then((reg) => {
-        const { title, channel } = getYouTubeTitleAndChannel();
-        const detected = detectGroupFromTitle(title, reg, channel);
+        const { title, channel, extraContext } = getYouTubeTitleAndChannel();
+        const detected = detectGroupsFromTitle(title, reg, channel, extraContext, 4);
+        const pair = getVideoAndPlayer();
         sendResponse({
           ok: true,
-          isYouTubeWatch: Boolean(getVideoAndPlayer()),
+          isYouTubeWatch: Boolean(pair),
+          isShorts: isShortsPage(),
           title,
-          detectedGroupId: detected?.id ?? null,
-          detectedGroupName: detected?.displayName ?? null,
-        });
+          detectedGroupId: detected[0]?.id ?? null,
+          detectedGroupName:
+            detected.length > 0 ? detected.map((g) => g.displayName).join(' + ') : null,
+        } satisfies ActivePageInfoResponse);
       })
       .catch((err) => {
         sendResponse({
           ok: false,
           error: err instanceof Error ? err.message : String(err),
           isYouTubeWatch: Boolean(getVideoAndPlayer()),
+          isShorts: isShortsPage(),
           title: '',
           detectedGroupId: null,
           detectedGroupName: null,
-        });
+        } satisfies ActivePageInfoResponse);
       });
     return true;
   }
@@ -1107,6 +1781,8 @@ window.addEventListener('resize', repositionOverlay);
 document.addEventListener('fullscreenchange', repositionOverlay);
 
 function handleYouTubeNavigation() {
+  lastKnownUrl = location.href;
+  lastActiveShortsReel = isShortsPage() ? getActiveShortsRenderer() : null;
   clearOverlay();
   clearToast();
   unbindVideoAutoClear();
@@ -1124,14 +1800,57 @@ function scheduleInjectPlayerButton() {
   injectThrottleTimer = window.setTimeout(() => {
     injectThrottleTimer = null;
     injectPlayerButton();
-  }, 250);
+  }, 200);
 }
 
-const observer = new MutationObserver(() => {
+function syncShortsTransition(activeReel: HTMLElement | null): boolean {
+  const urlChanged = location.href !== lastKnownUrl;
+  const reelChanged = isShortsPage() && activeReel !== lastActiveShortsReel;
+  if (!urlChanged && !reelChanged) return false;
+
+  lastKnownUrl = location.href;
+  lastActiveShortsReel = activeReel;
+  clearOverlay();
+  clearToast();
+  unbindVideoAutoClear();
+  scheduleInjectPlayerButton();
+  return true;
+}
+
+function handleDomMutations() {
+  const isShorts = isShortsPage();
+  const activeReel = isShorts ? getActiveShortsRenderer() : null;
+  if (syncShortsTransition(activeReel)) return;
+
+  if (isShorts) {
+    if (activeReel) {
+      const actionBar = findShortsActionBar(activeReel);
+      const existing = activeReel.querySelector<HTMLElement>(`#${SHORTS_BUTTON_WRAP_ID}`);
+      if (!existing || !activeReel.contains(existing) || (actionBar && !actionBar.contains(existing))) {
+        scheduleInjectPlayerButton();
+      }
+    }
+    return;
+  }
+
   const controls = document.querySelector<HTMLElement>('#movie_player .ytp-right-controls');
   if (controls && !controls.querySelector(`#${BUTTON_ID}`)) {
     scheduleInjectPlayerButton();
   }
+}
+
+const observer = new MutationObserver(() => {
+  if (mutationCheckTimer !== null) return;
+  mutationCheckTimer = window.setTimeout(() => {
+    mutationCheckTimer = null;
+    handleDomMutations();
+  }, 120);
 });
-observer.observe(document.documentElement, { childList: true, subtree: true });
+observer.observe(document.documentElement, {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ['is-active'],
+});
+lastActiveShortsReel = isShortsPage() ? getActiveShortsRenderer() : null;
 injectPlayerButton();
